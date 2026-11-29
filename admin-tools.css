@@ -16,3 +16,21 @@ html[data-portal-authorized=true] #adminScreen,html[data-portal-authorized=true]
 #pureOffersAdminPage{background:white!important}#pureOffersAdminPage .po-topbar button{display:none!important}
 @media(max-width:600px){#adminScreen>.admin-tools-content{padding:16px!important}}
 
+
+/* One clear scrolling surface for Local Offers inside the admin portal. */
+html[data-portal-authorized=true] #pureOffersAdminPage{position:static!important;inset:auto!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;min-height:100dvh!important;overflow:visible!important;padding:24px!important;box-sizing:border-box!important;border:0!important;border-radius:0!important}
+#pureOffersAdminPage *{box-sizing:border-box}
+#pureOffersAdminPage>.po-page-header{display:block!important;margin:0 auto 24px!important;padding:0!important;max-width:1120px!important}
+#pureOffersAdminPage>.po-page-header>button{display:none!important}
+#pureOffersAdminPage .po-eyebrow{font-size:10px!important;letter-spacing:.12em!important;margin:0 0 8px!important}
+#pureOffersAdminPage h1{font-size:28px!important;line-height:1.2!important;margin:0 0 10px!important}
+#pureOffersAdminPage>.po-page-header>p{font-size:13px!important;line-height:1.6!important;margin:0!important;color:#6d6d6d!important}
+#pureOffersAdminPage .po-editor{max-width:1120px!important;width:100%!important;margin:0 auto!important;grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr)!important;gap:24px!important;padding:24px!important;border-radius:16px!important;background:#fff!important;overflow:visible!important}
+#pureOffersAdminPage .po-editor label{font-size:13px!important;line-height:1.5!important;gap:8px!important;margin:0 0 18px!important}
+#pureOffersAdminPage .po-editor :is(input:not([type=checkbox]),select,textarea){font-size:14px!important;min-height:44px!important;padding:11px 12px!important;max-width:100%!important}
+#pureOffersAdminPage .po-preview{background:#fafafa!important;border:1px solid #e6e6e6!important;border-radius:12px!important;aspect-ratio:16/9!important;position:sticky!important;top:20px!important;max-height:300px!important;font-size:12px!important;text-align:center}
+#pureOffersAdminPage .po-form-actions{gap:12px!important;margin-top:20px!important}
+#pureOffersAdminPage .po-admin-status{max-width:1120px!important;margin:20px auto!important;font-size:13px!important}
+@media(max-width:760px){html[data-portal-authorized=true] #pureOffersAdminPage{padding:18px!important}#pureOffersAdminPage .po-editor{grid-template-columns:minmax(0,1fr)!important;padding:18px!important;gap:20px!important}#pureOffersAdminPage .po-preview{position:static!important;grid-row:1!important}#pureOffersAdminPage h1{font-size:24px!important}}
+
+html[data-portal-authorized=true],html[data-portal-authorized=true] body{height:auto!important;min-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important}
