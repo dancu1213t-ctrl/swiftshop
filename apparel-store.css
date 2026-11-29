@@ -78,3 +78,11 @@ html.swift-design body #commerceStoreEntrance[data-apparel=true]>.entrance-backd
 html.swift-design body #commerceStoreEntrance[data-apparel=true]>.entrance-artwork{inset:0!important;width:100%!important;height:100%!important;object-fit:contain!important;padding:0!important;z-index:1!important}
 html.swift-design body #commerceStoreEntrance[data-apparel=true]>.entrance-close{top:calc(12px + env(safe-area-inset-top,0px))!important;right:16px!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;max-width:36px!important;font-size:23px!important;background:#1117!important;border:1px solid #ffffff60!important;box-shadow:none!important}
 html.swift-design body #commerceStoreEntrance[data-apparel=true]>.entrance-hint{bottom:calc(22px + env(safe-area-inset-bottom,0px))!important;background:transparent!important;color:#fff!important;font-size:11px!important;font-weight:400!important;letter-spacing:.02em!important;text-shadow:0 1px 6px #000b;padding:6px 12px!important}
+
+/* Store entrance: decoded artwork, a quiet cinematic reveal, and safe-area controls. */
+html.swift-design body #commerceStoreEntrance[open]{animation:storeEntranceReveal 320ms cubic-bezier(.2,.7,.2,1)!important}
+html.swift-design body #commerceStoreEntrance>.entrance-artwork{filter:drop-shadow(0 12px 30px #0002)}
+html.swift-design body #commerceStoreEntrance>.entrance-close{backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+html.swift-design body #commerceStoreEntrance>.entrance-hint{font-size:11px!important;letter-spacing:.04em!important;opacity:.85}
+@keyframes storeEntranceReveal{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){html.swift-design body #commerceStoreEntrance[open]{animation:none!important}}
