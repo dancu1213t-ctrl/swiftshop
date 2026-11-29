@@ -16,3 +16,4 @@ jobs:
       - run: npm install --prefix ../district-onboarding/qa-deps --no-save --ignore-scripts jsdom@26.1.0
       - run: node test-swiftpay-nearby.cjs && node test-swiftpay-activity.cjs && node test-swiftpay-feedback.cjs
 
+      - run: node test-courier-track-page.cjs && node test-courier.cjs
