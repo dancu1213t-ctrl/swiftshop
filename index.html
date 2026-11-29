@@ -10613,7 +10613,7 @@ function toggleModalLike() {
   }
 
   function toggleExpressNotice() {
-    var type = document.getElementById("requestType").value;
+var type = document.getElementById("requestType").value;
     var notice = document.getElementById("expressNotice");
     if (!notice) return;
     
@@ -13228,7 +13228,7 @@ function selectTip(amount, element) {
       // Reuse the original Add button; only attach quantity controls alongside it.
       let controls=card.querySelector('.shopping-quantity');
       if(!controls){controls=el('div','shopping-quantity');controls.append(button('−',()=>window.remove(p.name)),el('span','shopping-quantity-value'),button('+',()=>addButton.click()));controls.firstChild.setAttribute('aria-label','Remove one '+p.name);controls.lastChild.setAttribute('aria-label','Add one '+p.name);addButton.after(controls);}
-    const q=cart[p.name]?.cat===p.category?Number(cart[p.name].q):0;
+      const q=cart[p.name]?.cat===p.category?Number(cart[p.name].q):0;
       controls.hidden=q===0;addButton.hidden=q>0;controls.querySelector('span').textContent=String(q);
     });refreshCount();
   }
@@ -14257,7 +14257,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="checkout-transfer.css?v=20261116"><script src="checkout-transfer.js?v=20261116"></script>
 
-<link rel="stylesheet" href="courier.css?v=courier20261129b"><script src="courier-tracking.js?v=courier20261129"></script><script src="courier.js?v=courier20261129b"></script><script src="home-courier.js?v=courier20261129b"></script>
+<link rel="stylesheet" href="courier.css?v=courier20261129b"><script src="courier-tracking.js?v=courier20261129"></script><script src="courier.js?v=courier20261129c"></script><script src="home-courier.js?v=courier20261129c"></script>
 
 <link rel="stylesheet" href="courier-polish.css?v=orange20261122">
 
