@@ -13280,7 +13280,7 @@ function selectTip(amount, element) {
   window.render=async function(...args){showStoreStatus();const result=await originalRender.apply(this,args);enhanceCards();return result;};
   // Read-only refresh: unlike getProducts(), this distinguishes network failure from an empty catalogue.
   async function freshCatalogue(){
-    const [productsResult,storesResult]=await Promise.all([
+ const [productsResult,storesResult]=await Promise.all([
       supabaseClient.from('products').select('*').ilike('active','yes'),
       supabaseClient.from('stores').select('category,is_open')
     ]);
@@ -14276,5 +14276,5 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="runner-live-map.css?v=precise20261127"><script src="runner-live-map.js?v=motorcycle20261128"></script>
 
-<link rel="stylesheet" href="swiftpay-experience.css?v=wallet20261129e"><script src="swiftpay-nearby.js?v=wallet20261129e"></script><script src="swiftpay-experience.js?v=wallet20261129d"></script>
+<link rel="stylesheet" href="swiftpay-experience.css?v=wallet20261129f"><script src="swiftpay-nearby.js?v=wallet20261129e"></script><script src="swiftpay-experience.js?v=wallet20261129f"></script>
 
