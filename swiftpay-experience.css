@@ -1,5 +1,6 @@
 /* SwiftPay: white surfaces, restrained orange accents and predictable touch targets. */
 html.swift-design body #swiftPayPage{background:#fff!important;color:#171917!important}
+html.swift-design:not(.swift-keyboard-open) body #swiftPayPage.shop-active-page{background:#fff!important}
 html.swift-design body #swiftPayPage .sp-slide{background:#171917!important}
 html.swift-design body #swiftPayPage .wallet-move-grid{border-color:#e6e6e6!important}
 html.swift-design body #swiftPayPage .wallet-move-grid>button{color:#202020!important;min-height:76px!important;padding:18px!important}
@@ -17,3 +18,4 @@ html.swift-design body #swiftPayPage .sp-colour[aria-pressed=true]{border-color:
 @media(max-width:360px){.sn-dialog{padding:20px}.spx-nearby{padding:16px}.spx-row{gap:8px}.spx-value{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.sn-dialog[open],.sn-orbit span,.sn-success,.sn-dialog[data-phase=sending] .sn-orbit b{animation:none!important}}
 .spx-operation{position:fixed;z-index:2147483000;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100% - 40px));box-sizing:border-box;padding:16px 20px 20px;border-radius:16px;background:#191919;color:white;box-shadow:0 8px 35px #0003;font:inherit;font-size:13px;line-height:1.5;overflow:hidden;pointer-events:none}.spx-operation[hidden]{display:none}.spx-operation[data-phase=sending]:after{content:'';position:absolute;left:-35%;bottom:0;width:35%;height:3px;background:#ff6a00;animation:spx-progress 1.2s ease-in-out infinite}.spx-operation[data-phase=confirmed]{background:#222}.spx-operation[data-phase=confirmed]:after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:#ff6a00}@keyframes spx-progress{to{left:100%}}@media(prefers-reduced-motion:reduce){.spx-operation[data-phase=sending]:after{animation:none;left:0;width:100%}}
+html.swift-design body #swiftPayPage .sp-colour{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;flex-basis:44px!important}.sn-close{width:44px;height:44px;flex-basis:44px}.spx-filters button{min-height:44px}

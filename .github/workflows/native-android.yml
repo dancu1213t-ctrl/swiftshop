@@ -1,0 +1,39 @@
+name: Native Android checks
+on:
+  push:
+    branches: [main]
+    paths: ['native/**', '.github/workflows/native-android.yml']
+  pull_request:
+    paths: ['native/**', '.github/workflows/native-android.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: native/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: npm ci
+        working-directory: native
+      - run: node native/scripts/prepare-web.mjs
+      - run: npm run build && npx cap sync android && node scripts/permissions.mjs && npm run check
+        working-directory: native
+      - name: Build and run full release lint
+        working-directory: native/android
+        run: chmod +x gradlew && ./gradlew :app:assembleRelease :app:lintRelease --no-daemon --max-workers=2
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: android-lint-reports
+          path: native/android/app/build/reports/
+          retention-days: 7

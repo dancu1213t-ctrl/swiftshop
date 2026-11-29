@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "848987036989",
+    "project_id": "swiftshop-cf489",
+    "storage_bucket": "swiftshop-cf489.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:848987036989:android:3a5bb0b2e6a0ea358b3954",
+        "android_client_info": {
+          "package_name": "com.swiftshop.ow"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBgjyf8oxeBY7DxiejRGok6mAsClyR_qxE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
