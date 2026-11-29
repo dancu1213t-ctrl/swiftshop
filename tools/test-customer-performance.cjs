@@ -1,0 +1,12 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+const html=fs.readFileSync('index.html','utf8');
+const code=html.slice(html.indexOf('function fireworksVisible()'),html.indexOf('// Globally accessible for big manual bursts'));
+let frames=0,clears=0;const particles=[];
+const sandbox={ctx:{clearRect(){clears++}},canvas:{width:100,height:100},particles,document:{hidden:false},window:{matchMedia:()=>({matches:false})},getComputedStyle:()=>({display:'none'}),requestAnimationFrame(){frames++},Math,Particle:class{}};
+vm.createContext(sandbox);vm.runInContext(code,sandbox);
+assert.equal(frames,0,'hidden canvas must not start a frame loop');
+sandbox.createFirework(0,0);assert.equal(particles.length,0,'hidden canvas must not allocate particles');
+sandbox.getComputedStyle=()=>({display:'block'});sandbox.document.hidden=true;sandbox.renderFireworks();assert.equal(frames,0);
+sandbox.document.hidden=false;sandbox.window.matchMedia=()=>({matches:true});sandbox.renderFireworks();assert.equal(frames,0,'reduced motion must not animate');
+assert.ok(html.includes('(data||[]).slice(0,2)'),'only preload the next banner images');
+console.log('PASS: hidden/background/reduced-motion fireworks do no frame work or particle allocation; banner preload is bounded.');

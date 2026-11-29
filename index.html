@@ -6733,7 +6733,7 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=20261028b"></script>
+<script defer src="release-health.js?v=customer20261129"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=verified20261028b"></script>
 <script defer src="operations-report.js?v=20261028"></script>
@@ -11949,7 +11949,9 @@ class Particle {
   }
 }
 
+function fireworksVisible() { return !!ctx && !document.hidden && !window.matchMedia('(prefers-reduced-motion: reduce)').matches && getComputedStyle(canvas).display !== 'none'; }
 function createFirework(x, y) {
+  if (!fireworksVisible()) return;
   // Belize Red, White, & Blue Theme
   const colors = ['#DC2626', '#FFFFFF', '#2563EB'];
   const particleCount = 35;
@@ -11961,7 +11963,7 @@ function createFirework(x, y) {
 }
 
 function renderFireworks() {
-  if (!ctx) return;
+  if (!fireworksVisible()) { particles.length = 0; return; }
   ctx.clearRect(0, 0, canvas.width, canvas.height);
 
   for (let i = particles.length - 1; i >= 0; i--) {
@@ -13665,7 +13667,7 @@ const merchantFeed=(()=>{
  const live=(r,now=Date.now())=>r.status==='published'&&Date.parse(r.starts_at)<=now&&(!r.ends_at||Date.parse(r.ends_at)>now);
  const imageURL=value=>/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(value||'')?value:'';
   const campaignCache=new Map(),campaignRequests=new Map();
-  async function campaignRows(kind,force=false){const saved=campaignCache.get(kind);if(!force&&saved&&Date.now()-saved.at<60000)return saved.rows;if(campaignRequests.has(kind))return campaignRequests.get(kind);const request=customerDataClient.from('merchant_campaigns').select('*').eq('kind',kind).eq('status','published').order('created_at',{ascending:false}).abortSignal(AbortSignal.timeout(15000)).then(({data,error})=>{if(error)throw error;campaignCache.set(kind,{rows:data||[],at:Date.now()});if(kind==='slide')for(const row of (data||[]).slice(0,50)){const img=new Image();img.decoding='async';img.src=imageURL(row.image);}return data||[];}).finally(()=>campaignRequests.delete(kind));campaignRequests.set(kind,request);return request;}
+  async function campaignRows(kind,force=false){const saved=campaignCache.get(kind);if(!force&&saved&&Date.now()-saved.at<60000)return saved.rows;if(campaignRequests.has(kind))return campaignRequests.get(kind);const request=customerDataClient.from('merchant_campaigns').select('*').eq('kind',kind).eq('status','published').order('created_at',{ascending:false}).abortSignal(AbortSignal.timeout(15000)).then(({data,error})=>{if(error)throw error;campaignCache.set(kind,{rows:data||[],at:Date.now()});if(kind==='slide')for(const row of (data||[]).slice(0,2)){const img=new Image();img.decoding='async';img.src=imageURL(row.image);}return data||[];}).finally(()=>campaignRequests.delete(kind));campaignRequests.set(kind,request);return request;}
   const visibleCampaigns=rows=>rows.filter(r=>live(r)&&(!window.SwiftRegions||window.SwiftRegions.allowed(r.category)));
   async function campaigns(kind){return visibleCampaigns(await campaignRows(kind));}
  const legacyPromos=window.getPromos;

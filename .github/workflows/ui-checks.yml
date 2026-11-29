@@ -12,3 +12,4 @@ jobs:
           node-version: '22'
       - run: node --experimental-vm-modules tools/check-ui.cjs
       - run: node tools/test-release-health.cjs
+      - run: node tools/test-customer-performance.cjs
