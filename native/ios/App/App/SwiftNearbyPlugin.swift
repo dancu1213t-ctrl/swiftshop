@@ -149,7 +149,7 @@ public final class SwiftNearbyPlugin: CAPPlugin, CAPBridgedPlugin, MCNearbyServi
                     try self.sendPacket(["type":"ranging","value":data.base64EncodedString()])
                     if let peer = self.peerToken { ni.run(NINearbyPeerConfiguration(peerToken:peer)) }
                 } catch { self.tearDown(); self.emit(["kind":"error","message":"Could not start secure nearby ranging."]) }
-            } else if state == .notConnected { self.tearDown(); self.emit(["kind":"disconnected"]) }
+            } else if state == .notConnected { self.connectionEnded() }
         }
     }
     public func session(_ session: MCSession, didReceive data: Data, fromPeer peerID: MCPeerID) {
@@ -162,6 +162,7 @@ public final class SwiftNearbyPlugin: CAPPlugin, CAPBridgedPlugin, MCNearbyServi
             } else if type == "receive", self.mode == "send", value.range(of:"^[0-9a-f-]{72}$",options:.regularExpression) != nil { self.incomingCode=value; self.deliverIfClose() }
         }
     }
+    private func connectionEnded() { let waiting = mode == "receive" && emittedCode; tearDown(); emit(["kind": waiting ? "waiting" : "disconnected"]) }
     private func deliverIfClose() {
         guard closeSamples >= 3, !emittedCode else { return }
         if mode == "receive", let code = receiveCode { do { try sendPacket(["type":"receive","value":code]); emittedCode=true } catch { emit(["kind":"error","message":"Connection lost. Start again."]) } }
@@ -175,8 +176,9 @@ public final class SwiftNearbyPlugin: CAPPlugin, CAPBridgedPlugin, MCNearbyServi
     }
     public func sessionWasSuspended(_ session:NISession) { guard session === ranging else { return }; tearDown(); emit(["kind":"error","message":"Nearby was interrupted. Start again with both apps open."]) }
     public func session(_ session:NISession,didInvalidateWith error:Error) { guard session === ranging else { return }; tearDown(); emit(["kind":"error","message":"Nearby unavailable. Check Nearby Interactions permission in Settings or use QR."]) }
-    public func session(_ session:NISession,didRemove nearbyObjects:[NINearbyObject],reason:NINearbyObject.RemovalReason) { guard session === ranging else { return }; tearDown(); emit(["kind":"disconnected"]) }
+    public func session(_ session:NISession,didRemove nearbyObjects:[NINearbyObject],reason:NINearbyObject.RemovalReason) { guard session === ranging else { return }; connectionEnded() }
     public func session(_ session:MCSession,didReceive stream:InputStream,withName streamName:String,fromPeer peerID:MCPeerID) { stream.close() }
     public func session(_ session:MCSession,didStartReceivingResourceWithName resourceName:String,fromPeer peerID:MCPeerID,with progress:Progress) { progress.cancel() }
     public func session(_ session:MCSession,didFinishReceivingResourceWithName resourceName:String,fromPeer peerID:MCPeerID,at localURL:URL?,withError error:Error?) {}
 }
+
