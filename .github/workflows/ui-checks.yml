@@ -17,3 +17,4 @@ jobs:
       - run: node test-swiftpay-nearby.cjs && node test-swiftpay-activity.cjs && node test-swiftpay-feedback.cjs
 
       - run: node test-courier-track-page.cjs && node test-courier.cjs
+      - run: node test-runner-map-ui.cjs
