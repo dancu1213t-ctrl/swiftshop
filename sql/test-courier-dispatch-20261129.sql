@@ -1,0 +1,27 @@
+begin;
+do $$ declare uid uuid:=gen_random_uuid();tid uuid:=gen_random_uuid();tok uuid:=gen_random_uuid();q jsonb;r jsonb;runner uuid;job text;decl jsonb:='{"count":1,"weight_kg":1,"bulky":false}';req jsonb;
+begin
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data,raw_app_meta_data,aud,role) values(uid,'courier-qa-'||uid||'@example.invalid',now(),'{}','{}','authenticated','authenticated');
+perform set_config('request.jwt.claim.sub',uid::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',uid,'role','authenticated')::text,true);
+perform public.swift_customer_profile('Courier QA','5016000998');
+req:=jsonb_build_object('mode','send','payment','Cash on Delivery','zone_id','orange-walk','pickup','{"lat":18.081,"lng":-88.563}'::jsonb,'dropoff','{"lat":18.082,"lng":-88.568}'::jsonb,'pickup_label','QA pickup','dropoff_label','QA dropoff','contact_name','QA recipient','contact_phone','6123456','description','QA small package','notes','Rollback only','package',decl);
+q:=public.swift_courier_package_quote(req->'pickup',req->'dropoff','orange-walk',decl);
+r:=public.swift_courier_request(tid,tok,req,(q->>'fee_cents')::int);
+if r->>'phase'<>'finding_runner' then raise exception 'Not direct-dispatched: %',r;end if;
+select linked_order_id into job from public.customer_order_tracking where id=tid;
+if job is null then raise exception 'Missing runner dispatch';end if;
+perform public.swift_courier_request(tid,tok,req,(q->>'fee_cents')::int);
+if (select count(*) from public.orders where customer_tracking_id=tid)<>1 then raise exception 'Duplicate dispatch';end if;
+select id into runner from public.profiles where role='runner' and active limit 1;
+if runner is null then raise exception 'No approved runner fixture';end if;
+perform set_config('request.jwt.claim.sub',runner::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',runner,'role','authenticated')::text,true);
+perform public.claim_run(job);
+perform public.swift_runner_delivery_position(job,18.081,-88.563,8,now());
+q:=swift_tracking_private.runner_location(tid);
+if not (q->>'fresh')::boolean or q->>'leg'<>'pickup' then raise exception 'Acceptance GPS wrong: %',q;end if;
+update swift_tracking_private.motion set observed_at=now()-interval '40 seconds' where order_id=tid;
+q:=swift_tracking_private.runner_location(tid);
+if (q->>'fresh')::boolean or q->>'lat' is not null then raise exception 'Stale GPS exposed';end if;
+end $$;
+rollback;
+select 'PASS courier request, direct runner dispatch, idempotent retry, runner acceptance, fresh GPS and stale hiding (rolled back)' result;
