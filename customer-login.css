@@ -22,3 +22,11 @@ html.swift-design body #customerSignInDialog .sq-login-privacy{padding:14px 20px
 html.swift-design body #customerSignInDialog button:focus-visible{outline:2px solid #333!important;outline-offset:3px!important}html.swift-design body #customerSignInDialog>header button:focus:not(:focus-visible){outline:none!important}
 html.swift-design body #customerSignInDialog #customerAuthStatus:empty{display:none!important}
 @media(max-width:360px),(max-height:700px){html.swift-design body #customerSignInDialog #authScreen #loginBox{padding:12px 22px 18px!important}html.swift-design body #customerSignInDialog #authScreen #loginBox .sd-login-logo{width:40px!important;height:40px!important;margin-bottom:14px!important}html.swift-design body #customerSignInDialog #authScreen #loginBox h2{font-size:26px!important;margin-bottom:18px!important}}
+
+/* Keep one accessible label per contact field and align the brand/footer. */
+html.swift-design body #customerSignInDialog #authScreen #loginBox .sd-login-label{display:none!important}
+html.swift-design body #customerSignInDialog #authScreen #loginBox .sd-login-logo{margin-left:auto!important;margin-right:auto!important}
+html.swift-design body #customerSignInDialog>header{display:grid!important;grid-template-columns:36px minmax(0,1fr) 36px!important;gap:8px!important}
+html.swift-design body #customerSignInDialog #customerSignInContext{grid-column:2!important;text-align:center!important;padding:0!important;width:100%!important;max-width:none!important}
+html.swift-design body #customerSignInDialog>header button{grid-column:3!important;grid-row:1!important}
+html.swift-design body #customerSignInDialog #authScreen .sq-login-privacy{display:block!important;float:none!important;position:static!important;inset:auto!important;transform:none!important;text-align:center!important;width:100%!important;max-width:none!important;margin:0 auto!important;padding:16px 20px!important}
