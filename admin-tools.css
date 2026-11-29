@@ -34,3 +34,5 @@ html[data-portal-authorized=true] #pureOffersAdminPage{position:static!important
 @media(max-width:760px){html[data-portal-authorized=true] #pureOffersAdminPage{padding:18px!important}#pureOffersAdminPage .po-editor{grid-template-columns:minmax(0,1fr)!important;padding:18px!important;gap:20px!important}#pureOffersAdminPage .po-preview{position:static!important;grid-row:1!important}#pureOffersAdminPage h1{font-size:24px!important}}
 
 html[data-portal-authorized=true],html[data-portal-authorized=true] body{height:auto!important;min-height:100%!important;overflow-y:auto!important;overflow-x:hidden!important}
+
+html[data-portal-authorized=true]:has(#pureOffersAdminPage[style*="display: block"]) #adminScreen{display:none!important;min-height:0!important}
