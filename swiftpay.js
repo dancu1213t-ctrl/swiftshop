@@ -4,7 +4,7 @@
  const node=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const button=(text,fn,cls)=>{const n=node('button',text,cls);n.type='button';n.onclick=fn;return n;};
  const customer=()=>typeof customerDataClient!=='undefined'?customerDataClient:null;
- async function rpc(client,name,args={}){if(!client)throw Error('Sign in to continue.');const track=/^(swiftcredit_send|swiftcredit_send_code|swiftpay_counter_confirm|swiftpay_store_confirm)$/.test(name)&&args.p_accept!==false,id=crypto.randomUUID();if(track)window.dispatchEvent(new CustomEvent('swiftpay-operation',{detail:{id,phase:'start'}}));try{const {data,error}=await client.rpc(name,args).abortSignal(AbortSignal.timeout(15000));if(error)throw error;if(track)window.dispatchEvent(new CustomEvent('swiftpay-operation',{detail:{id,phase:'confirmed'}}));return data;}catch(e){if(track)window.dispatchEvent(new CustomEvent('swiftpay-operation',{detail:{id,phase:'uncertain'}}));throw e;}}
+ async function rpc(client,name,args={}){if(!client)throw Error('Sign in to continue.');const track=/^(swiftcredit_send|swiftcredit_send_code|swiftpay_counter_confirm|swiftpay_store_confirm)$/.test(name)&&args.p_accept!==false,id=crypto.randomUUID();if(track)window.dispatchEvent(new CustomEvent('swiftpay-operation',{detail:{id,phase:'start'}}));try{const {data,error}=await client.rpc(name,args).abortSignal(AbortSignal.timeout(15000));if(error)throw error;if(track)window.dispatchEvent(new CustomEvent('swiftpay-operation',{detail:{id,phase:data?.sent===true||data?.state==='paid'||data?.paid===true?'confirmed':'updated'}}));return data;}catch(e){if(track)window.dispatchEvent(new CustomEvent('swiftpay-operation',{detail:{id,phase:'uncertain'}}));throw e;}}
  let page,notice,cardName,cardAmount,heldLabel,history,requests,qrDialog,qrStatus,qrCanvas,qrSummary,currentQR=null,poll=null,version=0,busy=false;
  let wallet=null,account='',paymentToggle,paymentChoice,sendDialog,friend=null,transferRequest=null,transferBusy=false;
  const scope=()=>localStorage.getItem('userPhone')||'';
@@ -122,5 +122,6 @@
   const logout=window.handleLogout;if(logout)window.handleLogout=async function(...args){close();wallet=null;return logout.apply(this,args);};
  });
 })();
+
 
 

@@ -14,4 +14,5 @@ jobs:
       - run: node tools/test-release-health.cjs
       - run: node tools/test-customer-performance.cjs
       - run: npm install --prefix ../district-onboarding/qa-deps --no-save --ignore-scripts jsdom@26.1.0
-      - run: node test-swiftpay-nearby.cjs && node test-swiftpay-activity.cjs
+      - run: node test-swiftpay-nearby.cjs && node test-swiftpay-activity.cjs && node test-swiftpay-feedback.cjs
+
