@@ -10613,7 +10613,7 @@ function toggleModalLike() {
   }
 
   function toggleExpressNotice() {
-var type = document.getElementById("requestType").value;
+    var type = document.getElementById("requestType").value;
     var notice = document.getElementById("expressNotice");
     if (!notice) return;
     
@@ -13356,7 +13356,7 @@ function selectTip(amount, element) {
   document.addEventListener('keydown',event=>{if(event.key==='Escape' && locationPopup.style.display!=='none')closeLocationPicker();});
   new MutationObserver(()=>{if(locationPopup.style.display==='none')restoreLocationPicker();}).observe(locationPopup,{attributes:true,attributeFilter:['style']});
   const saveZone=el('select');saveZone.setAttribute('aria-label','Delivery area for saved location');
-  const checkoutZone=document.getElementById('deliveryZoneSelect');
+ const checkoutZone=document.getElementById('deliveryZoneSelect');
   if(checkoutZone){for(const option of checkoutZone.options)saveZone.add(option.cloneNode(true));saveZone.value=checkoutZone.value;}
   saveZone.addEventListener('change',()=>{if(checkoutZone){checkoutZone.value=saveZone.value;setDeliveryZone(saveZone.value);}});
   const addressNotice=el('p','shopping-notice','Addresses are saved on this browser for your account.');addressNotice.setAttribute('role','status');
@@ -14257,7 +14257,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="checkout-transfer.css?v=20261116"><script src="checkout-transfer.js?v=20261116"></script>
 
-<link rel="stylesheet" href="courier.css?v=courier20261129b"><script src="courier-tracking.js?v=courier20261129"></script><script src="courier.js?v=courier20261129c"></script><script src="home-courier.js?v=courier20261129c"></script>
+<link rel="stylesheet" href="courier.css?v=courier20261129b"><script src="courier-tracking.js?v=courier20261129"></script><script src="courier.js?v=courier20261129d"></script><script src="home-courier.js?v=courier20261129d"></script>
 
 <link rel="stylesheet" href="courier-polish.css?v=orange20261122">
 
