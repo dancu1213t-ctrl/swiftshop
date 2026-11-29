@@ -40,6 +40,7 @@ public final class SwiftNearbyPlugin: CAPPlugin, CAPBridgedPlugin, MCNearbyServi
     private var incomingCode: String?
     private var closeSamples = 0
     private var emittedCode = false
+    private var didBump = false
     private var lastDistanceEvent: TimeInterval = 0
 
     public override func load() {
@@ -106,7 +107,7 @@ public final class SwiftNearbyPlugin: CAPPlugin, CAPBridgedPlugin, MCNearbyServi
         link?.delegate = nil; link?.disconnect(); link = nil
         ranging?.delegate = nil; ranging?.invalidate(); ranging = nil
         localPeer = nil; selected = nil; peerToken = nil; peers.removeAll(); receiveCode = nil; incomingCode = nil
-        closeSamples = 0; emittedCode = false; lastDistanceEvent = 0; mode = ""
+        closeSamples = 0; emittedCode = false; didBump = false; lastDistanceEvent = 0; mode = ""
     }
     private func publishPeers() { emit(["kind": "peers", "peers": peers.keys.sorted().map { ["id": $0, "name": peers[$0]!.1] }]) }
     public func browser(_ browser: MCNearbyServiceBrowser, foundPeer peerID: MCPeerID, withDiscoveryInfo info: [String: String]?) {
@@ -165,6 +166,19 @@ public final class SwiftNearbyPlugin: CAPPlugin, CAPBridgedPlugin, MCNearbyServi
     private func connectionEnded() { let waiting = mode == "receive" && emittedCode; tearDown(); emit(["kind": waiting ? "waiting" : "disconnected"]) }
     private func deliverIfClose() {
         guard closeSamples >= 3, !emittedCode else { return }
+        if !didBump {
+            didBump = true
+            // Connection feedback only; never a payment confirmation.
+            DispatchQueue.main.async {
+                guard self.didBump, UIApplication.shared.applicationState == .active else { return }
+                UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.10) {
+                    guard self.didBump, UIApplication.shared.applicationState == .active else { return }
+                    UIImpactFeedbackGenerator(style: .light).impactOccurred()
+                }
+            }
+            emit(["kind": "bump"])
+        }
         if mode == "receive", let code = receiveCode { do { try sendPacket(["type":"receive","value":code]); emittedCode=true } catch { emit(["kind":"error","message":"Connection lost. Start again."]) } }
         else if mode == "send", let code=incomingCode { emittedCode=true; emit(["kind":"recipient","token":code]) }
     }
