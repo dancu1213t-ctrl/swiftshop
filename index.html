@@ -8314,7 +8314,7 @@ window.switchToggle=function(button){
  window.SwiftNavigation?.refresh();
 };
 </script><link rel="stylesheet" href="customer-ride-layout.css?v=20261012"><link rel="stylesheet" href="product-photo-viewer.css?v=20261012v2"><script src="product-photo-viewer.js?v=smooth20261111"></script><link rel="stylesheet" href="customer-experience.css?v=20261101"><link rel="stylesheet" href="customer-login.css?v=20261129b">
-<link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=polish20261129"></script>
+<link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=courierchat20261129"></script>
 </body>
 
 
@@ -9193,7 +9193,7 @@ function refreshCartTotals() {
       if (rideBox) rideBox.style.display = "block";
       if (map) map.style.display = "block";
     }
-   else if (c === "Pickup") {
+    else if (c === "Pickup") {
       const pickupBox = document.getElementById("pickupOrderBox");
       if (pickupBox) pickupBox.style.display = "block";
     }
@@ -10307,7 +10307,7 @@ async function render() {
 
   // Show install button manually on iOS
   if (isIOS && installWrap) {
-    installWrap.hidden = false;
+   installWrap.hidden = false;
   }
 
   if (window.matchMedia('(display-mode: standalone)').matches && installWrap) {
@@ -14132,7 +14132,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 #customerRidePanel .cr-ride-option{min-width:0;white-space:normal}
 </style>
 <link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=20261030setup3"></script><script src="customer-regions.js?v=offers20261127"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
-<link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=polish20261129"></script>
+<link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=courierchat20261129"></script>
 </body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
 
@@ -14210,7 +14210,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <link rel="stylesheet" href="checkout-final.css?v=arc20261025">
 <script src="checkout-final.js?v=local-shopping20261031"></script>
 
-<script src="order-chat.js?v=chat-reliability20261104" data-chat-role="customer"></script>
+<script src="order-chat.js?v=courierchat20261129" data-chat-role="customer"></script>
 
 <script src="merchant-order-fees.js?v=launch20261025"></script>
 
