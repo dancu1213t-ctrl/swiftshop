@@ -13,3 +13,5 @@ jobs:
       - run: node --experimental-vm-modules tools/check-ui.cjs
       - run: node tools/test-release-health.cjs
       - run: node tools/test-customer-performance.cjs
+      - run: npm install --prefix ../district-onboarding/qa-deps --no-save --ignore-scripts jsdom@26.1.0
+      - run: node test-swiftpay-nearby.cjs && node test-swiftpay-activity.cjs

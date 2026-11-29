@@ -1,0 +1,16 @@
+import { mkdir, copyFile, readdir } from 'node:fs/promises';
+import { rollup } from 'rollup';
+import { nodeResolve } from '@rollup/plugin-node-resolve';
+import commonjs from '@rollup/plugin-commonjs';
+const qr = await rollup({input:'src/completion-libs.js',plugins:[nodeResolve({browser:true}),commonjs()]});
+await qr.write({file:'www/completion-libs.js',format:'iife',inlineDynamicImports:true});
+await qr.close();
+await mkdir('dist', { recursive: true });
+for (const name of await readdir('www')) await copyFile(`www/${name}`, `dist/${name}`);
+const bundle = await rollup({ input: 'src/native.js', plugins: [nodeResolve({ browser: true })] });
+await bundle.write({ file: 'dist/native.js', format: 'iife', inlineDynamicImports: true });
+await bundle.close();
+const backend = await rollup({ input: 'src/backend.js', plugins: [nodeResolve({ browser: true })] });
+await backend.write({ file: 'dist/backend.js', format: 'iife', inlineDynamicImports: true });
+await backend.close();
+console.log('Shared mobile bundle built in dist/');

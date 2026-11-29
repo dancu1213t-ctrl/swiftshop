@@ -1,0 +1,7 @@
+node_modules/
+www/
+dist/
+build/
+*.log
+*.p12
+*.mobileprovision

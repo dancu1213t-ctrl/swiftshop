@@ -1,0 +1,9 @@
+{
+  "appId": "com.swiftshop.ow",
+  "appName": "SwiftShop OW",
+  "webDir": "dist",
+  "server": { "androidScheme": "https" },
+  "ios": { "contentInset": "automatic" },
+  "android": { "backgroundColor": "#f8fafc" },
+  "plugins": { "PushNotifications": { "presentationOptions": ["sound", "banner", "list"] } }
+}
