@@ -62,7 +62,7 @@ function boot(){
    for(const offer of offers.slice(0,8)){const card=make('button',null,'swift-home-promo');card.type='button';card.setAttribute('aria-label',offer.title+' · View promo');
     const art=make('img');art.src=/^https:\/\//i.test(offer.image_url||'')?offer.image_url:'';art.alt='';art.loading='lazy';art.decoding='async';art.draggable=false;
     const copy=make('span',null,'swift-home-promo-copy'),partner=window.SwiftRegions?.stores.find(s=>s.category===offer.category)?.name||offer.category;
-    copy.append(make('small','SwiftShop offer'),make('strong',offer.title),make('span',partner));card.append(copy,art);card.onclick=()=>window.SwiftHomeOffers.view(offer);row.append(card);
+    copy.append(make('small','SwiftShop offer'),make('strong',offer.title),make('span',partner));card.setAttribute('aria-label',offer.title+' · '+partner+' · View promo');art.onerror=()=>{art.hidden=true;card.classList.add('is-image-missing');};card.append(copy,art);card.onclick=()=>window.SwiftHomeOffers.view(offer);row.append(card);
    }
   }catch{if(ticket===version){section.hidden=true;row.replaceChildren();}}finally{if(ticket===version)loading=false;}
  }
