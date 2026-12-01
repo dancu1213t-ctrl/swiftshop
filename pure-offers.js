@@ -108,46 +108,7 @@
   if(visit){const link=btn('See Options →',()=>window.SwiftOfferOrdering.open(r),'po-store-link');c.classList.add('po-clickable');c.onclick=e=>{if(e.target.closest('button,a,input,select,textarea'))return;window.SwiftOfferOrdering.open(r);};link.setAttribute('aria-label',r.title+' · See Options');c.append(link);art.setAttribute('aria-hidden','true');}
   return c;
  }
-
- function offerGroups(rows){
-  const groups=new Map();
-  for(const r of rows){
-   const key=r.is_general||generalDestinations.has(r.category)?'pickup:'+(r.pickup_name||r.id):'store:'+r.category;
-   if(!groups.has(key))groups.set(key,{key,category:r.category,name:r.pickup_name||(r.is_general||generalDestinations.has(r.category)?'SwiftShop':storeName(r.category)),general:r.is_general||generalDestinations.has(r.category),offers:[]});
-   groups.get(key).offers.push(r);
-  }
-  return [...groups.values()];
- }
- function compactOfferItem(r,option){
-  const item=el('article',undefined,'po-menu-item'),art=btn('',()=>window.SwiftOfferOrdering.open(r,option?.id),'po-menu-art'),img=el('img');
-  img.src=safeImage(r.image_url);img.alt='';img.loading='lazy';img.decoding='async';img.draggable=false;img.onerror=()=>{img.hidden=true;};
-  art.setAttribute('aria-label','View '+r.title+(option?' · '+option.label:''));art.append(img);
-  if(r.swift_promo)art.append(el('span','SwiftShop offer','po-menu-badge'));
-  const name=el('h3',option&&r.order_config.options.length>1?option.label:r.title);
-  const subtitle=option&&r.order_config.options.length>1?r.title:option&&option.label!==r.title?option.label:'';
-  const view=()=>window.SwiftOfferOrdering.open(r,option?.id);
-  const plus=btn(option?'+':'→',view,'po-menu-plus');plus.setAttribute('aria-label',(option?'Choose ':'View ')+(option?.label||r.title));
-  const imageWrap=el('div',undefined,'po-menu-image-wrap');imageWrap.append(art,plus);item.append(imageWrap,name);
-  if(subtitle)item.append(el('p',subtitle,'po-menu-subtitle'));
-  if(option){const price=el('div',undefined,'po-menu-price');const required=(r.order_config.groups||[]).some(g=>g.min>0);price.append(el('strong',(required?'From ':'')+'BZ$'+((required?promoPrice({...r,order_config:{...r.order_config,options:[option]}}):option.price_cents)/100).toFixed(2)));item.append(price);}
-  else item.append(el('p','View offer','po-menu-subtitle'));
-  return item;
- }
- function renderOfferGroups(grid,rows){
-  grid.classList.add('po-grouped-feed');
-  for(const group of offerGroups(rows)){
-   const section=el('section',undefined,'po-store-group'),header=el('header',undefined,'po-store-group-header'),identity=el('div',undefined,'po-store-group-identity'),copy=el('div');
-   const registry=window.SwiftRegions?.stores.find(s=>s.category===group.category),logo=safeImage(registry?.logo);
-   if(logo&&!group.general){const img=el('img');img.src=logo;img.alt='';img.loading='lazy';img.className='po-store-group-logo';identity.append(img);}else identity.append(el('span',group.name.slice(0,1).toUpperCase(),'po-store-group-initial'));
-   copy.append(el('h2',group.name),el('p',group.offers.some(o=>o.swift_promo)?'SwiftShop specials · Partner offers':'Local offers'));
-   identity.append(copy);header.append(identity);
-   if(!group.general&&window.openMerchantStore){const visit=btn('→',()=>{feed.style.display='none';window.openMerchantStore(group.category);},'po-store-group-visit');visit.setAttribute('aria-label','Visit '+group.name);header.append(visit);}
-   const row=el('div',undefined,'po-menu-row');
-   for(const r of group.offers){const options=r.order_config?.enabled?r.order_config.options||[]:[];if(options.length)for(const option of options)row.append(compactOfferItem(r,option));else row.append(compactOfferItem(r));}
-   section.append(header,row);grid.append(section);enableMouseDrag(row);row.setAttribute('aria-label',group.name+' offers. Use left and right arrow keys to browse.');
-  }
- }
- async function loadFeed(){const stamp=++feedVersion;const grid=feed.querySelector('[data-po-grid]'),count=feed.querySelector('[data-po-count]');feed.querySelector('[data-po-promos]').hidden=true;grid.replaceChildren(el('p','Loading offers…','po-empty'));count.textContent='';try{const rows=await query(publicClient());if(stamp!==feedVersion||feed.style.display==='none')return;const text=feed.querySelector('[data-po-search]').value.toLowerCase().trim();const filtered=rows.filter(r=>(!selectedCategory||(r.tags||[]).includes(selectedCategory))&&[storeName(r.category),r.title,...r.tags].join(' ').toLowerCase().includes(text));grid.replaceChildren();count.textContent=filtered.length+' '+(filtered.length===1?'offer':'offers');const promos=filtered.filter(r=>r.swift_promo);paintPromos(promos);renderOfferGroups(grid,filtered);if(!filtered.length)grid.append(el('div',(text||selectedCategory)?'No matching offers. Try another store or tag.':'No live offers yet. Check back for offers from your local stores.','po-empty'));}catch(e){if(stamp!==feedVersion)return;grid.replaceChildren(el('p','Offers could not load. '+e.message,'po-empty'),btn('Try again',loadFeed));}}
+ async function loadFeed(){const stamp=++feedVersion;const grid=feed.querySelector('[data-po-grid]'),count=feed.querySelector('[data-po-count]');feed.querySelector('[data-po-promos]').hidden=true;grid.replaceChildren(el('p','Loading offers…','po-empty'));count.textContent='';try{const rows=await query(publicClient());if(stamp!==feedVersion||feed.style.display==='none')return;const text=feed.querySelector('[data-po-search]').value.toLowerCase().trim();const filtered=rows.filter(r=>(!selectedCategory||(r.tags||[]).includes(selectedCategory))&&[storeName(r.category),r.title,...r.tags].join(' ').toLowerCase().includes(text));grid.replaceChildren();count.textContent=filtered.length+' '+(filtered.length===1?'offer':'offers');const promos=filtered.filter(r=>r.swift_promo);paintPromos(promos);for(const r of filtered.filter(r=>!r.swift_promo))grid.append(card(r));if(!filtered.length)grid.append(el('div',(text||selectedCategory)?'No matching offers. Try another store or tag.':'No live offers yet. Check back for offers from your local stores.','po-empty'));}catch(e){if(stamp!==feedVersion)return;grid.replaceChildren(el('p','Offers could not load. '+e.message,'po-empty'),btn('Try again',loadFeed));}}
  window.SwiftHomeOffers={list:()=>query(publicClient()),open:()=>openFeed(),view:offer=>window.SwiftOfferOrdering.open(offer)};
  window.addEventListener('swift-region-change',()=>{if(feed?.style.display==='block')loadFeed();});
  function openFeed(){window.closeProfile?.();document.getElementById('sidePanel')?.classList.remove('open','active');document.getElementById('overlay')?.classList.remove('show');feed.style.display='block';feed.scrollTop=0;window.SwiftNavigation?.refresh();refreshOfferTabs();loadFeed();}
@@ -164,7 +125,7 @@
  document.addEventListener('DOMContentLoaded',()=>{
   document.querySelectorAll('.cat-btn[onclick]').forEach(n=>{const category=n.getAttribute('onclick').match(/setCategory\('([^']+)'/)?.[1];if(category)names.set(category,n.querySelector('img')?.alt||n.querySelector('span')?.textContent||category);});
   feed=document.getElementById('promoPage');feed.classList.add('po-page');feed.replaceChildren();
-  const header=el('header',undefined,'po-page-header');header.append(btn('←',()=>window.closePromoPage()),el('h1','Live Local Offers'));header.querySelector('button').setAttribute('aria-label','Back');feed.append(header);const categories=el('nav',undefined,'po-categories');categories.setAttribute('aria-label','Offer categories');for(const name of ['All',...offerCategories]){const b=btn('',()=>chooseCategory(name==='All'?'':name),'po-category');b.dataset.poCategory=name==='All'?'':name;b.setAttribute('aria-pressed',String(name==='All'));b.append(categoryIcon(name),el('span',name));categories.append(b);}feed.append(categories);enableMouseDrag(categories);
+  const header=el('header',undefined,'po-page-header');header.append(btn('← Back',()=>window.closePromoPage()),el('h1','Live Local Offers'));feed.append(header);const categories=el('nav',undefined,'po-categories');categories.setAttribute('aria-label','Offer categories');for(const name of ['All',...offerCategories]){const b=btn('',()=>chooseCategory(name==='All'?'':name),'po-category');b.dataset.poCategory=name==='All'?'':name;b.setAttribute('aria-pressed',String(name==='All'));b.append(categoryIcon(name),el('span',name));categories.append(b);}feed.append(categories);enableMouseDrag(categories);
  const promos=el('section',undefined,'po-promo-section');promos.dataset.poPromos='';promos.hidden=true;const promoHeader=el('header'),promoRow=el('div',undefined,'po-promo-row');promoHeader.append(el('h2','SwiftShop specials'));const controls=el('div',undefined,'po-promo-controls');for(const [direction,name]of [[-1,'Previous promos'],[1,'Next promos']]){const b=btn(direction<0?'←':'→',()=>promoRow.scrollBy({left:direction*Math.max(250,promoRow.clientWidth*.8),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}));b.setAttribute('aria-label',name);controls.append(b);}promoHeader.append(controls);promos.append(promoHeader,promoRow);feed.append(promos);enableMouseDrag(promoRow);
  
   const toolbar=el('div',undefined,'po-toolbar'),search=el('input');search.type='search';search.placeholder='Search stores, offers or tags';search.setAttribute('aria-label','Search offers');search.dataset.poSearch='';let searchTimer;search.oninput=()=>{clearTimeout(searchTimer);searchTimer=setTimeout(loadFeed,250);};const count=el('span');count.dataset.poCount='';count.setAttribute('role','status');toolbar.append(count,search,btn('Reset',()=>{search.value='';chooseCategory('');}));const grid=el('div',undefined,'po-grid');grid.dataset.poGrid='';feed.append(toolbar,grid);
@@ -184,4 +145,3 @@
   setInterval(()=>{if(!document.hidden&&feed.style.display!=='none')loadFeed();},60000);
  });
 })();
-
