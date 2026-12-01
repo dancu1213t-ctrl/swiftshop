@@ -47,11 +47,59 @@
   if(failed&&!retryTimer)retryTimer=setTimeout(()=>{retryTimer=null;if(document.visibilityState!=='hidden')loadCovers();},5000);
  }
  window.SwiftHomeStores={update(records){for(const row of records||[])if(row?.category)rows.set(row.category,{...rows.get(row.category),...row});paint();loadCovers();}};
+
+ // Mouse dragging supplements native touch and trackpad scrolling.
+ function enableMouseDrag(row){
+  if(!row)return;
+  row.tabIndex=0;row.setAttribute('role','region');row.setAttribute('aria-label','Local stores. Use left and right arrow keys to browse.');
+  let gesture=null,blockClick=false,clearClickTimer;
+  const finish=e=>{
+   if(!gesture||e.pointerId!==gesture.id)return;
+   const previous=gesture;gesture=null;
+   row.style.scrollSnapType=previous.snap;row.style.scrollBehavior=previous.behavior;
+   row.classList.remove('store-row-dragging');
+   if(row.hasPointerCapture(previous.id))row.releasePointerCapture(previous.id);
+   if(previous.dragged){clearTimeout(clearClickTimer);clearClickTimer=setTimeout(()=>{blockClick=false;},350);}
+  };
+  row.addEventListener('pointerdown',e=>{
+   if(e.pointerType!=='mouse'||e.button!==0||!e.isPrimary||row.scrollWidth<=row.clientWidth)return;
+   if(e.target.closest('input,textarea,select,[contenteditable="true"]'))return;
+   clearTimeout(clearClickTimer);blockClick=false;
+   gesture={id:e.pointerId,x:e.clientX,y:e.clientY,left:row.scrollLeft,dragged:false,snap:row.style.scrollSnapType,behavior:row.style.scrollBehavior};
+  });
+  window.addEventListener('pointermove',e=>{
+   if(!gesture||e.pointerId!==gesture.id)return;
+   if(!(e.buttons&1)){finish(e);return;}
+   const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
+   if(!gesture.dragged){
+    if(Math.abs(dy)>Math.abs(dx)&&Math.abs(dy)>7){finish(e);return;}
+    if(Math.abs(dx)<7)return;
+    gesture.dragged=true;blockClick=true;row.style.scrollSnapType='none';row.style.scrollBehavior='auto';
+    row.classList.add('store-row-dragging');row.setPointerCapture(e.pointerId);
+   }
+   e.preventDefault();row.scrollLeft=gesture.left-dx;
+  },{passive:false});
+  window.addEventListener('pointerup',finish);
+  window.addEventListener('pointercancel',finish);
+  row.addEventListener('lostpointercapture',finish);
+  window.addEventListener('blur',()=>{if(gesture)finish({pointerId:gesture.id});});
+  row.addEventListener('click',e=>{if(blockClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();blockClick=false;}},true);
+  row.addEventListener('dragstart',e=>{if(gesture)e.preventDefault();});
+  row.addEventListener('keydown',e=>{
+   if(e.target!==row||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+   e.preventDefault();const distance=Math.max(180,row.clientWidth*.7),reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+   row.scrollTo({left:e.key==='Home'?0:e.key==='End'?row.scrollWidth:row.scrollLeft+(e.key==='ArrowRight'?distance:-distance),behavior:reduce?'auto':'smooth'});
+  });
+  const style=document.createElement('style');
+  style.textContent='@media(hover:hover) and (pointer:fine){#shopStoreDirectory .store-directory-row{cursor:grab}#shopStoreDirectory .store-directory-row.store-row-dragging,#shopStoreDirectory .store-directory-row.store-row-dragging *{cursor:grabbing!important;user-select:none!important}}';
+  document.head.append(style);
+ }
+
  document.addEventListener('DOMContentLoaded',()=>{
   directory=document.getElementById('shopStoreDirectory');if(!directory)return;
   const heading=directory.querySelector('h2'),subtitle=directory.querySelector(':scope > p');if(heading)heading.textContent='Explore local stores';if(subtitle)subtitle.textContent='Browse menus, discover offers, and shop your local favourites.';
   directory.classList.add('home-store-directory');paint();loadCovers();
-  const row=directory.querySelector('.store-directory-row');if(row)new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length)){paint();loadCovers();}}).observe(row,{childList:true});
+  const row=directory.querySelector('.store-directory-row');enableMouseDrag(row);if(row)new MutationObserver(records=>{if(records.some(r=>r.addedNodes.length)){paint();loadCovers();}}).observe(row,{childList:true});
   window.addEventListener('swift-region-change',()=>{paint();loadCovers();});
   window.addEventListener('swift-store-publication-changed',()=>loadCovers(true));window.addEventListener('online',()=>loadCovers());window.addEventListener('swift-customer-session-ready',()=>loadCovers());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')loadCovers();});
  });
