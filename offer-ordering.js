@@ -38,6 +38,7 @@
  const c=offer.order_config,top=make('div',undefined,'oo-top');top.append(button('← Offers',close));
  const img=make('img');img.src=offer.image_url;img.alt=offer.title;
  const content=make('div',undefined,'oo-content');content.append(make('small',offer.pickup_name||(offer.is_general?'SwiftShop':offer.category)),make('h1',offer.title));
+ if(offer.swift_promo)content.append(make('p','Offer by SwiftShop · Prepared by '+(window.SwiftRegions?.stores.find(r=>r.category===offer.category)?.name||offer.category),'oo-promo-attribution'));
  if(offer.description)content.append(make('p',offer.description));
  const layout=make('div',undefined,'oo-layout'),art=make('div',undefined,'oo-image');art.append(img);layout.append(art,content);page.append(top,layout);page.style.display='block';page.scrollTop=0;window.SwiftNavigation?.refresh();
  if(!configValid(c)){content.append(make('p','Ordering options have not been added to this offer yet.','oo-note'));return;}
@@ -60,7 +61,7 @@
   field.onchange=()=>{if(!change(d,field.value||0))field.value=counts.get(d.key)||0;};
   controls.set(d.key,{row,field,minus,plus});stepper.append(minus,field,plus);row.append(copy,stepper);host.append(row);
  }
- const mains=make('fieldset');mains.append(make('legend','Choose your items'),make('p','Set a quantity for each item you want.','oo-note'));descriptors.filter(d=>d.kind==='main').forEach(d=>quantityRow(d,mains));content.append(mains);
+ const mains=make('fieldset');mains.append(make('legend',offer.swift_promo?'Choose your bundle':'Choose your items'),make('p',offer.swift_promo?'Each option includes the complete combo described below. Choose how many bundles you want.':'Set a quantity for each item you want.','oo-note'));descriptors.filter(d=>d.kind==='main').forEach(d=>quantityRow(d,mains));content.append(mains);
  for(const g of c.groups){const box=make('fieldset');box.append(make('legend',g.label),make('p',(g.min?'Choose at least '+g.min:'Optional')+' · up to '+g.max+' different items','oo-note'));descriptors.filter(d=>d.group?.id===g.id).forEach(d=>quantityRow(d,box));content.append(box);}
  const add=button('Add to cart',addSelection);add.className='oo-add';content.append(totals,error,add);
  function paint(){
