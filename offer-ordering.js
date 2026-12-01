@@ -33,7 +33,7 @@
  Italian:'<ellipse cx="32" cy="38" rx="28" ry="18" fill="#efce92"/><g fill="none" stroke="#e74834" stroke-width="4"><ellipse cx="32" cy="37" rx="21" ry="12"/><ellipse cx="32" cy="37" rx="13" ry="7"/></g><path fill="#16874f" d="m35 20 12-12 2 13z"/>',
  Asian:'<path fill="#df4134" d="M7 30h50q-4 29-25 29T7 30"/><ellipse cx="32" cy="30" rx="25" ry="12" fill="#ffe4a5"/><path fill="none" stroke="#d5a24d" stroke-width="3" d="M15 30q12-17 15 0t18 0M20 34q13-13 27 0"/><path stroke="#70552e" stroke-width="3" d="m39 5 10 29M49 3 5 30"/>'};
  drawings.Japanese=drawings.Sushi;const tags=(offer.tags||[]).filter(t=>Object.hasOwn(drawings,t));const name=tags.length?tags[Math.floor(Math.random()*tags.length)]:Object.hasOwn(drawings,offer.category)?offer.category:null;if(!name)return null;if(name==='Wings'){const plate=make('div',undefined,'oo-wings-plate');plate.setAttribute('aria-hidden','true');plate.innerHTML='<svg viewBox="0 0 140 100" focusable="false"><ellipse cx="70" cy="78" rx="49" ry="8" fill="#17261c" opacity=".08"/><ellipse cx="70" cy="64" rx="55" ry="22" fill="#fff4e4" stroke="#ddd1be" stroke-width="2"/><ellipse cx="70" cy="61" rx="44" ry="15" fill="#ffe7c4"/><g class="oo-wing"><path d="M33 57 Q23 48 35 38 Q44 33 53 43 L60 54 Q48 65 33 57" fill="#c96923" stroke="#9d4415" stroke-width="2"/><path d="M37 43 Q45 39 51 46" fill="none" stroke="#f8ae55" stroke-width="4" stroke-linecap="round"/></g><g class="oo-wing oo-wing-two"><path d="M58 60 Q47 50 62 37 Q74 31 83 44 L88 58 Q75 69 58 60" fill="#d87828" stroke="#9d4415" stroke-width="2"/><path d="M64 42 Q72 36 78 45" fill="none" stroke="#ffb963" stroke-width="4" stroke-linecap="round"/></g><g class="oo-wing oo-wing-three"><path d="M89 58 Q80 48 92 39 Q105 36 113 47 Q117 55 107 61 Z" fill="#bd5c20" stroke="#9d4415" stroke-width="2"/><path d="M94 43 Q102 39 108 48" fill="none" stroke="#f7a950" stroke-width="4" stroke-linecap="round"/></g><g fill="none" stroke="#cf9d6d" stroke-width="2" stroke-linecap="round"><path class="oo-steam" d="M48 29 Q41 22 48 15"/><path class="oo-steam oo-steam-two" d="M72 25 Q65 18 72 10"/><path class="oo-steam oo-steam-three" d="M98 29 Q91 22 98 15"/></g><path d="M48 65l6-4 5 4-6 3zM86 66l5-3 4 3-4 3z" fill="#478845"/></svg>';return plate;}const n=make('div',undefined,'oo-category-animation');n.dataset.category=name;n.setAttribute('aria-hidden','true');n.innerHTML='<svg viewBox="0 0 84 84" focusable="false"><ellipse cx="42" cy="73" rx="28" ry="5" fill="#203526" opacity=".08"/><g class="oo-category-art" transform="translate(10 5)">'+drawings[name]+'</g><g class="oo-category-spark" fill="#e8ac53"><path d="M73 15l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg>';return n;}
- function open(offer){
+ function open(offer,selectedOptionId){
  current=offer;window.SwiftCartDraft?.prepare();page.replaceChildren();
  const c=offer.order_config,top=make('div',undefined,'oo-top');top.append(button('← Offers',close));
  const img=make('img');img.src=offer.image_url;img.alt=offer.title;
@@ -93,6 +93,7 @@
   }catch(e){error.textContent=e.message||'Could not add your items. Try again.';}
   finally{sending=false;paint();}
  }
+ if(selectedOptionId&&descriptors.some(d=>d.kind==='main'&&d.id===selectedOptionId))counts.set('main:'+selectedOptionId,1);
  paint();
  }
  window.SwiftOfferOrdering={mount,read,write,open};
