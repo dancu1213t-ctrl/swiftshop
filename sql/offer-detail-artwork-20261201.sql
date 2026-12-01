@@ -1,0 +1,1 @@
+alter table public.swift_store_offers add column detail_image_url text check(detail_image_url is null or (length(detail_image_url)<=2000 and detail_image_url like 'https://%'));

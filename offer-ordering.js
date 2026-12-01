@@ -35,12 +35,13 @@
  drawings.Japanese=drawings.Sushi;const tags=(offer.tags||[]).filter(t=>Object.hasOwn(drawings,t));const name=tags.length?tags[Math.floor(Math.random()*tags.length)]:Object.hasOwn(drawings,offer.category)?offer.category:null;if(!name)return null;if(name==='Wings'){const plate=make('div',undefined,'oo-wings-plate');plate.setAttribute('aria-hidden','true');plate.innerHTML='<svg viewBox="0 0 140 100" focusable="false"><ellipse cx="70" cy="78" rx="49" ry="8" fill="#17261c" opacity=".08"/><ellipse cx="70" cy="64" rx="55" ry="22" fill="#fff4e4" stroke="#ddd1be" stroke-width="2"/><ellipse cx="70" cy="61" rx="44" ry="15" fill="#ffe7c4"/><g class="oo-wing"><path d="M33 57 Q23 48 35 38 Q44 33 53 43 L60 54 Q48 65 33 57" fill="#c96923" stroke="#9d4415" stroke-width="2"/><path d="M37 43 Q45 39 51 46" fill="none" stroke="#f8ae55" stroke-width="4" stroke-linecap="round"/></g><g class="oo-wing oo-wing-two"><path d="M58 60 Q47 50 62 37 Q74 31 83 44 L88 58 Q75 69 58 60" fill="#d87828" stroke="#9d4415" stroke-width="2"/><path d="M64 42 Q72 36 78 45" fill="none" stroke="#ffb963" stroke-width="4" stroke-linecap="round"/></g><g class="oo-wing oo-wing-three"><path d="M89 58 Q80 48 92 39 Q105 36 113 47 Q117 55 107 61 Z" fill="#bd5c20" stroke="#9d4415" stroke-width="2"/><path d="M94 43 Q102 39 108 48" fill="none" stroke="#f7a950" stroke-width="4" stroke-linecap="round"/></g><g fill="none" stroke="#cf9d6d" stroke-width="2" stroke-linecap="round"><path class="oo-steam" d="M48 29 Q41 22 48 15"/><path class="oo-steam oo-steam-two" d="M72 25 Q65 18 72 10"/><path class="oo-steam oo-steam-three" d="M98 29 Q91 22 98 15"/></g><path d="M48 65l6-4 5 4-6 3zM86 66l5-3 4 3-4 3z" fill="#478845"/></svg>';return plate;}const n=make('div',undefined,'oo-category-animation');n.dataset.category=name;n.setAttribute('aria-hidden','true');n.innerHTML='<svg viewBox="0 0 84 84" focusable="false"><ellipse cx="42" cy="73" rx="28" ry="5" fill="#203526" opacity=".08"/><g class="oo-category-art" transform="translate(10 5)">'+drawings[name]+'</g><g class="oo-category-spark" fill="#e8ac53"><path d="M73 15l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/></g></svg>';return n;}
  function open(offer){
  current=offer;window.SwiftCartDraft?.prepare();page.replaceChildren();
- const c=offer.order_config,top=make('div',undefined,'oo-top');top.append(button('← Offers',close));
- const img=make('img');img.src=offer.image_url;img.alt=offer.title;
- const content=make('div',undefined,'oo-content');content.append(make('small',offer.pickup_name||(offer.is_general?'SwiftShop':offer.category)),make('h1',offer.title));
+ const c=offer.order_config,top=make('div',undefined,'oo-top');const back=button('←',close);back.setAttribute('aria-label','Back to offers');top.append(back,make('span',offer.swift_promo?'SwiftShop offer':'Offer details'));
+ const img=make('img');img.src=offer.detail_image_url||offer.image_url;img.alt=offer.title;img.decoding='async';img.onerror=()=>{if(img.src!==offer.image_url){img.onerror=null;img.src=offer.image_url;}};
+ const content=make('div',undefined,'oo-content');if(!offer.swift_promo)content.append(make('small',offer.pickup_name||(offer.is_general?'SwiftShop':offer.category)));content.append(make('h1',offer.title));
  if(offer.swift_promo)content.append(make('p','Offer by SwiftShop · Prepared by '+(window.SwiftRegions?.stores.find(r=>r.category===offer.category)?.name||offer.category),'oo-promo-attribution'));
- if(offer.description)content.append(make('p',offer.description));
- const layout=make('div',undefined,'oo-layout'),art=make('div',undefined,'oo-image');art.append(img);layout.append(art,content);page.append(top,layout);page.style.display='block';page.scrollTop=0;window.SwiftNavigation?.refresh();
+ if(configValid(c)){const required=c.groups.reduce((n,g)=>n+[...g.choices].sort((a,b)=>a.price_cents-b.price_cents).slice(0,g.min).reduce((s,x)=>s+x.price_cents,0),0),minimum=Math.min(...c.options.map(x=>x.price_cents))+required;content.append(make('div',(c.options.length>1||required?'From ':'')+money(minimum),'oo-headline-price'));}
+ if(offer.description){const lines=offer.description.split(/\n+/).map(s=>s.trim()).filter(Boolean),details=make('div',undefined,'oo-description');if(lines.length>1){const list=make('ul');for(const line of lines)list.append(make('li',line));details.append(list);}else details.textContent=offer.description;content.append(details);}
+ const layout=make('div',undefined,'oo-layout'),art=make('div',undefined,'oo-image');if(offer.detail_image_url)art.classList.add('oo-product-cutout');art.append(img);layout.append(art,content);page.append(top,layout);page.style.display='block';page.scrollTop=0;window.SwiftNavigation?.refresh();
  if(!configValid(c)){content.append(make('p','Ordering options have not been added to this offer yet.','oo-note'));return;}
  const counts=new Map(),controls=new Map(),totals=make('div',undefined,'oo-totals'),error=make('p',undefined,'oo-error');error.setAttribute('role','status');
  const descriptors=c.options.map(o=>({...o,key:'main:'+o.id,kind:'main'}));
@@ -61,14 +62,14 @@
   field.onchange=()=>{if(!change(d,field.value||0))field.value=counts.get(d.key)||0;};
   controls.set(d.key,{row,field,minus,plus});stepper.append(minus,field,plus);row.append(copy,stepper);host.append(row);
  }
- const mains=make('fieldset');mains.append(make('legend',offer.swift_promo?'Choose your bundle':'Choose your items'),make('p',offer.swift_promo?'Each option includes the complete combo described below. Choose how many bundles you want.':'Set a quantity for each item you want.','oo-note'));descriptors.filter(d=>d.kind==='main').forEach(d=>quantityRow(d,mains));content.append(mains);
+ const mains=make('fieldset');mains.append(make('legend',c.options.length===1?'Quantity':offer.swift_promo?'Choose your bundle':'Choose your items'),make('p',c.options.length===1?'':'Choose your items and quantities.','oo-note'));descriptors.filter(d=>d.kind==='main').forEach(d=>quantityRow(d,mains));content.append(mains);
  for(const g of c.groups){const box=make('fieldset');box.append(make('legend',g.label),make('p',(g.min?'Choose at least '+g.min:'Optional')+' · up to '+g.max+' different items','oo-note'));descriptors.filter(d=>d.group?.id===g.id).forEach(d=>quantityRow(d,box));content.append(box);}
- const add=button('Add to cart',addSelection);add.className='oo-add';content.append(totals,error,add);
+ const add=button('Add to cart',addSelection);add.className='oo-add';const purchase=make('div',undefined,'oo-purchase-bar');purchase.append(totals,error,add);content.append(purchase);
  function paint(){
   for(const [key,x] of controls){const q=counts.get(key)||0;x.field.value=q;x.minus.disabled=q===0;x.plus.disabled=q===100;x.row.classList.toggle('oo-item-selected',q>0);}
   const subtotal=descriptors.reduce((s,d)=>s+d.price_cents*(counts.get(d.key)||0),0),other=Object.values(cart).reduce((s,i)=>s+Math.round(i.p*100)*i.q,0);
-  totals.replaceChildren();for(const [name,value] of [['Selected items',subtotal],...(other?[['Already in cart',other]]:[])]){const r=make('div');r.append(make('span',name),make('strong',money(value)));totals.append(r);}
-  totals.append(make('small','Delivery is calculated once in your cart.'));add.textContent='Add to cart · '+money(subtotal);add.disabled=sending||!descriptors.some(d=>d.kind==='main'&&(counts.get(d.key)||0)>0);
+  totals.replaceChildren();for(const [name,value] of [['Your selection',subtotal]]){const r=make('div');r.append(make('span',name),make('strong',money(value)));totals.append(r);}
+  totals.append(make('small','Delivery calculated at checkout.'));add.textContent='Add to cart · '+money(subtotal);add.disabled=sending||!descriptors.some(d=>d.kind==='main'&&(counts.get(d.key)||0)>0);
  }
  async function addSelection(){
   if(sending)return;window.SwiftCartDraft?.prepare();const chosen=descriptors.filter(d=>(counts.get(d.key)||0)>0);
@@ -93,6 +94,7 @@
   }catch(e){error.textContent=e.message||'Could not add your items. Try again.';}
   finally{sending=false;paint();}
  }
+ if(c.options.length===1)counts.set('main:'+c.options[0].id,1);
  paint();
  }
  window.SwiftOfferOrdering={mount,read,write,open};
