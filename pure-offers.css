@@ -107,3 +107,10 @@ body #promoPage.po-page .po-grid>.po-card,body .po-store-offers .po-grid>.po-car
 #promoPage .po-category span{font-size:12px!important}
 #promoPage .po-toolbar{gap:10px;margin-bottom:18px}
 @media(max-width:600px){#promoPage .po-store-group{padding:15px 12px 10px;border-radius:17px}#promoPage .po-grouped-feed{gap:15px}.po-store-group-header{margin-bottom:14px}.po-store-group-identity{gap:10px}.po-store-group-identity h2{font-size:16px}.po-store-group-logo,.po-store-group-initial{width:40px;height:40px;flex-basis:40px}.po-menu-item{flex-basis:156px}.po-menu-row{gap:11px}.po-menu-item h3{font-size:13px}.po-menu-price{font-size:13px}.po-menu-badge{font-size:8px}#promoPage .po-category{min-width:75px!important;width:75px!important}#promoPage .po-category svg{width:35px!important;height:35px!important}}
+
+#promoPage.po-page .po-page-header,#promoPage.po-page .po-categories,#promoPage.po-page .po-toolbar,#promoPage.po-page .po-promo-section{max-width:1200px;margin-left:auto;margin-right:auto}
+#promoPage.po-page .po-page-header{flex-direction:row!important;align-items:center!important;gap:14px!important;margin-bottom:22px}
+#promoPage.po-page .po-page-header h1{margin:0;padding:0;font-size:25px!important;line-height:1.2;font-weight:700}
+#promoPage.po-page .po-page-header h1:after{display:none}
+#promoPage.po-page .po-page-header>button{display:grid;place-items:center;width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:1px solid #ededed;background:#fff;font-size:23px}
+@media(max-width:600px){#promoPage.po-page .po-page-header h1{font-size:22px!important}}
