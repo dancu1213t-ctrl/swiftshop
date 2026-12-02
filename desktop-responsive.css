@@ -1,0 +1,65 @@
+/* Desktop-only composition. Existing phone and tablet styles remain authoritative below 1024px. */
+@media (min-width:1024px){
+ html.swift-design body{--swift-wide-gutter:clamp(24px,3vw,64px)}
+ /* A navigation page class can also be assigned to native dialogs. Never use viewport
+    centering gutters inside these bounded surfaces. Keep one scroll container. */
+ html.swift-design body dialog.shop-active-page:not(#swiftBudgetMeals):not(#customerLiveOrder):not(#productPhotoDialog):not(#swiftProductDetails),
+ html.swift-design body dialog.sq-dialog[open]{
+  position:fixed!important;inset:0!important;transform:none!important;
+  width:min(640px,calc(100vw - 64px))!important;max-width:calc(100vw - 64px)!important;
+  height:fit-content!important;min-height:0!important;max-height:calc(100dvh - 64px)!important;
+  margin:auto!important;padding:28px!important;box-sizing:border-box!important;
+  border:1px solid #e5e5e5!important;border-radius:24px!important;background:#fff!important;
+  overflow:auto!important;box-shadow:0 24px 80px #0002!important;
+ }
+ html.swift-design body dialog.sq-dialog[open]{padding:0!important}
+ html.swift-design body dialog.sq-dialog>header{width:100%!important;min-width:0!important;padding:20px 24px!important;box-sizing:border-box!important}
+ html.swift-design body dialog.sq-dialog .sq-content{width:100%!important;min-width:0!important;max-height:none!important;overflow:visible!important;padding:20px 24px 24px!important;box-sizing:border-box!important}
+ html.swift-design body #catalogueFilterDialog h2{font-size:22px!important;line-height:1.3!important}
+ html.swift-design body #catalogueFilterDialog .filter-price-pair{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:16px!important}
+ html.swift-design body #catalogueFilterDialog :is(label,input,select){min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+ html.swift-design body #catalogueFilterDialog select{width:100%!important}
+ /* Full pages use the available screen, with consistent safe edges. */
+ html.swift-design body :is(#merchantStorePage,#promoPage,#favouritesPage,#orderHistoryPage,#savedAddressesPage,#cartPanel,#orderBox,#tacoOrderBox).shop-active-page,
+ html.swift-design body #appScreen #pickupOrderBox.courier-page.shop-active-page{
+  width:100%!important;max-width:none!important;margin:0!important;box-sizing:border-box!important;
+  padding:28px var(--swift-wide-gutter) 110px!important;background:#fff!important;
+ }
+ html.swift-design body #appScreen{padding-inline:var(--swift-wide-gutter)!important}
+ html.swift-design body #appScreen .header{margin-inline:calc(-1 * var(--swift-wide-gutter))!important;padding-inline:var(--swift-wide-gutter)!important}
+ html.swift-design body :is(#products,.store-product-grid){min-width:0}
+ html.swift-design body #appScreen #products,
+ html.swift-design body #merchantStorePage .store-product-grid{
+  display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))!important;gap:24px!important;
+ }
+ html.swift-design body :is(#products,.store-product-grid)>h2{grid-column:1/-1}
+ html.swift-design body :is(.store-product,.product){min-width:0!important}
+ html.swift-design body #merchantStorePage .store-product{display:flex!important;flex-direction:column!important}
+ html.swift-design body #merchantStorePage .store-product .store-add{margin-top:auto!important}
+ html.swift-design body #pickupOrderBox.courier-page .courier-shell{
+  display:grid!important;grid-template-columns:minmax(0,1.35fr) minmax(320px,.8fr)!important;
+  gap:20px 32px!important;max-width:none!important;width:100%!important;align-items:start!important;
+ }
+ html.swift-design body #pickupOrderBox.courier-page .courier-shell>*{min-width:0}
+ html.swift-design body #pickupOrderBox.courier-page :is(.courier-header,.courier-hero,.courier-flow-nav){grid-column:1/-1!important;margin-bottom:0!important}
+ html.swift-design body #pickupOrderBox.courier-page :is(.courier-mode,.courier-route,.courier-route-mini,.courier-details-back,.courier-package){grid-column:1!important}
+ html.swift-design body #pickupOrderBox.courier-page :is(.courier-route-footer,.courier-checkout){grid-column:2!important;grid-row:4 / span 3!important;margin:0!important}
+ html.swift-design body #pickupOrderBox.courier-page [hidden]{display:none!important}
+ html.swift-design body #customerRidePanel .cr-shell{width:100%!important;max-width:none!important;padding:28px var(--swift-wide-gutter)!important}
+ html.swift-design body #customerRidePanel #crForm{grid-template-columns:minmax(0,1.4fr) minmax(340px,1fr)!important;gap:18px 28px!important}
+ html.swift-design body #customerRidePanel #crMap{min-width:0!important;max-width:100%!important;height:clamp(480px,68dvh,850px)!important}
+ html.swift-design body #swiftBudgetMeals[open]{width:100%!important;max-width:none!important;inset:0!important;margin:0!important;height:100dvh!important;max-height:100dvh!important;padding:0!important;border-radius:0!important}
+ html.swift-design body #swiftBudgetMeals .bm-header{padding:20px var(--swift-wide-gutter)!important}
+ html.swift-design body #swiftBudgetMeals .bm-scroll{padding:32px var(--swift-wide-gutter)!important}
+ html.swift-design body #swiftBudgetMeals .bm-market{max-width:none!important;width:100%!important}
+ html.swift-design body #swiftBudgetMeals .bm-form{max-width:760px!important}
+ html.swift-design body #swiftBudgetMeals .bm-grid{grid-template-columns:repeat(auto-fill,minmax(220px,1fr))!important;gap:24px!important}
+ html.swift-design body #swiftBudgetMeals .bm-shopping-cart{max-width:1000px!important;margin-inline:auto!important}
+ html.swift-design body #swiftPayPage.shop-active-page{padding:28px var(--swift-wide-gutter) 64px!important}
+ html.swift-design body #swiftPayPage .swiftpay-shell{max-width:none!important;width:100%!important;display:grid!important;grid-template-columns:minmax(320px,.85fr) minmax(0,1.3fr)!important;gap:24px 40px!important;align-items:start!important}
+ html.swift-design body #swiftPayPage .swiftpay-header{grid-column:1/-1!important;margin:0!important}
+ html.swift-design body #swiftPayPage .swiftpay-shell>*{min-width:0}
+ html.swift-design body #swiftPayPage .sp-card-wrap{grid-column:1!important;max-width:560px!important}
+ html.swift-design body .shop-bottom-nav{width:calc(100% - 2 * var(--swift-wide-gutter))!important;box-sizing:border-box!important}
+ html.swift-design body :is(.po-filter-row,.categories,.main-tabs-scroll,.home-offers-row,.shp-row){max-width:100%;min-width:0;overscroll-behavior-x:contain}
+}
