@@ -74,4 +74,28 @@
  html.swift-design body #swiftPayPage :is(.swiftpay-card-pay,.wallet-move-money,.spx-nearby){grid-column:1!important;max-width:560px!important;width:100%!important;box-sizing:border-box!important;margin:0!important}
  html.swift-design body #swiftPayPage .spx-activity{grid-column:2!important;grid-row:2 / span 5!important;margin:0!important}
  html.swift-design body #swiftPayPage :is(.wallet-ready-section,.swiftpay-footnote,[data-notice]){grid-column:1/-1!important}
+
+ /* Product detail is a full screen on desktop; image and purchase details stay side by side. */
+ html.swift-design body #swiftProductDetails[open]{
+  width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;
+  inset:0!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#fff!important;
+ }
+ html.swift-design body #swiftProductDetails :is(.spd-header,.spd-footer){padding-inline:var(--swift-wide-gutter)!important;background:#fff!important}
+ html.swift-design body #swiftProductDetails .spd-scroll{padding:28px var(--swift-wide-gutter)!important;display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(340px,1fr)!important;gap:36px!important;background:#fff!important}
+ html.swift-design body #swiftProductDetails :is(.spd-hero,.spd-copy){min-width:0!important;max-width:none!important}
+ html.swift-design body #swiftProductDetails .spd-hero img{max-height:62dvh!important;object-fit:contain!important}
+ html.swift-design body #swiftProductDetails .spd-footer>button{max-width:600px!important;margin-left:auto!important}
+ /* Cart summary has its own column; long carts scroll naturally as one page. */
+ html.swift-design body #appScreen #cartPanel.shop-active-page{
+  display:grid!important;grid-template-columns:minmax(0,1.45fr) minmax(340px,.85fr)!important;
+  gap:24px 32px!important;align-content:start!important;align-items:start!important;border-radius:0!important;border:0!important;
+ }
+ html.swift-design body #cartPanel>*{min-width:0;box-sizing:border-box}
+ html.swift-design body #cartPanel #cartTitle{grid-column:1/-1!important;grid-row:1!important;margin:0!important}
+ html.swift-design body #cartPanel #cartPanelItems{grid-column:1!important;grid-row:2!important;width:100%!important;margin:0!important}
+ html.swift-design body #cartPanel>[data-order-instructions]{grid-column:1!important;grid-row:3!important;width:100%!important;margin:0!important}
+ html.swift-design body #cartPanel>hr{display:none!important}
+ html.swift-design body #cartPanel>.checkout-summary{grid-column:2!important;grid-row:2 / span 2!important;width:100%!important;margin:0!important}
+ html.swift-design body #cartPanel>div:has(#cartDeliveryPreview){grid-column:1!important;grid-row:4!important;width:100%!important;margin:0!important}
+ html.swift-design body #cartPanel>.next-btn-outer{grid-column:2!important;grid-row:4!important;width:100%!important;margin:0!important}
 }
