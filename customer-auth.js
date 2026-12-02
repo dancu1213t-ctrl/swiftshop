@@ -62,6 +62,7 @@
   window.SwiftCartDraft?.prepare();window.updateCartBubble?.();
  }
  function promptAuth(message='Sign in to continue.',resume){
+  window.SwiftDeliveryAddress?.preserveForSignIn?.();
   if(typeof resume==='function')pendingAction=resume;
   context.textContent=message;document.documentElement.classList.add('swift-auth-open');authRoot.style.display='flex';
   if(!authDialog.open){authReturnFocus=document.activeElement;authDialog.inert=false;authDialog.showModal();}
