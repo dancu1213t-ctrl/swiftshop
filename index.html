@@ -13262,7 +13262,7 @@ function selectTip(amount, element) {
         if(indicator)indicator.hidden=String(store?.is_open||'').toLowerCase()!=='yes';
       });
       document.querySelectorAll('.cat-btn').forEach(btn=>{
-        const category=(btn.getAttribute('onclick')||'').match(/setCategory\('([^']+)'/)?.[1];if(!category)return;
+        const category=btn.dataset.storeCategory||(btn.getAttribute('onclick')||'').match(/setCategory\('([^']+)'/)?.[1];if(!category)return;
         const store=(data||[]).find(s=>s.category===category);
         const state=generalCategories.has(category.toLowerCase())?'yes':String(store?.is_open||'').toLowerCase();
         btn.querySelectorAll('.status-dot').forEach(n=>n.remove());
@@ -14131,7 +14131,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 .add-check-exclusive{animation-duration:.4s!important}
 #customerRidePanel .cr-ride-option{min-width:0;white-space:normal}
 </style>
-<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=20261030setup3"></script><script src="customer-regions.js?v=offers20261127"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
+<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=20261030setup3"></script><script src="customer-regions.js?v=storedots20261202"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=courierchat20261129"></script>
 </body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
@@ -14143,7 +14143,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 <link rel="stylesheet" href="swift-interactions.css?v=20261009">
 
 
-<script src="store-info.js?v=weekly20261122"></script>
+<script src="store-info.js?v=storedots20261202"></script>
 
 <script src="location-search-viewport.js?v=experience20261101"></script>
 
