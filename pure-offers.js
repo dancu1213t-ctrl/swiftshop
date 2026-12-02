@@ -112,7 +112,24 @@
  window.SwiftHomeOffers={list:()=>query(publicClient()),open:()=>openFeed(),openPromos:()=>openFeed(),view:offer=>window.SwiftOfferOrdering.open(offer)};
  window.addEventListener('swift-region-change',()=>{if(feed?.style.display==='block')loadFeed();});
  function openFeed(){selectedCategory='';feed.querySelector('[data-po-search]').value='';feed.querySelector('h1').textContent='Live Local Offers';feed.querySelectorAll('[data-po-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.poCategory==='')));window.closeProfile?.();document.getElementById('sidePanel')?.classList.remove('open','active');document.getElementById('overlay')?.classList.remove('show');feed.style.display='block';feed.scrollTop=0;window.SwiftNavigation?.refresh();refreshOfferTabs();loadFeed();}
- async function storeOffers(category){const stamp=++storeVersion;const page=document.getElementById('merchantStorePage');let section=page.querySelector('.po-store-offers');if(!section){section=el('section',undefined,'po-store-offers');page.querySelector('.store-search-row')?.before(section);}section.hidden=true;section.replaceChildren();try{const rows=await query(publicClient(),category);if(stamp!==storeVersion||page.style.display==='none')return;if(!rows.length)return;section.hidden=false;const head=el('header');head.append(el('h2','Offers at '+storeName(category)),el('span','● LIVE','po-inline-live'));const grid=el('div',undefined,'po-grid po-store-grid');for(const r of rows){const c=card(r,false);c.append(btn('See Options →',()=>window.SwiftOfferOrdering.open(r)));grid.append(c);}section.append(head,grid);}catch{if(stamp===storeVersion){section.hidden=false;section.append(el('p','Store offers could not load.'),btn('Retry offers',()=>storeOffers(category)));}}}
+ async function storeOffers(category){
+  const stamp=++storeVersion,page=document.getElementById('merchantStorePage');let section=page.querySelector('.po-store-offers');
+  if(!section){section=el('section',undefined,'po-store-offers');page.querySelector('.store-search-row')?.before(section);}
+  section.hidden=true;section.replaceChildren();
+  try{
+   const rows=await query(publicClient(),category);if(stamp!==storeVersion||page.style.display==='none')return;if(!rows.length)return;
+   section.hidden=false;const head=el('header');head.append(el('h2','You may like'));
+   const grid=el('div',undefined,'po-grid po-store-grid');
+   for(const r of rows){
+    const c=card(r,false);c.classList.add('po-recommend-card');
+    c.querySelector('.po-live')?.remove();c.querySelector('.po-feature-tag')?.remove();c.querySelector('.po-card-copy h3')?.remove();
+    const attribution=c.querySelector('.po-promo-attribution');if(attribution)attribution.textContent='From SwiftShop · Prepared by '+storeName(category);
+    const price=promoPrice(r);if(r.order_config?.enabled&&price!==null)c.querySelector('.po-card-copy').append(el('div',(r.order_config.options.length>1?'From ':'')+'BZ$'+(price/100).toFixed(2),'po-recommend-price'));
+    const action=btn('View options →',()=>window.SwiftOfferOrdering.open(r),'po-button po-recommend-action');action.setAttribute('aria-label',r.title+' · View options');c.append(action);grid.append(c);
+   }
+   section.append(head,grid);
+  }catch{if(stamp===storeVersion){section.hidden=false;section.append(el('p','Recommendations could not load.'),btn('Retry',()=>storeOffers(category)));}}
+ }
  function setBusy(on){busy=on;form.querySelectorAll('input,textarea,select,button').forEach(n=>n.disabled=on);}
  function paintTags(){const host=form.querySelector('[data-po-tags]');host.replaceChildren();form.querySelectorAll('[data-offer-category]').forEach(n=>n.checked=tags.includes(n.dataset.offerCategory));for(const t of tags){const b=btn(t+' ×',()=>{tags=tags.filter(x=>x!==t);paintTags();},'po-tag-remove');b.setAttribute('aria-label','Remove tag '+t);host.append(b);}}
  function addTags(){const input=form.elements.newTag;const values=input.value.split(',').map(t=>t.trim()).filter(Boolean);if(values.some(t=>t.length>60)){status.textContent='Keep each tag under 60 characters.';return false;}const next=[...new Set([...tags,...values])];if(next.join(',').length>4000){status.textContent='This offer has too many tags. Remove a few first.';return false;}tags=next;input.value='';paintTags();return true;}
