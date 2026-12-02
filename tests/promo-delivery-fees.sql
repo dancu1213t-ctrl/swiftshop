@@ -1,0 +1,34 @@
+begin;
+select set_config('request.jwt.claims',jsonb_build_object('sub',(select user_id from public.swift_admin_portal_members where portal_role='owner' and active limit 1),'role','authenticated')::text,true);
+do $test$
+declare o public.swift_store_offers; q jsonb; items jsonb;
+begin
+ select * into o from public.swift_store_offers where swift_promo and published and category='TFC' order by id limit 1;
+ if o.id is null then raise exception 'Missing test promo';end if;
+ update public.swift_store_offers set delivery_fee_cents=275 where id=o.id;
+ items:=jsonb_build_array(jsonb_build_object('category',o.category,'offer_id',o.id,'quantity',1,'price',28));
+ q:=public.swift_region_quote(items,'');
+ if (q->>'fee_cents')::int<>275 or (q->>'normal_fee_cents')::int<>400 or (q->>'savings_cents')::int<>125 or q->>'pricing_kind'<>'promo_delivery' then raise exception '275/400/125 failed: %',q;end if;
+ q:=public.swift_region_quote(items||jsonb_build_array(jsonb_build_object('category',o.category,'quantity',3,'price',5)),'');
+ if (q->>'fee_cents')::int<>275 then raise exception 'Same-store mixed cart failed %',q;end if;
+ q:=public.swift_region_quote(items||jsonb_build_array(jsonb_build_object('category','Snack','quantity',2,'price',2)),'');
+ if (q->>'fee_cents')::int<>400 or coalesce((q->>'promo_delivery_active')::boolean,false) then raise exception 'Multi-store flat fee failed %',q;end if;
+ update public.swift_store_offers set delivery_fee_cents=0 where id=o.id;
+ q:=public.swift_region_quote(items,'');
+ if (q->>'fee_cents')::int<>0 or (q->>'savings_cents')::int<>400 then raise exception 'Free delivery failed %',q;end if;
+ update public.swift_store_offers set delivery_fee_cents=650 where id=o.id;
+ q:=public.swift_region_quote(items,'');
+ if (q->>'fee_cents')::int<>400 then raise exception 'Higher promo fee increased price %',q;end if;
+ update public.swift_store_offers set delivery_fee_cents=275,ends_at=now()-interval '1 minute' where id=o.id;
+ q:=public.swift_region_quote(items,'');
+ if (q->>'fee_cents')::int<>400 or coalesce((q->>'promo_delivery_active')::boolean,false) then raise exception 'Expired promo still discounted %',q;end if;
+ update public.swift_store_offers set delivery_fee_cents=null,ends_at=o.ends_at where id=o.id;
+ q:=public.swift_region_quote(items,'');
+ if (q->>'fee_cents')::int<>400 then raise exception 'Cleared fee failed %',q;end if;
+ begin update public.swift_store_offers set delivery_fee_cents=-1 where id=o.id;raise exception 'Negative fee accepted';exception when check_violation then null;end;
+ perform set_config('request.jwt.claims','{}',true);
+ begin update public.swift_store_offers set delivery_fee_cents=275 where id=o.id;raise exception 'Unauthorized update accepted';exception when insufficient_privilege then null;end;
+ raise notice 'Promo delivery tests passed';
+end $test$;
+select 'PASS: promo fee 275, baseline 400, savings 125; same-store cart; multi-store 400; free delivery; higher fee never increases total; expired; reset; invalid fee; unauthorized edit' as result;
+rollback;
