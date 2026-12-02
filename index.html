@@ -9121,7 +9121,7 @@ function refreshCartTotals() {
   if (feeText) {
     feeText.innerHTML =
       (hasOrder?`<div class="checkout-row"><span class="checkout-delivery-label">Delivery Fee<button type="button" class="delivery-fee-info-button" data-delivery-fee-info aria-label="Delivery Fee info" title="Delivery Fee info">ⓘ</button></span><strong>${deliveryFee.toFixed(2)}</strong></div>`:'') +
-      (hasOrder&&window.SwiftRegions?.breakdown()?.savings_cents>0?`<div class="checkout-row" style="color:#c62828;font-weight:600"><span>Delivery offer · You save</span><strong>BZ${(window.SwiftRegions.breakdown().savings_cents/100).toFixed(2)}</strong></div>`:'') +
+      (hasOrder&&window.SwiftRegions?.breakdown()?.savings_cents>0?`<div class="checkout-row" style="color:#c62828;font-weight:600"><span>Delivery savings</span><strong>BZ$${(window.SwiftRegions.breakdown().savings_cents/100).toFixed(2)}</strong></div>`:'') +
       (swiftPayFee ? '<div class="checkout-row"><span>SwiftPay transaction fee</span><strong>$0.25</strong></div>' : '') +
       (hasOrder && tipAmount > 0 ? `<div class="checkout-row"><span>Runner tip (optional)</span><strong>$${tipAmount.toFixed(2)}</strong></div>` : '') +
       '';
@@ -14089,8 +14089,8 @@ const close=window.closeMerchantStore;window.closeMerchantStore=function(){++req
 <script src="live-deals.js?v=orders20261004"></script><script src="customer-admin-retired.js?v=20261122"></script><div id="swiftLoginReveal" hidden role="status" aria-label="Welcome to SwiftShop"><div class="swift-reveal-half swift-reveal-left" aria-hidden="true"><span>Swift</span></div><div class="swift-reveal-half swift-reveal-right" aria-hidden="true"><span>Shop</span></div></div>
 <script src="login-transition.js?v=commerce20261031"></script>
 <script src="customer-auth.js?v=guest20261111"></script><script src="account-requests.js?v=orders20261004"></script>
-<script src="merchant-delivery-fees.js?v=20261009"></script><script src="merchant-admin-requests.js?v=full-access20261024"></script><link rel="stylesheet" href="merchant-management.css?v=20261009"><link rel="stylesheet" href="offer-ordering.css?v=wide20261201"><script src="offer-ordering.js?v=backload20261201"></script>
-<link rel="stylesheet" href="pure-offers.css?v=recommend20261201"><link rel="stylesheet" href="offer-admin-tools.css?v=map-controls20261028b"><script src="offer-admin-tools.js?v=district-flow20261031"></script><script src="offer-pickups.js?v=20261028"></script><script src="pure-offers.js?v=recommend20261201"></script>
+<script src="merchant-delivery-fees.js?v=20261009"></script><script src="merchant-admin-requests.js?v=full-access20261024"></script><link rel="stylesheet" href="merchant-management.css?v=20261009"><link rel="stylesheet" href="offer-ordering.css?v=wide20261201"><script src="offer-ordering.js?v=promofees20261202"></script>
+<link rel="stylesheet" href="pure-offers.css?v=recommend20261201"><link rel="stylesheet" href="offer-admin-tools.css?v=map-controls20261028b"><script src="offer-admin-tools.js?v=district-flow20261031"></script><script src="offer-pickups.js?v=20261028"></script><script src="pure-offers.js?v=promofees20261202"></script>
 <script src="product-cutouts.js?v=incremental20261018"></script>
 <!-- Keep home banners out of search and keyboard views. -->
 <style id="customer-search-banner-fix">
@@ -14222,7 +14222,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <script src="image-banners.js?v=20261026"></script>
 
 <link rel="stylesheet" href="storefront-layout.css?v=cart-info20261106b">
-<script src="storefront-layout.js?v=storefees20261201"></script>
+<script src="storefront-layout.js?v=promofees20261202"></script>
 
 <link rel="stylesheet" href="home-store-cards.css?v=portal-ui20261031">
 <script src="home-store-cards.js?v=mouse20261201"></script>
