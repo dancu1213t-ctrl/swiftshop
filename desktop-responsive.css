@@ -3,7 +3,7 @@
  html.swift-design body{--swift-wide-gutter:clamp(24px,3vw,64px)}
  /* A navigation page class can also be assigned to native dialogs. Never use viewport
     centering gutters inside these bounded surfaces. Keep one scroll container. */
- html.swift-design body dialog.shop-active-page:not(#swiftBudgetMeals):not(#customerLiveOrder):not(#productPhotoDialog):not(#swiftProductDetails),
+ html.swift-design body dialog.shop-active-page:not(#swiftClosedScreen):not(#swiftBudgetMeals):not(#customerLiveOrder):not(#productPhotoDialog):not(#swiftProductDetails),
  html.swift-design body dialog.sq-dialog[open]{
   position:fixed!important;inset:0!important;transform:none!important;
   width:min(640px,calc(100vw - 64px))!important;max-width:calc(100vw - 64px)!important;
