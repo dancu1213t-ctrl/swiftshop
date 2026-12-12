@@ -15,20 +15,12 @@ html.swift-design body #appScreen .store-navigation-wrapper #panel-general#panel
 `;document.head.append(style);
 const row=document.querySelector('#panel-general .categories');if(!row)return;
 row.classList.add('swift-category-carousel');row.setAttribute('aria-label','Product categories. Swipe or use arrow keys to choose.');
-const buttons=[...row.querySelectorAll('.cat-btn')];let timer,frame=0,animating=false;
+const buttons=[...row.querySelectorAll('.cat-btn')];let timer;
 const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth';
-function cancel(){cancelAnimationFrame(frame);frame=0;animating=false;row.style.scrollSnapType='';}
-function center(b,mode=behavior()){
- cancel();const target=Math.max(0,Math.min(row.scrollWidth-row.clientWidth,b.offsetLeft-(row.clientWidth-b.offsetWidth)/2)),start=row.scrollLeft,distance=target-start;
- if(mode==='auto'||Math.abs(distance)<1){row.scrollTo({left:target,behavior:'instant'});return;}
- animating=true;row.style.scrollSnapType='none';const began=performance.now(),duration=Math.min(200,140+Math.abs(distance)*.08);
- function tick(now){const t=Math.min(1,(now-began)/duration);row.scrollTo({left:start+distance*(1-Math.pow(1-t,3)),behavior:'instant'});if(t<1)frame=requestAnimationFrame(tick);else{animating=false;frame=0;row.style.scrollSnapType='';}}
- frame=requestAnimationFrame(tick);
-}
-row.addEventListener('pointerdown',cancel,{passive:true});row.addEventListener('wheel',cancel,{passive:true});
+function center(b,mode=behavior()){row.scrollTo({left:b.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:mode});}
 function mark(){for(const b of buttons)b.setAttribute('aria-pressed',String(b.classList.contains('active')));}
 row.addEventListener('click',e=>{const b=e.target.closest('.cat-btn');if(b){center(b);mark();}});
-function settle(){if(animating)return;const middle=row.scrollLeft+row.clientWidth/2;const nearest=buttons.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-middle)<Math.abs(a.offsetLeft+a.offsetWidth/2-middle)?b:a);if(nearest&&!nearest.classList.contains('active'))nearest.click();}
+function settle(){const middle=row.scrollLeft+row.clientWidth/2;const nearest=buttons.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-middle)<Math.abs(a.offsetLeft+a.offsetWidth/2-middle)?b:a);if(nearest&&!nearest.classList.contains('active'))nearest.click();}
 row.addEventListener('scroll',()=>{clearTimeout(timer);timer=setTimeout(settle,70);},{passive:true});
 row.addEventListener('scrollend',settle,{passive:true});
 row.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const i=buttons.findIndex(b=>b.classList.contains('active'));const next=e.key==='Home'?0:e.key==='End'?buttons.length-1:Math.max(0,Math.min(buttons.length-1,i+(e.key==='ArrowRight'?1:-1)));buttons[next].click();buttons[next].focus({preventScroll:true});});
