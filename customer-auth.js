@@ -16,7 +16,11 @@
  const confirmLabel=make('label','Confirm password');confirmLabel.setAttribute('for',confirm.id);confirmLabel.className='customer-auth-label';
  const emailLabel=make('label','Email address');emailLabel.setAttribute('for',email.id);emailLabel.setAttribute('class','customer-auth-label');const codeLabel=make('label','Verification code');codeLabel.setAttribute('for',code.id);codeLabel.setAttribute('class','customer-auth-label');codeLabel.hidden=true;
  const status=make('p');status.id='customerAuthStatus';status.setAttribute('role','status');status.setAttribute('aria-live','polite');
- const send=login.querySelector('button[onclick="handleLogin()"]');send.before(modes,help,emailLabel,email,passwordLabel,password,confirmLabel,confirm,codeLabel,code);send.after(status,remember);
+ const ageSetup=make('fieldset');ageSetup.id='customerSignupAge';ageSetup.hidden=true;
+ const ageTitle=make('legend','Before you join');
+ const ageConfirm=make('button','I’m 13 or older');ageConfirm.type='button';ageConfirm.id='customerAgeConfirm';ageConfirm.setAttribute('aria-pressed','false');
+ const ageNote=make('p','Age-restricted items require a separate age check before purchase or delivery.');ageNote.id='customerAgeNote';ageConfirm.setAttribute('aria-describedby',ageNote.id);ageSetup.append(ageTitle,ageConfirm,ageNote);
+ const send=login.querySelector('button[onclick="handleLogin()"]');send.before(modes,help,emailLabel,email,passwordLabel,password,confirmLabel,confirm,codeLabel,code,ageSetup);send.after(status,remember);
  const recover=make('button','Forgot password?');recover.type='button';recover.id='customerAuthRecover';send.after(recover);
  const resend=make('button','Resend code');resend.type='button';resend.id='customerAuthResend';resend.hidden=true;send.after(resend);
  const contacts=document.getElementById('customerContactSetup');contacts.hidden=true;
@@ -33,6 +37,7 @@
  #authScreen #loginBox button{width:100%!important;max-width:none!important;min-height:50px;margin:10px 0 0!important;border-radius:14px!important}#authScreen #loginBox #customerAuthRecover,#authScreen #loginBox #customerAuthChange{background:transparent!important;color:#6b5140!important;box-shadow:none!important;font-size:13px;min-height:36px;padding:8px!important}
  #authScreen #loginBox #customerAuthModes button{background:transparent!important;color:#766b61!important;margin:0!important;min-height:44px!important;padding:10px!important}#authScreen #loginBox #customerAuthModes button[aria-pressed="true"]{background:#fff!important;color:#29211b!important;box-shadow:0 2px 8px #30201012!important}
  #customerAuthStatus{font-size:13px;line-height:1.6;color:#694126;overflow-wrap:anywhere}#authScreen #loginBox .login-steps{font-size:11px!important;margin-top:24px!important;text-align:center}#customerContactSetup{border:0;padding:0;margin:20px 0}
+ #customerSignupAge{min-width:0;border:1px solid #eee4da;border-radius:16px;padding:14px;margin:20px 0 12px}#customerSignupAge legend{font-size:12px;font-weight:700;color:#655446;padding:0 5px}#authScreen #loginBox #customerAgeConfirm{background:#fff7ef!important;border:1px solid #e8bc96!important;color:#713400!important;font:600 14px system-ui;box-shadow:none!important;margin:0!important}#authScreen #loginBox #customerAgeConfirm[aria-pressed="true"]{background:#151515!important;border-color:#151515!important;color:white!important}#customerAgeConfirm:focus-visible{outline:3px solid #ff7200;outline-offset:3px}#customerAgeNote{font-size:12px;line-height:1.5;color:#766b61;margin:10px 0 0}
  @media(min-width:900px){#authScreen.auth-screen{display:grid!important;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);padding:0!important;align-items:stretch!important}#customerAuthHero{display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden;padding:clamp(48px,7vw,120px);background:linear-gradient(145deg,#ff6a00,#ff9b40);color:#211f1b;text-align:left;min-height:100svh;box-sizing:border-box}#customerAuthHero::after{content:'';position:absolute;width:580px;height:580px;bottom:-390px;right:-160px;border:70px solid #ffffff28;border-radius:50%;pointer-events:none}#customerAuthHero .auth-brand{font-size:16px;font-weight:800;letter-spacing:4px;margin:0 0 64px}#customerAuthHero h1{font-size:clamp(48px,5vw,84px);line-height:1.04;letter-spacing:-3px;max-width:650px;margin:0 0 28px;color:#211f1b}#customerAuthHero .auth-intro{font-size:clamp(17px,1.4vw,22px);line-height:1.6;max-width:470px;margin:0}#authScreen #loginBox{align-self:center;justify-self:center;max-width:640px!important;width:100%!important;padding:clamp(36px,5vw,80px)!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}}
  @media(max-width:480px){#authScreen.auth-screen{padding:24px 16px!important}#authScreen #loginBox{padding:24px!important}}
  `;layout.textContent=layout.textContent.replace('#authScreen.auth-screen{display:grid!important','#authScreen.auth-screen:not([style*="display: none"]):not([style*="display:none"]){display:grid!important').replaceAll('#authScreen','html.swift-design #authScreen');document.body.append(layout);
@@ -81,6 +86,7 @@
   const verification=state==='verify-signup'||state==='verify-recover';
   const newPassword=state==='new-password';
   shown(modes,credentials);shown(contacts,state==='signup'||state==='contact');
+  shown(ageSetup,state==='signup');ageConfirm.disabled=busy;
   shown(emailLabel,credentials||state==='recover');shown(email,credentials||state==='recover');email.readOnly=false;
   shown(passwordLabel,credentials||newPassword);shown(password,credentials||newPassword);
   shown(confirmLabel,state==='signup'||newPassword);shown(confirm,state==='signup'||newPassword);
@@ -92,7 +98,8 @@
   const labels={signin:['Welcome back','Sign in with your email and password.','Sign in'],signup:['Create your account','Your contact details are saved once, during signup.','Create account'],recover:['Reset your password','Enter your account email. We’ll send a code to verify it.','Send code'],'verify-signup':['Verify your email',`Enter the code sent to ${pendingEmail}. Then you’re ready to shop.`,'Verify & continue'],'verify-recover':['Verify your email',`Enter the code sent to ${pendingEmail} to reset your password.`,'Verify code'],'new-password':['Choose a new password','Use at least 8 characters. You’ll use this password on other devices.','Save password & continue'],contact:['Finish your account','This email has no saved delivery contact yet. Complete it once.','Save & continue']};
   const copy=labels[state];if(heading)heading.textContent=copy[0];help.textContent=copy[1];send.textContent=busy?'Please wait…':copy[2];
  }
- function clearDraft(){pendingEmail=pendingName=pendingPhone='';password.value=confirm.value=code.value='';name.value=phone.value='';}
+ function clearDraft(){pendingEmail=pendingName=pendingPhone='';password.value=confirm.value=code.value='';name.value=phone.value='';ageConfirm.setAttribute('aria-pressed','false');ageConfirm.textContent='I’m 13 or older';}
+ ageConfirm.onclick=()=>{if(busy)return;const accepted=ageConfirm.getAttribute('aria-pressed')!=='true';ageConfirm.setAttribute('aria-pressed',String(accepted));ageConfirm.textContent=accepted?'Confirmed — I’m 13 or older':'I’m 13 or older';};
  function chooseMode(next){if(busy)return;clearDraft();state=next;status.textContent='';render();}
  signIn.onclick=()=>chooseMode('signin');signUp.onclick=()=>chooseMode('signup');recover.onclick=()=>chooseMode('recover');
  function validateEmail(){const value=email.value.trim().toLowerCase();email.value=value;if(!email.checkValidity()||!value)throw Error('Enter a valid email address.');return value;}
@@ -141,6 +148,7 @@
     pendingEmail=address;const r=await customerDataClient.auth.resend({type:'signup',email:address});if(r.error)throw r.error;state='verify-signup';resendAfter=Date.now()+60000;password.value=confirm.value='';return;
    }
    if(existing.error.code!=='invalid_credentials'&&!/invalid login credentials/i.test(existing.error.message))throw existing.error;
+   if(ageConfirm.getAttribute('aria-pressed')!=='true'){ageConfirm.focus();throw Error('Confirm that you’re 13 or older to create an account.');}
    readContact();
    const {data,error}=await customerDataClient.auth.signUp({email:address,password:password.value,options:{data:{swift_customer_registration:{name:pendingName,phone:pendingPhone}}}});
    if(error)throw error;if(data?.user?.identities?.length===0)throw Error('This email already has an account. Choose Sign in, or reset your password.');
@@ -203,4 +211,5 @@
  restoreSession();
  });
 })();
+
 
