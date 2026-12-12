@@ -9239,7 +9239,7 @@ function refreshCartTotals() {
 
       const container = e.closest('.categories');
 
-      if (container) {
+      if (container && !container.classList.contains('swift-category-carousel')) {
         const elLeft = e.offsetLeft;
         const elWidth = e.offsetWidth;
         const containerWidth = container.offsetWidth;
@@ -14316,4 +14316,4 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <script src="store-category-filter.js?v=20261212c"></script>
 
-<script src="category-carousel.js?v=20261212"></script>
+<script src="category-carousel.js?v=fast20261212"></script>
