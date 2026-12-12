@@ -4,5 +4,7 @@ const buttons=[...w.document.querySelectorAll('#panel-general .cat-btn')];assert
 let chosen=null,pickup=false;w.setCategory=(category,node)=>{chosen=category;assert.equal(node.tagName,'BUTTON')};w.openPickupOrder=()=>pickup=true;
 for(const button of buttons){assert.equal(button.tagName,'BUTTON');assert.equal(button.type,'button');assert.ok(button.textContent.trim());w.Function('event',button.getAttribute('onclick')).call(button,new w.Event('click'));if(button.dataset.cat)assert.equal(chosen,button.dataset.cat);else assert.ok(pickup);const image=button.querySelector('img');assert.equal(image.alt,'');if(image.getAttribute('src').startsWith('category-art/')){const file=path.join(__dirname,image.getAttribute('src')),data=fs.readFileSync(file);assert.equal(data[25],6,'PNG must preserve alpha');assert.ok(data.length<200000,'category images must stay lightweight');}}
 assert.equal(w.document.querySelectorAll('#panel-general img[src^="category-art/"]').length,5);
+const legacy=fs.readFileSync(__dirname+'/shopping-refresh.js','utf8'),start=legacy.indexOf("for(const category of ['Snack'"),end=legacy.indexOf('const openCart=window.openCart;',start);assert.ok(start>0&&end>start);w.eval(legacy.slice(start,end));
+assert.equal(w.document.querySelectorAll('#panel-general img[src^="category-art/"]').length,5,'legacy startup must not replace supplied category art');
 w.close();console.log('PASS: all 7 native category buttons retain their actions; 5 compact transparent PNGs load with accessible labels.');
 
