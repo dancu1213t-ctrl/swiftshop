@@ -26,7 +26,7 @@ function init(){
  // Keep the original General product shortcuts independent of store filtering.
  document.querySelectorAll('.store-navigation-wrapper .category-panel').forEach(p=>p.classList.toggle('active',p.id==='panel-general'));
  const style=document.createElement('style');style.textContent=`
- #shopStoreDirectory .directory-filtered-out{display:none!important}
+ html.swift-design body #appScreen #shopStoreDirectory .store-directory-card.directory-filtered-out{display:none!important}
  #shopStoreDirectory .directory-category-filters{display:flex!important;flex-wrap:wrap!important;gap:8px!important;overflow:visible!important;width:100%!important;box-sizing:border-box;margin:18px 0 14px!important;padding:0!important}
  #shopStoreDirectory .directory-category-filters .main-tab-btn{flex:0 0 auto!important;min-width:0!important;touch-action:manipulation}
  .store-navigation-wrapper .category-panel:not(#panel-general){display:none!important}
