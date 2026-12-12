@@ -13,9 +13,9 @@ html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-
 /* Phones use a stationary grid. Only the page scrolls vertically. */
 @media(max-width:749px){
  html.swift-design,html.swift-design body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}
- html.swift-design body #appScreen .store-navigation-wrapper #panel-general{display:none!important;max-width:100%!important;overflow:visible!important}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general{display:none!important;height:auto!important;max-width:100%!important;overflow:visible!important}
  html.swift-design body #appScreen .store-navigation-wrapper #panel-general.active{display:block!important}
- html.swift-design body #appScreen .store-navigation-wrapper #panel-general .categories.uber-eats-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 8px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important;scroll-snap-type:none!important;touch-action:pan-y pinch-zoom}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general .categories.uber-eats-row{height:auto!important;min-height:0!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 8px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important;scroll-snap-type:none!important;touch-action:pan-y pinch-zoom}
  html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn{width:100%!important;min-width:0!important;max-width:100%!important;min-height:130px!important;box-sizing:border-box!important;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
  html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn .uber-3d-icon{width:100%!important;max-width:102px!important;pointer-events:none;user-select:none;-webkit-user-drag:none}
  html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn:active .uber-3d-icon{transform:none!important}
