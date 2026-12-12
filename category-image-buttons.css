@@ -10,4 +10,17 @@ html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-
 @media(min-width:750px){html.swift-design body #appScreen .store-navigation-wrapper #panel-general .categories.uber-eats-row{gap:18px!important}html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn{flex-basis:120px!important;width:120px!important;min-width:120px!important}html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn .uber-3d-icon{width:112px!important;height:88px!important;flex-basis:88px!important}}
 @media(hover:hover){html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn:hover{background:#faf8f5!important}}
 @media(prefers-reduced-motion:reduce){html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn .uber-3d-icon{transition:none!important}}
+/* Phones use a stationary grid. Only the page scrolls vertically. */
+@media(max-width:749px){
+ html.swift-design,html.swift-design body{max-width:100%;overflow-x:clip!important;overscroll-behavior-x:none}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general{display:none!important;max-width:100%!important;overflow:visible!important}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general.active{display:block!important}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general .categories.uber-eats-row{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px 8px!important;width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow:visible!important;scroll-snap-type:none!important;touch-action:pan-y pinch-zoom}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn{width:100%!important;min-width:0!important;max-width:100%!important;min-height:130px!important;box-sizing:border-box!important;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn .uber-3d-icon{width:100%!important;max-width:102px!important;pointer-events:none;user-select:none;-webkit-user-drag:none}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general .cat-btn:active .uber-3d-icon{transform:none!important}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general #pickupSection{grid-column:1/-1;flex-direction:row!important;justify-content:center!important;gap:12px!important;min-height:66px!important;padding:6px 12px!important;background:#faf8f5!important;border-color:#eee9e2!important}
+ html.swift-design body #appScreen .store-navigation-wrapper #panel-general #pickupSection .uber-3d-icon{width:54px!important;height:46px!important;min-height:46px!important;flex:0 0 54px!important}
+ html.swift-design body .shop-bottom-nav{position:fixed!important;left:10px!important;right:10px!important;bottom:0!important;top:auto!important;width:auto!important;max-width:none!important;box-sizing:border-box!important;transform:none!important;transition:none!important;animation:none!important;touch-action:pan-y pinch-zoom;overscroll-behavior:none}
+}
 
