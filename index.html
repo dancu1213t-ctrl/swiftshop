@@ -13917,7 +13917,7 @@ function storeHoursLabel(data){
   document.getElementById('storePublicDetails')?.remove();document.getElementById('storeProfileCover')?.remove();
   const opening=original.apply(this,arguments);
   const cover=el('div',undefined,'store-profile-cover');cover.id='storeProfileCover';cover.setAttribute('aria-hidden','true');hero.before(cover);
-  const info=el('section');info.id='storePublicDetails';info.setAttribute('aria-label','Store information');document.querySelector('#merchantStorePage .store-details').after(info);
+  const info=el('section');info.id='storePublicDetails';info.hidden=document.getElementById('merchantStorePage').dataset.storeView!=='about';info.setAttribute('aria-label','Store information');document.querySelector('#merchantStorePage .store-details').after(info);
   try{const r=await supabaseClient.from('merchant_storefronts').select('category,cover_image,phone,address,description,opens_at,closes_at,auto_close').eq('category',category).maybeSingle();if(token!==request)return await opening;
    const data=r.error?{}:r.data||{};
    const about=el('section',undefined,'store-profile-about store-about-accordion');about.setAttribute('aria-label','About the store');
