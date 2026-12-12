@@ -1,0 +1,24 @@
+/* Floating navigation. Original buttons, destinations and focus behavior are retained. */
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav{
+ position:fixed!important;left:50%!important;right:auto!important;top:auto!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;
+ width:min(440px,calc(100% - 24px))!important;max-width:440px!important;box-sizing:border-box!important;transform:translateX(-50%)!important;
+ display:flex;align-items:center;justify-content:space-between;gap:5px!important;padding:7px!important;border:1px solid #ffffff24!important;border-radius:999px!important;
+ background:linear-gradient(145deg,#24292f,#14181d)!important;box-shadow:0 12px 32px #1018202b,0 2px 6px #10182018,inset 0 1px 0 #ffffff12!important;
+ backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);isolation:isolate;overflow:visible!important;animation:none!important;
+}
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button{
+ position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;
+ width:auto!important;min-width:0!important;min-height:54px!important;gap:4px!important;padding:7px 5px!important;margin:0!important;border:1px solid transparent!important;border-radius:999px!important;
+ background:transparent!important;box-shadow:none!important;color:#adb5bd!important;font:600 11px/1.15 Inter,system-ui,sans-serif!important;letter-spacing:.01em!important;
+ transition:background-color .18s ease,color .18s ease,scale .14s ease!important;touch-action:manipulation;-webkit-tap-highlight-color:transparent;
+}
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button>span:not(.shopping-cart-count){color:inherit!important;white-space:nowrap!important}
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button svg{width:23px!important;height:23px!important;fill:none!important;stroke:currentColor!important;stroke-width:1.8!important;flex-shrink:0}
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button[aria-current=page]{background:#ffffff14!important;border-color:#ffffff0d!important;color:#fff!important;box-shadow:inset 0 1px 0 #ffffff0d!important}
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button[aria-current=page] svg{color:#ff913d!important;stroke-width:2!important}
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button:active{scale:.96!important}
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button:focus-visible{outline:2px solid #ff913d!important;outline-offset:3px!important}
+html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav .shopping-cart-count{background:#ff862b!important;color:#16191d!important;border:2px solid #1c2026!important;top:0!important;right:calc(50% - 27px)!important;min-width:20px!important;height:20px!important;padding:1px 4px!important;line-height:14px!important;font-size:10px!important;box-shadow:none!important}
+@media(hover:hover){html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button:hover{background:#ffffff0c!important;color:#fff!important}}
+@media(min-width:750px){html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav{bottom:20px!important;padding:8px!important}html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button{min-height:58px!important;font-size:12px!important}}
+@media(prefers-reduced-motion:reduce){html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button{transition:none!important;scale:1!important}}
