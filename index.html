@@ -9223,6 +9223,7 @@ function refreshCartTotals() {
 
         /* Smooth scroll after layout updates */
         setTimeout(() => {
+          if(e?.closest(".swift-category-carousel"))return;
           products.scrollIntoView({
             behavior: "smooth",
             block: "start"
@@ -14314,3 +14315,5 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <link rel="stylesheet" href="category-image-buttons.css?v=locked20261212b">
 
 <script src="store-category-filter.js?v=20261212c"></script>
+
+<script src="category-carousel.js?v=20261212"></script>
