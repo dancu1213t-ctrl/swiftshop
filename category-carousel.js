@@ -11,7 +11,7 @@ html.swift-design body #appScreen .store-navigation-wrapper #panel-general .swif
 html.swift-design body #appScreen .store-navigation-wrapper #panel-general .swift-category-carousel .cat-btn.active{transform:scale(1.08)!important;opacity:1}
 html.swift-design body #appScreen .store-navigation-wrapper #panel-general .swift-category-carousel .cat-btn .uber-3d-icon{width:120px!important;max-width:120px!important;height:90px!important;flex-basis:90px!important}
 @media(prefers-reduced-motion:reduce){html.swift-design body #appScreen .swift-category-carousel .cat-btn{transition:none!important}}
-html.swift-design body #appScreen .store-navigation-wrapper #panel-general .swift-category-carousel .cat-btn>span:not(.status-dot){color:#111!important}
+html.swift-design body #appScreen .store-navigation-wrapper #panel-general#panel-general .swift-category-carousel .cat-btn>span:not(.status-dot){color:#111!important}
 `;document.head.append(style);
 const row=document.querySelector('#panel-general .categories');if(!row)return;
 row.classList.add('swift-category-carousel');row.setAttribute('aria-label','Product categories. Swipe or use arrow keys to choose.');
