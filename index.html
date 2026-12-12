@@ -11,7 +11,13 @@ html.swift-entry-loading #authScreen{animation:none!important;transition:none!im
 (function(){function ready(){const settle=Promise.resolve();settle.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});document.documentElement.classList.remove('swift-entry-loading');})));}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();const root=document.documentElement;let awaiting=root.classList.contains('swift-awaiting-auth');new MutationObserver(()=>{const next=root.classList.contains('swift-awaiting-auth');if(awaiting&&!next){window.scrollTo({top:0,left:0,behavior:'instant'});}awaiting=next;}).observe(root,{attributes:true,attributeFilter:['class']});})();
 </script>
 <script src="customer-reviews.js?v=confirmstars20261116" defer></script>
-<script src="customer-usability.js?v=reviewsfinal20261008" defer></script>
+<link rel="preconnect" href="https://sbjadbqlmkktljfpqowc.supabase.co" crossorigin>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preload" href="product-images.js?v=20261031" as="script">
+<link rel="preload" href="customer-auth.js?v=age20261211" as="script">
+<link rel="preload" href="app-design.js?v=smooth20261111" as="script">
+<link rel="preload" href="app-quality.js?v=offers20261127" as="script">
+<script src="customer-usability.js?v=swipe20261211" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
 <link rel="stylesheet" href="swiftpay.css?v=funds20261112">
 <script src="product-filters.js?v=store-scope20261027"></script>
@@ -6744,7 +6750,7 @@ html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-
 <script defer src="operations-report.js?v=20261028"></script>
 <style id="customer-only-mode">#adminMenuButton,#adminScreen,#adminLoginBox,.po-admin-entry,[onclick="openAdminPortal()"],[onclick="openAdminLogin()"]{display:none!important}</style></head>
 
-<body><script src="swift-launch.js?v=stardust20261115"></script>
+<body><script src="swift-launch.js?v=fast20261211"></script>
 
 <div class="menu-btn" onclick="toggleMenu()">☰</div>
 
@@ -13254,6 +13260,21 @@ function selectTip(amount, element) {
     if(['apparel','cosmetics','electronics','pocket mobile','faye'].includes(c))return 'Delivery estimate confirmed on WhatsApp';
     return 'Estimated delivery: 15–25 min · Live order updates';
   }
+  // Browsing indicators share one short-lived read; checkout still verifies availability fresh.
+  let storeDotsRead=null,storeDotsUntil=0,storeDotsGeneration=0;
+  function resetStoreDots(){storeDotsGeneration++;storeDotsRead=null;storeDotsUntil=0;}
+  window.addEventListener('swift-store-publication-changed',resetStoreDots);
+  window.addEventListener('online',resetStoreDots);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)resetStoreDots();});
+  function readStoreDots(){
+    if(storeDotsRead&&Date.now()<storeDotsUntil)return storeDotsRead;
+    const generation=storeDotsGeneration;
+    storeDotsUntil=Date.now()+15000;
+    const task=Promise.resolve(supabaseClient.from('stores').select('category,is_open').abortSignal(AbortSignal.timeout(10000)));
+    storeDotsRead=task;
+    task.then(result=>{if(generation===storeDotsGeneration&&storeDotsRead===task){if(result.error)resetStoreDots();else storeDotsUntil=Date.now()+15000;}},()=>{if(generation===storeDotsGeneration&&storeDotsRead===task)resetStoreDots();});
+    return task;
+  }
   async function updateStoreDots(){
     const paintGeneral=()=>document.querySelectorAll('#panel-general .cat-btn[data-cat]').forEach(btn=>{
       btn.querySelectorAll('.status-dot').forEach(n=>n.remove());
@@ -13261,7 +13282,7 @@ function selectTip(amount, element) {
     });
     paintGeneral();
     try{
-      const {data,error}=await supabaseClient.from('stores').select('category,is_open');if(error)return;
+      const {data,error}=await readStoreDots();if(error)return;
       document.querySelectorAll('#shopStoreDirectory .store-directory-card').forEach(card=>{
         const store=(data||[]).find(s=>s.category===card.dataset.storeCategory);
         const indicator=card.querySelector('.sd-store-open');
@@ -14094,7 +14115,7 @@ const close=window.closeMerchantStore;window.closeMerchantStore=function(){++req
 });</script><script src="customer-web-push.js?v=20261009"></script><script src="delivery-notifications.js?v=guest20261111"></script><script src="app-polish.js?v=smooth20261111"></script><script src="app-design.js?v=smooth20261111"></script><script src="app-quality.js?v=offers20261127"></script><script src="customer-refinement.js?v=store-scope20261027b"></script><script src="app-promotions.js?v=text20261008"></script><script src="admin-email-announcements.js?v=20261008"></script>
 <script src="live-deals.js?v=orders20261004"></script><script src="customer-admin-retired.js?v=20261122"></script><div id="swiftLoginReveal" hidden role="status" aria-label="Welcome to SwiftShop"><div class="swift-reveal-half swift-reveal-left" aria-hidden="true"><span>Swift</span></div><div class="swift-reveal-half swift-reveal-right" aria-hidden="true"><span>Shop</span></div></div>
 <script src="login-transition.js?v=commerce20261031"></script>
-<script src="customer-auth.js?v=authdraft20261202"></script><script src="account-requests.js?v=orders20261004"></script>
+<script src="customer-auth.js?v=age20261211"></script><script src="account-requests.js?v=orders20261004"></script>
 <script src="merchant-delivery-fees.js?v=20261009"></script><script src="merchant-admin-requests.js?v=full-access20261024"></script><link rel="stylesheet" href="merchant-management.css?v=20261009"><link rel="stylesheet" href="offer-ordering.css?v=wide20261201"><script src="offer-ordering.js?v=promofees20261202"></script>
 <link rel="stylesheet" href="pure-offers.css?v=recommend20261201"><link rel="stylesheet" href="offer-admin-tools.css?v=map-controls20261028b"><script src="offer-admin-tools.js?v=district-flow20261031"></script><script src="offer-pickups.js?v=20261028"></script><script src="pure-offers.js?v=promofees20261202"></script>
 <script src="product-cutouts.js?v=incremental20261018"></script>
