@@ -22,7 +22,7 @@ Receipts are separate from marketing opt-outs. Keep them strictly transactional.
 
 ## Domain setup
 
-Verify the exact From domain in Resend. Add the SPF and DKIM records Resend provides at your DNS host. Do not create a second SPF record for the same hostname. At implementation time the public DNS lookup for _dmarc.swiftshopow.com returned NXDOMAIN. Start with a TXT record at _dmarc containing v=DMARC1; p=none; then verify alignment in a Gmail test via Show original. Only tighten the policy after all legitimate senders are authenticated. Inbox placement cannot be guaranteed.
+Verify the exact From domain in Resend. Add the SPF and DKIM records Resend provides at your DNS host. Do not create a second SPF record for the same hostname. The missing DMARC TXT record was added in Squarespace: _dmarc = v=DMARC1; p=none;. Public DNS confirmed it on December 12, 2026. Existing Resend DKIM and return-path records on auth.swiftshopow.com were preserved. Verify alignment in a Gmail test via Show original. Only tighten the policy after all legitimate senders are authenticated. Inbox placement cannot be guaranteed.
 
 Resend Free currently includes 3,000 monthly and 100 daily emails; other emails on the account also count. No paid plan, auto-upgrade or financial setting was changed.
 
