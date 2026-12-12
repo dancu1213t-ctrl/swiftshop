@@ -64,7 +64,7 @@ function boot(){
     const copy=make('span',null,'swift-home-promo-copy'),partner=window.SwiftRegions?.stores.find(s=>s.category===offer.category)?.name||offer.category;
     copy.append(make('small','SwiftShop offer'),make('strong',offer.title),make('span',partner));card.setAttribute('aria-label',offer.title+' · '+partner+' · View promo');art.onerror=()=>{art.hidden=true;card.classList.add('is-image-missing');};card.append(copy,art);card.onclick=()=>window.SwiftHomeOffers.view(offer);row.append(card);
    }
-  }catch{if(ticket===version){section.hidden=true;row.replaceChildren();}}finally{if(ticket===version)loading=false;}
+  }catch{if(ticket===version&&!row.children.length){section.hidden=false;const retry=make('button','Promos could not load · Retry');retry.type='button';retry.onclick=load;row.replaceChildren(retry);}}finally{if(ticket===version)loading=false;}
  }
  load();window.addEventListener('swift-region-change',()=>{section.hidden=true;load();});window.addEventListener('online',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});setInterval(()=>{if(!document.hidden&&!loading)load();},60000);
 }

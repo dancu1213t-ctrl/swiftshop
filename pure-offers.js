@@ -3,7 +3,8 @@
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!==undefined)n.textContent=text;if(cls)n.className=cls;return n;};
  const btn=(text,fn,cls='po-button')=>{const n=el('button',text,cls);n.type='button';n.onclick=fn;return n;};
  const admin=()=>window.SwiftAdmin?.verified?window.SwiftAdmin.client:null;
- const publicClient=()=>typeof supabaseClient!=='undefined'?supabaseClient:null;
+ let offerReader;
+ const publicClient=()=>offerReader||(offerReader=supabase.createClient(SUPABASE_URL,SUPABASE_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'swift-public-offers-read'}}));
  const live=r=>r.published&&Date.parse(r.starts_at)<=Date.now()&&(!r.ends_at||Date.parse(r.ends_at)>Date.now());
  const safeImage=url=>/^https:\/\//i.test(url||'')?url:'';
  const offerCategories=['Grocery','Pizza','Sushi','Burgers','Fast Food','American','Wings','Desserts','Breakfast','Mexican','Gifts','BBQ','Italian','Asian','Coffee','Pharmacy'];
@@ -109,7 +110,7 @@
   return c;
  }
  async function loadFeed(){const stamp=++feedVersion;const grid=feed.querySelector('[data-po-grid]'),count=feed.querySelector('[data-po-count]');feed.querySelector('[data-po-promos]').hidden=true;grid.replaceChildren(el('p','Loading offers…','po-empty'));count.textContent='';try{const rows=await query(publicClient());if(stamp!==feedVersion||feed.style.display==='none')return;const text=feed.querySelector('[data-po-search]').value.toLowerCase().trim();const filtered=rows.filter(r=>(!selectedCategory||(r.tags||[]).includes(selectedCategory))&&[storeName(r.category),r.title,...r.tags].join(' ').toLowerCase().includes(text));grid.replaceChildren();count.textContent=filtered.length+' '+(filtered.length===1?'offer':'offers');const promos=filtered.filter(r=>r.swift_promo);paintPromos([]);for(const r of filtered)grid.append(card(r));if(!filtered.length)grid.append(el('div',(text||selectedCategory)?'No matching offers. Try another store or tag.':'No live offers yet. Check back for offers from your local stores.','po-empty'));}catch(e){if(stamp!==feedVersion)return;grid.replaceChildren(el('p','Offers could not load. '+e.message,'po-empty'),btn('Try again',loadFeed));}}
- window.SwiftHomeOffers={list:()=>query(publicClient()),open:()=>openFeed(),openPromos:()=>openFeed(),view:offer=>window.SwiftOfferOrdering.open(offer)};
+ window.SwiftHomeOffers={read:id=>publicClient().from('swift_store_offers').select('*').eq('id',id).eq('published',true).maybeSingle().abortSignal(AbortSignal.timeout(15000)),list:()=>query(publicClient()),open:()=>openFeed(),openPromos:()=>openFeed(),view:offer=>window.SwiftOfferOrdering.open(offer)};
  window.addEventListener('swift-region-change',()=>{if(feed?.style.display==='block')loadFeed();});
  function openFeed(){selectedCategory='';feed.querySelector('[data-po-search]').value='';feed.querySelector('h1').textContent='Live Local Offers';feed.querySelectorAll('[data-po-category]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.poCategory==='')));window.closeProfile?.();document.getElementById('sidePanel')?.classList.remove('open','active');document.getElementById('overlay')?.classList.remove('show');feed.style.display='block';feed.scrollTop=0;window.SwiftNavigation?.refresh();refreshOfferTabs();loadFeed();}
  async function storeOffers(category){

@@ -78,7 +78,7 @@
   if(!chosen.some(d=>d.kind==='main')){error.textContent='Choose at least one main item.';return;}
   sending=true;paint();error.textContent='Checking offer…';
   try{
-   const {data,error:err}=await supabaseClient.from('swift_store_offers').select('*').eq('id',offer.id).maybeSingle();if(err)throw err;
+   const {data,error:err}=await window.SwiftHomeOffers.read(offer.id);if(err)throw err;
    if(!data||!data.published||Date.parse(data.starts_at)>Date.now()||(data.ends_at&&Date.parse(data.ends_at)<=Date.now())||JSON.stringify(data.order_config)!==JSON.stringify(c))throw Error('This offer changed or ended. Reopen it for the current options.');
    if(!['Snack','Drink','Household','Hygiene','Vegetables','Treats'].includes(offer.category)){const check=await supabaseClient.from('stores').select('is_open').eq('category',offer.category).maybeSingle();if(check.error||check.data?.is_open!=='yes')throw Error('This store is closed or its availability could not be confirmed.');}
    if(Object.values(cart).some(i=>i.offer_id===offer.id&&i.offer_quantity_mode!=='individual'))throw Error('Remove the older version of this offer from your cart, then add your items again.');
