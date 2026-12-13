@@ -1,4 +1,4 @@
-/* Saved locations only; no lamp changes or countdown animation. */
+/* Illustrative lamp animation, visibly labelled DEMO. No live light status. */
 .ml-business{position:relative;width:30px;height:30px;border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:0 2px 7px #07121f55;display:grid;place-items:center;color:#213342;font:800 10px Manrope,system-ui,sans-serif;cursor:pointer;isolation:isolate;transition:transform .14s ease}
 .ml-business img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff}
 .ml-business:hover{transform:scale(1.12)}
@@ -14,3 +14,7 @@
 @media(prefers-reduced-motion:reduce){.ml-business{transition:none}}
 
 
+
+.ml-lamp{opacity:.35}.ml-signal-demo{position:absolute;bottom:-4px;left:-1px;font:800 5px/1.2 system-ui,sans-serif;letter-spacing:.4px;color:#e5edf3;background:#15202bef;border-radius:2px;padding:1px 2px;white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){.ml-lamp-red{animation:ml-red-demo 7s steps(1,end) infinite}.ml-lamp-yellow{animation:ml-yellow-demo 7s steps(1,end) infinite}.ml-lamp-green{animation:ml-green-demo 7s steps(1,end) infinite}@keyframes ml-red-demo{0%,100%{opacity:1;filter:drop-shadow(0 0 2px #ef5350)}40%{opacity:.25;filter:none}}@keyframes ml-yellow-demo{0%,55%,100%{opacity:.25;filter:none}40%{opacity:1;filter:drop-shadow(0 0 2px #ffd54f)}}@keyframes ml-green-demo{0%,95%,100%{opacity:.25;filter:none}55%{opacity:1;filter:drop-shadow(0 0 2px #65d98a)}}}
+@media(prefers-reduced-motion:reduce){.ml-lamp{opacity:.8}}
