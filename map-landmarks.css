@@ -1,0 +1,16 @@
+/* Saved locations only; no lamp changes or countdown animation. */
+.ml-business{position:relative;width:30px;height:30px;border:2px solid #fff;border-radius:50%;background:#fff;box-shadow:0 2px 7px #07121f55;display:grid;place-items:center;color:#213342;font:800 10px Manrope,system-ui,sans-serif;cursor:pointer;isolation:isolate;transition:transform .14s ease}
+.ml-business img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:50%;background:#fff}
+.ml-business:hover{transform:scale(1.12)}
+.ml-store-count{position:absolute;right:-5px;bottom:-3px;background:#1d2b39;color:#fff;border:1px solid white;border-radius:50%;width:13px;height:13px;display:grid;place-items:center;font-size:8px;z-index:1}
+.ml-signal{position:relative;display:flex;align-items:center;gap:1px;width:29px;height:31px;color:#d9e4ec;filter:drop-shadow(0 2px 2px #03132299);transform:translate(var(--signal-x,0px),var(--signal-y,0px));cursor:pointer}
+.ml-signal-body{width:18px;height:27px;flex:none;position:relative;z-index:1}
+.ml-signal-directions{display:flex;flex-direction:column;align-items:center;gap:1px}
+.ml-signal-directions span{font:900 10px system-ui;line-height:11px;display:block;transform:rotate(calc(var(--direction,0deg) + var(--map-heading,0deg)));color:#e5edf3}
+.ml-signal-halo{position:absolute;width:24px;height:24px;border:1px solid #dceaf84d;border-radius:50%;left:-3px;top:0;pointer-events:none}
+.ml-info{font:12px/1.5 Manrope,system-ui,sans-serif;max-width:210px;color:#23313b}
+.ml-info strong{font-size:13px}.ml-info p{margin:7px 0 0;font-size:11px;color:#657582}
+@media(prefers-reduced-motion:no-preference){.ml-signal-halo{animation:ml-location-pulse 2.6s ease-out infinite}@keyframes ml-location-pulse{0%{transform:scale(.8);opacity:.7}85%,100%{transform:scale(1.5);opacity:0}}}
+@media(prefers-reduced-motion:reduce){.ml-business{transition:none}}
+
+
