@@ -1,6 +1,6 @@
 # SwiftShop order receipts
 
-New customer Delivery and Courier orders create one private receipt job after the order transaction commits. This does not backfill old orders, change order totals, send promotions, or send to an email supplied in an order snapshot. The recipient is the verified email on the purchasing account. Gift orders still email the purchaser. SwiftRide uses a separate trip system and is not included in this store-order integration.
+Customer Delivery and Courier orders create one private receipt job only when their phase changes to delivered. No email is sent when an order is placed, accepted, prepared or cancelled. In-app notifications handle those stages. This does not backfill old orders, change order totals, send promotions, or send to an email supplied in an order snapshot. The recipient is the verified email on the purchasing account. Gift orders still email the purchaser. SwiftRide uses a separate trip system and is not included in this store-order integration.
 
 ## Design and status
 

@@ -55,7 +55,7 @@ Deno.serve(async req=>{
   if(body.action==='setup')return reply({configured:!!cfg.key&&!!cfg.from,disabled:cfg.disabled,sender:cfg.from||null});
   if(body.action==='health'){const r=await db.rpc('swift_order_receipt_health');if(r.error)throw r.error;return reply(r.data);}
   if(body.action==='preview'||body.action==='test'){
-   const receipt=renderReceipt({order_id:'00000000-0000-4000-8000-000000000001',reference:'PREVIEW',created_at:'2026-12-12T18:00:00Z',items:[{name:'Iced latte',category:'Your local cafe',quantity:2,price:6.5},{name:'Chocolate chip cookie',category:'Your local cafe',quantity:1,price:3}],total:19,delivery_fee:3,platform_fee:0,tip:0,payment:'Cash',payment_state:'pending'});
+   const receipt=renderReceipt({order_id:'00000000-0000-4000-8000-000000000001',reference:'PREVIEW',event:'completed',created_at:'2026-12-12T18:00:00Z',items:[{name:'Iced latte',category:'Your local cafe',quantity:2,price:6.5},{name:'Chocolate chip cookie',category:'Your local cafe',quantity:1,price:3}],total:19,delivery_fee:3,platform_fee:0,tip:0,payment:'Cash',payment_state:'pending'});
    if(body.action==='preview')return reply(receipt);
    if(!cfg.key||!cfg.from)return reply({error:'Email sender is not configured'},503);
    if(!data.user.email_confirmed_at||!data.user.email)return reply({error:'Verified administrator email required'},403);
