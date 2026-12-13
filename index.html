@@ -8172,7 +8172,7 @@ window.addEventListener('swift-region-change',()=>{if(ride||pending)return;geoVe
   $('crDriverPhoto').hidden=!safePhoto;$('crDriverAvatar').hidden=safePhoto;if(safePhoto)$('crDriverPhoto').src=driverPhoto;else $('crDriverPhoto').removeAttribute('src');$('crDriverAvatar').textContent=(ride.driver_name||'D').slice(0,1).toUpperCase();
   $('crVehicleArt').hidden=!ride.driver_name||!hasVehicleArt(ride);if(hasVehicleArt(ride))$('crVehicleArt').src=ride.vehicle_photo;else $('crVehicleArt').removeAttribute('src');
   $('crLicensePlate').hidden=!ride.driver_name||!ride.license_plate;$('crLicensePlate').textContent=ride.license_plate?'Plate '+ride.license_plate:'';
-  $('crDriver').textContent=ride.driver_name?ride.driver_name+' · '+[ride.vehicle_model,ride.vehicle_color,ride.vehicle_type==='motorcycle'?'1 passenger':null].filter(Boolean).join(' · '):'Matching you with a driver.';
+  $('crDriver').textContent=ride.driver_name?ride.driver_name+(ride.driver_tier&&ride.driver_tier!=='Starter'?' · '+ride.driver_tier:'')+' · '+[ride.vehicle_model,ride.vehicle_color,ride.vehicle_type==='motorcycle'?'1 passenger':null].filter(Boolean).join(' · '):'Matching you with a driver.';
   $('crCancel').hidden=!['requested','accepted','arrived'].includes(ride.status);$('crNew').hidden=!terminal(ride.status);
   const phone=String(ride.driver_phone||'').replace(/[^\d+]/g,'');$('crCall').hidden=!phone;$('crCall').href='tel:'+phone;
   pickup={lat:ride.pickup_lat,lng:ride.pickup_lng};dropoff={lat:ride.dropoff_lat,lng:ride.dropoff_lng};$('crPickup').value=ride.pickup_label;$('crDropoff').value=ride.dropoff_label;
@@ -8325,7 +8325,7 @@ window.switchToggle=function(button){
  window.SwiftNavigation?.refresh();
 };
 </script><link rel="stylesheet" href="customer-ride-layout.css?v=20261012"><link rel="stylesheet" href="product-photo-viewer.css?v=20261012v2"><script src="product-photo-viewer.js?v=smooth20261111"></script><link rel="stylesheet" href="customer-experience.css?v=20261101"><link rel="stylesheet" href="customer-login.css?v=20261129b">
-<link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=runnerrating20261212"></script>
+<link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
 </body>
 
 
@@ -14157,7 +14157,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 #customerRidePanel .cr-ride-option{min-width:0;white-space:normal}
 </style>
 <link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=categories20261212"></script><script src="customer-regions.js?v=storedots20261202"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
-<link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=runnerrating20261212"></script>
+<link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
 </body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
 
