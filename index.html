@@ -6748,7 +6748,8 @@ html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
-<style id="customer-only-mode">#adminMenuButton,#adminScreen,#adminLoginBox,.po-admin-entry,[onclick="openAdminPortal()"],[onclick="openAdminLogin()"]{display:none!important}</style><style>.swift-runner-rating{display:inline-flex;vertical-align:middle;margin-left:10px;font:700 12px Manrope,system-ui,sans-serif;line-height:1.6;color:#9a4e18;background:#fff1e4;border:1px solid #f1dcc8;border-radius:20px;padding:3px 9px;white-space:nowrap}</style></head>
+<style id="customer-only-mode">#adminMenuButton,#adminScreen,#adminLoginBox,.po-admin-entry,[onclick="openAdminPortal()"],[onclick="openAdminLogin()"]{display:none!important}</style><style>.swift-runner-rating{display:inline-flex;vertical-align:middle;margin-left:10px;font:700 12px Manrope,system-ui,sans-serif;line-height:1.6;color:#9a4e18;background:#fff1e4;border:1px solid #f1dcc8;border-radius:20px;padding:3px 9px;white-space:nowrap}</style><link rel="stylesheet" href="map-landmarks.css?v=customer-dark20261213"><link rel="stylesheet" href="customer-live-maps.css?v=customer-dark20261213"><script src="map-landmarks-data.js?v=customer-dark20261213"></script><script src="map-landmarks.js?v=customer-dark20261213"></script><script src="customer-live-maps.js?v=customer-dark20261213"></script><script src="shared-map-features.js?v=customer-dark20261213"></script>
+</head>
 
 <body><script src="swift-launch.js?v=fast20261211"></script>
 
@@ -8099,7 +8100,7 @@ if(current.remote?.phase==='cancelled'){node('cloTitle').textContent='Order canc
  }
  function trimCurrentRoute(){
   if(ride?.status!=='in_progress'||!ride.location_fresh||ride.lat==null||ride.lng==null||Date.now()-Date.parse(ride.location_updated_at)>=90000||!routePath.length)return;
-  const result=routeRemainder(routePath,{lat:Number(ride.lat),lng:Number(ride.lng)},routeProgress);if(!result)return;routeProgress=result.progress;routeLines[0]?.setPath(result.remaining);
+  const result=routeRemainder(routePath,{lat:Number(ride.lat),lng:Number(ride.lng)},routeProgress);if(!result)return;routeProgress=result.progress;routeLines.forEach(line=>line.setPath(result.remaining));
  }
  async function route(){
   syncFleetVisibility();
@@ -8107,15 +8108,15 @@ if(current.remote?.phase==='cancelled'){node('cloTitle').textContent='Order canc
   if(!map)return;const signature=pickup&&dropoff?[pickup.lat,pickup.lng,dropoff.lat,dropoff.lng,ride?.id||'',ride?.status==='in_progress'?'driving':'preview'].join(','):'';
   if(signature===routeSignature){trimCurrentRoute();return;}routeSignature=signature;routePath=[];routeProgress=0;const token=++routeVersion;routeLines.forEach(l=>l.setMap(null));routeLines=[];
   if(!signature)return;requestAnimationFrame(frame);
-  const guide=new google.maps.Polyline({path:[pickup,dropoff],strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,strokeColor:'#191919',scale:3},offset:'0',repeat:'14px'}],map});routeLines=[guide];$('crMapNotice').textContent='Dotted line connects A to B; loading road route…';
+  const guide=new google.maps.Polyline({path:[pickup,dropoff],strokeOpacity:0,icons:[{icon:{path:'M 0,-1 0,1',strokeOpacity:1,strokeColor:'#ecf3f8',scale:3},offset:'0',repeat:'14px'}],map});routeLines=[guide];$('crMapNotice').textContent='Dotted line connects A to B; loading road route…';
   try{const {Route}=await google.maps.importLibrary('routes');const {routes}=await Route.computeRoutes({origin:pickup,destination:dropoff,travelMode:'DRIVING',fields:['path']});
-   if(token!==routeVersion)return;if(!routes?.length)throw Error('No route');routeLines.forEach(l=>l.setMap(null));const roadLines=routes[0].createPolylines({strokeColor:'#191919',strokeWeight:5});routePath=roadLines.flatMap(line=>line.getPath().getArray().map(p=>({lat:p.lat(),lng:p.lng()})));routeLines=[new google.maps.Polyline({path:routePath,strokeColor:'#191919',strokeWeight:5,map})];trimCurrentRoute();frame();$('crMapNotice').textContent=ride?.status==='in_progress'?'Black line: road ahead. Completed sections disappear as fresh driver GPS arrives.':'A: Pickup · B: Destination · Driver location updates live. Black route follows roads.';
+   if(token!==routeVersion)return;if(!routes?.length)throw Error('No route');routeLines.forEach(l=>l.setMap(null));const roadLines=routes[0].createPolylines({strokeColor:'#191919',strokeWeight:5});routePath=roadLines.flatMap(line=>line.getPath().getArray().map(p=>({lat:p.lat(),lng:p.lng()})));routeLines=[new google.maps.Polyline({path:routePath,strokeColor:'#f2f6fa',strokeWeight:9,strokeOpacity:.9,zIndex:1,map}),new google.maps.Polyline({path:routePath,strokeColor:'#191919',strokeWeight:5,zIndex:2,map})];trimCurrentRoute();frame();$('crMapNotice').textContent=ride?.status==='in_progress'?'Outlined route: road ahead. Completed sections disappear as fresh driver GPS arrives.':'A: Pickup · B: Destination · Driver location updates live. Outlined route follows roads.';
   }catch{if(token===routeVersion)$('crMapNotice').textContent='Dotted line is a pickup-to-destination guide, not a road route. Road routing is unavailable; fare quoting requires road routing to be available.';}
  }
  async function mapReady(){
-  if(map){google.maps.event.trigger(map,'resize');if(!pickup&&!dropoff)await window.SwiftDistrictMaps?.apply(map,{scope:'service'});return;}
+  if(map){window.SwiftMapLandmarks?.attach(map);google.maps.event.trigger(map,'resize');if(!pickup&&!dropoff)await window.SwiftDistrictMaps?.apply(map,{scope:'service'});return;}
   if(!window.google?.maps?.Map)throw Error('Google Maps is unavailable. Check your connection and reopen SwiftRide.');
-  map=new google.maps.Map($('crMap'),{center:window.SwiftDistrictMaps?.center()||{lat:18.0777,lng:-88.5667},zoom:14,streetViewControl:false,mapTypeControl:false,fullscreenControl:true,gestureHandling:'greedy'});window.SwiftDistrictMaps?.apply(map,{scope:'service'});
+  map=new google.maps.Map($('crMap'),{mapId:'DEMO_MAP_ID',renderingType:'VECTOR',colorScheme:'DARK',backgroundColor:'#142131',center:window.SwiftDistrictMaps?.center()||{lat:18.0777,lng:-88.5667},zoom:14,streetViewControl:false,mapTypeControl:false,fullscreenControl:true,gestureHandling:'greedy'});window.SwiftMapLandmarks?.attach(map);window.SwiftDistrictMaps?.apply(map,{scope:'service'});
   for(const [id,type] of [['crPickup','pickup'],['crDropoff','dropoff']]){$(id).readOnly=true;$(id).setAttribute('aria-label',type==='pickup'?'Choose pickup pin on map':'Choose destination pin on map');$(id).onclick=()=>choosePoint(type);$(id).onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choosePoint(type);}};}
  }
  async function choosePoint(type,requestGPS=false){
@@ -14301,7 +14302,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="apparel-store.css?v=entrance20261128">
 
-<link rel="stylesheet" href="runner-live-map.css?v=polish20261129"><script src="runner-live-map.js?v=avatar20261211-polish20261129"></script>
+<link rel="stylesheet" href="runner-live-map.css?v=polish20261129"><script src="runner-live-map.js?v=customer-dark20261213"></script>
 
 <link rel="stylesheet" href="swiftpay-experience.css?v=wallet20261129f"><script src="swiftpay-nearby.js?v=wallet20261129e"></script><script src="swiftpay-experience.js?v=wallet20261129f"></script>
 
