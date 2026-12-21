@@ -1,6 +1,8 @@
 /* One presentation lifecycle. Never delay clicks, navigation, prices or payments. */
 (() => {
   'use strict';
+  document.addEventListener('keydown',event=>{if(['Tab','ArrowLeft','ArrowRight','Home','End'].includes(event.key))document.documentElement.classList.add('swift-keyboard-navigation');},true);
+  document.addEventListener('pointerdown',()=>document.documentElement.classList.remove('swift-keyboard-navigation'),{capture:true,passive:true});
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
   const ids=['authScreen','cartPanel','orderBox','pickupOrderBox','requestRideBox','profileOverlay','customerRidePanel','customerLiveOrder','merchantStorePage','deliveryNotificationInbox','promoPage','favouritesPage','orderHistoryPage','savedAddressesPage','locationModal','foodMapScreen','leaderBoardScreen','creditPurchaseScreen','creditConfirmScreen','adminScreen','imageOverlay','swiftProductDetails','productPhotoDialog','pureOfferOrderPage','swiftPayPage','swiftCreditTransferDialog','swiftPayStoreDialog','swiftPayPaymentDialog','catalogueFilterDialog','pharmacyStoreChooser','swiftOrderInstructions','swiftOrderChat','swiftDeliveryFeeInfo'];
   const wired=new WeakSet();

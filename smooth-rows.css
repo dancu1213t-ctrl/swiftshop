@@ -1,0 +1,17 @@
+/* Native momentum owns touch/trackpad swipes; no scripted drag for phones. */
+html.swift-design #appScreen :is(.store-directory-row,.directory-category-filters,.home-offers-row,.swift-home-promo-row){
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
+  -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;
+  scroll-behavior:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+}
+html.swift-design #appScreen :is(.store-directory-row,.directory-category-filters,.home-offers-row,.swift-home-promo-row)::-webkit-scrollbar{display:none}
+html.swift-design #appScreen :is(.store-directory-row,.directory-category-filters,.home-offers-row,.swift-home-promo-row):focus{outline:none!important;box-shadow:none!important}
+html.swift-design.swift-keyboard-navigation #appScreen :is(.store-directory-row,.directory-category-filters,.home-offers-row,.swift-home-promo-row):focus-visible{outline:2px solid #303630!important;outline-offset:3px}
+html.swift-design #appScreen :is(.home-offer-mini,.swift-home-promo,.home-store-card){scroll-snap-stop:normal}
+html.swift-design #appScreen :is(.home-offer-mini,.swift-home-promo,.home-store-card,.main-tab-btn,.cat-btn) img{-webkit-user-drag:none;user-select:none}
+@media(pointer:coarse){
+ html.swift-design #appScreen :is(.home-offer-mini,.swift-home-promo,.home-store-card):active{transform:none!important;opacity:1!important;filter:none!important}
+}
+@media(prefers-reduced-motion:reduce){
+ html.swift-design #appScreen .swift-category-carousel{scroll-behavior:auto!important}
+}

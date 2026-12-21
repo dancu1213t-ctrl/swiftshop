@@ -55,16 +55,16 @@ function boot(){
  const section=make('section',null,'swift-home-promos');section.id='swiftHomePromos';section.hidden=true;
  const header=make('header'),title=make('h2','SwiftShop promos'),more=make('button','See more →');more.type='button';more.onclick=()=>window.SwiftHomeOffers?.openPromos();
  header.append(title,more);const row=make('div',null,'swift-home-promo-row');section.append(header,row);anchor.after(section);enableMouseDrag(row);
- let version=0,loading=false;
+ let version=0,loading=false,signature='';
  async function load(){
   const ticket=++version;loading=true;
-  try{const all=await window.SwiftHomeOffers.list();if(ticket!==version)return;const offers=all.filter(r=>r.swift_promo);row.replaceChildren();section.hidden=!offers.length;
+  try{const all=await window.SwiftHomeOffers.list();if(ticket!==version)return;const offers=all.filter(r=>r.swift_promo);const next=JSON.stringify(offers);if(next===signature){section.hidden=!offers.length;return;}signature=next;const left=row.scrollLeft;row.replaceChildren();section.hidden=!offers.length;
    for(const offer of offers.slice(0,8)){const card=make('button',null,'swift-home-promo');card.type='button';card.setAttribute('aria-label',offer.title+' · View promo');
     const art=make('img');art.src=/^https:\/\//i.test(offer.image_url||'')?offer.image_url:'';art.alt='';art.loading='lazy';art.decoding='async';art.draggable=false;
     const copy=make('span',null,'swift-home-promo-copy'),partner=window.SwiftRegions?.stores.find(s=>s.category===offer.category)?.name||offer.category;
     copy.append(make('small','SwiftShop offer'),make('strong',offer.title),make('span',partner));card.setAttribute('aria-label',offer.title+' · '+partner+' · View promo');art.onerror=()=>{art.hidden=true;card.classList.add('is-image-missing');};card.append(copy,art);card.onclick=()=>window.SwiftHomeOffers.view(offer);row.append(card);
    }
-  }catch{if(ticket===version&&!row.children.length){section.hidden=false;const retry=make('button','Promos could not load · Retry');retry.type='button';retry.onclick=load;row.replaceChildren(retry);}}finally{if(ticket===version)loading=false;}
+  row.scrollLeft=left;}catch{if(ticket!==version)return;signature='';if(ticket===version&&!row.children.length){section.hidden=false;const retry=make('button','Promos could not load · Retry');retry.type='button';retry.onclick=load;row.replaceChildren(retry);}}finally{if(ticket===version)loading=false;}
  }
  load();window.addEventListener('swift-region-change',()=>{section.hidden=true;load();});window.addEventListener('online',load);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load();});setInterval(()=>{if(!document.hidden&&!loading)load();},60000);
 }
