@@ -6,5 +6,10 @@ html.swift-design body #cartPanel .cs-dragging .cs-content{transition:none}
 html.swift-design body #cartPanel .cs-remove{position:absolute;right:8px;top:8px;bottom:8px;width:78px;min-height:44px;border:0;border-radius:10px;background:#a92323;color:#fff;font-weight:700;cursor:pointer}
 html.swift-design body #cartPanel .cs-remove[hidden]{display:none!important}
 .cs-status{font-size:13px;color:#263b32;line-height:1.5}.cs-status:empty{display:none}
-@media(max-width:480px){html.swift-design body #cartPanel .cs-content{gap:10px}}
+@media(max-width:480px){
+ html.swift-design body #cartPanel .cs-content{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px 10px}
+ html.swift-design body #cartPanel .cs-content>.cc-item-art{grid-column:1;grid-row:1 / span 2}
+ html.swift-design body #cartPanel .cs-content>.customer-cart-item-copy{grid-column:2}
+ html.swift-design body #cartPanel .cs-content>.customer-cart-item-actions{grid-column:2;width:100%!important;margin-left:0!important;justify-content:space-between}
+}
 @media(prefers-reduced-motion:reduce){html.swift-design body #cartPanel .cs-content{transition:none}}
