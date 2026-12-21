@@ -11,6 +11,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --experimental-vm-modules tools/check-ui.cjs
+      - run: node test-product-share.cjs
       - run: node tools/test-release-health.cjs
       - run: node tools/test-customer-performance.cjs
       - run: npm install --prefix ../district-onboarding/qa-deps --no-save --ignore-scripts jsdom@26.1.0

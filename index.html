@@ -13954,9 +13954,9 @@ function storeHoursLabel(data){
   }
  };
 });
-</script><script>/* Product URLs contain identifiers only; prices and availability stay live. */
+</script><script src="product-share.js?v=image20261222"></script><script>/* Product URLs contain identifiers only; prices and availability stay live. */
 window.attachStoreItemShare=function(card,product){
- window.SwiftProductCards ||= new WeakMap();window.SwiftProductCards.set(card,product);
+ window.SwiftProductCards ||= new WeakMap();window.SwiftProductCards.set(card,product);window.SwiftProductShare?.watch(card,product);
  if(product.id!=null&&!product.campaignId&&!card.querySelector('.product-description-link')){
   const action=card.querySelector('.store-add,.customer-product-add,button[onclick^="add("]');
   if(action){const description=document.createElement('button');description.type='button';description.className='product-description-link';description.setAttribute('aria-label','View description for '+product.name);description.innerHTML='<span>View description</span><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15m-5-5 5 5-5 5"/></svg>';description.onclick=event=>{event.preventDefault();event.stopPropagation();window.SwiftProductDetails?.open(card,card.querySelector('img'));};action.before(description);}
@@ -13975,8 +13975,8 @@ window.attachStoreItemShare=function(card,product){
   const url=new URL(window.SWIFTSHOP_PUBLIC_URL||location.href);url.hash=new URLSearchParams({store:product.category,[kind]:key}).toString();
   const data={title:product.name,text:'See '+product.name+' on SwiftShop OW',url:url.href};
   try{
-   if(navigator.share){await navigator.share(data);return;}
-   if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);button.title='Link copied';button.setAttribute('aria-label','Item link copied');setTimeout(()=>{button.title='Share item';button.setAttribute('aria-label','Share '+product.name);},1800);}
+   if(window.SwiftProductShare){const result=await window.SwiftProductShare.share(product,url.href,card.querySelector('img'));if(result!=='copied')return;}else if(navigator.share){await navigator.share(data);return;}
+   if(navigator.clipboard?.writeText){if(!window.SwiftProductShare)await navigator.clipboard.writeText(url.href);button.title='Link copied';button.setAttribute('aria-label','Item link copied');setTimeout(()=>{button.title='Share item';button.setAttribute('aria-label','Share '+product.name);},1800);}
    else window.prompt('Copy this item link:',url.href);
   }catch(error){if(error.name!=='AbortError')window.prompt('Copy this item link:',url.href);}
  };
@@ -14187,7 +14187,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 
 <link rel="stylesheet" href="ride-mobile-safe-layout.css?v=20261018">
 
-<link rel="stylesheet" href="product-details.css?v=description20261115-20261018"><script src="product-details.js?v=sheet20261220"></script>
+<link rel="stylesheet" href="product-details.css?v=description20261115-20261018"><script src="product-details.js?v=shareimage20261222"></script>
 
 <style id="navigation-screen-isolation">
 [data-swift-nav-muted],[data-swift-nav-muted] *{visibility:hidden!important;pointer-events:none!important}
