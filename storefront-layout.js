@@ -2,21 +2,26 @@
 (()=>{'use strict';
 document.addEventListener('DOMContentLoaded',()=>{
  const open=window.openMerchantStore;if(typeof open!=='function')return;let sequence=0,disposeMap=()=>{};
+ const close=window.closeMerchantStore;
+ if(typeof close==='function')window.closeMerchantStore=function(...args){sequence++;disposeMap();disposeMap=()=>{};return close.apply(this,args);};
  const make=(tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;return n;};
  window.openMerchantStore=async function(category,...args){
   disposeMap();disposeMap=()=>{};const ticket=++sequence,page=document.getElementById('merchantStorePage');
   page?.querySelector('.store-section-nav')?.remove();page?.querySelector('.store-location-panel')?.remove();if(page)page.dataset.storeView='menu';
-  const opening=open.call(this,category,...args);
-  if(ticket!==sequence||!page)return opening;
-  const search=page.querySelector('.store-search-row'),info=page.querySelector('#storePublicDetails');if(!search)return opening;
+  const result=await open.call(this,category,...args);
+  // Region/auth/profile wrappers can defer rebuilding the shared store page.
+  // Never read another store's identity while the requested store is loading.
+  if(ticket!==sequence||!page||page.dataset.storeCategory!==category||page.style.display==='none')return result;
+  const search=page.querySelector('.store-search-row'),info=page.querySelector('#storePublicDetails');if(!search)return result;
   const nav=make('nav',null,'store-section-nav');nav.setAttribute('aria-label','Store sections');
   const panel=make('section',null,'store-location-panel');panel.hidden=true;panel.setAttribute('aria-label','Store location');
-  const row=window.SwiftStoreInfo?.rows.get(category),lat=Number(row?.latitude),lng=Number(row?.longitude);let showMap=()=>{};
+  const row=window.SwiftStoreInfo?.rows.get(category)||window.SwiftRegions?.stores?.find(r=>r.category===category),lat=Number(row?.latitude),lng=Number(row?.longitude);let showMap=()=>{};
+  panel.dataset.storeCategory=category;
   panel.append(make('h2','Location'));
   if(row?.address)panel.append(make('p',row.address));
   if(row?.latitude!=null&&row?.longitude!=null&&Number.isFinite(lat)&&Number.isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){
    const host=make('div',null,'store-branded-map');host.setAttribute('aria-label','Store location map');panel.append(host);let map=null,marker=null;
-   const logo=page.querySelector('.store-avatar img')?.src,name=page.querySelector('h1')?.textContent||'Store';
+   const logo=row?.logo||page.querySelector('.store-avatar img')?.src,name=page.querySelector('.store-avatar')?.getAttribute('aria-label')||row?.display_name||row?.name||category;
    const styles=[
     {elementType:'geometry',stylers:[{color:'#eeece6'}]},
     {elementType:'labels.text.fill',stylers:[{color:'#424740'}]},
@@ -33,7 +38,7 @@ document.addEventListener('DOMContentLoaded',()=>{
     {featureType:'water',elementType:'geometry',stylers:[{color:'#b8ced2'}]}
    ];
    showMap=()=>requestAnimationFrame(()=>{
-    if(ticket!==sequence||panel.hidden||map)return;
+    if(ticket!==sequence||page.dataset.storeCategory!==category||!panel.isConnected||panel.hidden||map)return;
     if(!window.google?.maps?.Map){const retry=make('button','Reload map');retry.type='button';retry.onclick=showMap;host.replaceChildren(make('p','Map unavailable. Please reconnect and try again.'),retry);return;}
     try{host.replaceChildren();const point={lat,lng};map=new google.maps.Map(host,{center:point,zoom:17,styles,mapTypeControl:false,streetViewControl:false,fullscreenControl:false,zoomControl:true,gestureHandling:'cooperative',clickableIcons:false});
      class StoreLogo extends google.maps.OverlayView{
@@ -51,7 +56,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    const b=make('button',label);b.type='button';b.dataset.view=view;
    b.onclick=()=>{select(view);if(view==='about'){const toggle=page.querySelector('.store-about-toggle');if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();}};tabs.push(b);nav.append(b);
   }
-  if(info){info.before(nav);info.after(panel);}else{search.before(nav);nav.after(panel);}select('menu');return opening;
+  if(info){info.before(nav);info.after(panel);}else{search.before(nav);nav.after(panel);}select('menu');return result;
  };
 });
 })();

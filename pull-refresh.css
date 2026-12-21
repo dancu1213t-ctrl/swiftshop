@@ -1,0 +1,7 @@
+#swiftPullRefresh{position:fixed;top:calc(8px + env(safe-area-inset-top,0px));left:50%;transform:translate3d(-50%,var(--pull-distance,0px),0);z-index:2147480000;display:flex;align-items:center;gap:9px;max-width:calc(100vw - 40px);padding:11px 16px;border:1px solid #eee;border-radius:24px;background:#fff;color:#202420;box-shadow:0 3px 16px #0002;font:600 13px/1.4 system-ui;pointer-events:none;box-sizing:border-box}
+#swiftPullRefresh[hidden]{display:none!important}
+#swiftPullRefresh>span:first-child{font-size:22px;line-height:1;color:#c94e00}
+#swiftPullRefresh.is-refreshing>span:first-child{animation:swift-pull-spin .7s linear infinite}
+@keyframes swift-pull-spin{to{transform:rotate(360deg)}}
+@media(max-width:900px){html{overscroll-behavior-y:contain}}
+@media(prefers-reduced-motion:reduce){#swiftPullRefresh.is-refreshing>span:first-child{animation:none}}

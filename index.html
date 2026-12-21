@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="stylesheet" href="swift-launch.css?v=stardust20261115"><script id="swift-launch-history-reset">(()=>{try{const marker='swiftshop.launch-history-reset.20261025';if(localStorage.getItem(marker))return;for(const k of Object.keys(localStorage)){if(k.startsWith('swiftshop.live-orders.v1:')||/^swiftshop\.v1\..*\.history$/.test(k)||k.startsWith('swiftride.customer.pending:')||k.startsWith('swiftride.customer.completed:'))localStorage.removeItem(k);}localStorage.setItem(marker,'1');}catch{}})();</script>
-<link rel="stylesheet" href="app-entry.css?v=entry20261220">
+<head><link rel="stylesheet" href="swift-launch.css?v=orange20261221"><script id="swift-launch-history-reset">(()=>{try{const marker='swiftshop.launch-history-reset.20261025';if(localStorage.getItem(marker))return;for(const k of Object.keys(localStorage)){if(k.startsWith('swiftshop.live-orders.v1:')||/^swiftshop\.v1\..*\.history$/.test(k)||k.startsWith('swiftride.customer.pending:')||k.startsWith('swiftride.customer.completed:'))localStorage.removeItem(k);}localStorage.setItem(marker,'1');}catch{}})();</script>
+<link rel="stylesheet" href="app-entry.css?v=orange20261221">
 <script id="stable-customer-entry">document.documentElement.classList.add('swift-entry-loading');</script>
 <script src="app-entry.js?v=entry20261220"></script>
 <style id="stable-customer-entry-style">
@@ -16,6 +16,8 @@ html.swift-entry-loading #authScreen{animation:none!important;transition:none!im
 <link rel="preload" href="app-design.js?v=smooth20261111" as="script">
 <link rel="preload" href="app-quality.js?v=readiness20261220" as="script">
 <script src="customer-usability.js?v=overlay20261220" defer></script>
+<link rel="stylesheet" href="pull-refresh.css?v=20261221">
+<script src="pull-refresh.js?v=20261221" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
 <link rel="stylesheet" href="swiftpay.css?v=funds20261112">
 <script src="product-filters.js?v=store-scope20261027"></script>
@@ -13828,10 +13830,10 @@ document.addEventListener('DOMContentLoaded',()=>{
 
  }
 
- function close(){clearTimeout(searchTimer);request++;storePage.style.display='none';active=null;document.querySelectorAll('.shop-bottom-nav button').forEach(n=>{if(n.dataset.destination==='home')n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});}
+ function close(){clearTimeout(searchTimer);request++;storePage.style.display='none';delete storePage.dataset.storeCategory;active=null;document.querySelectorAll('.shop-bottom-nav button').forEach(n=>{if(n.dataset.destination==='home')n.setAttribute('aria-current','page');else n.removeAttribute('aria-current');});}
  window.closeMerchantStore=close;
  window.openMerchantStore=async function(category){
-  clearTimeout(searchTimer);const token=++request;active=category;storePage.dataset.apparel=String(window.SwiftIsApparel(category));search.placeholder=window.SwiftIsApparel(category)?'Search clothing & accessories':'Search this store';grid.setAttribute('aria-label',window.SwiftIsApparel(category)?'Shop the collection':'Store products');items=[];offers=[];state='unknown';filter='All';query='';search.value='';const settings=window.SwiftProductFilters.forStore(category);filterButton.setAttribute('aria-pressed',String(settings.min!==null||settings.max!==null||settings.sort!=='recommended'));
+  clearTimeout(searchTimer);const token=++request;active=category;storePage.dataset.storeCategory=category;storePage.dataset.apparel=String(window.SwiftIsApparel(category));search.placeholder=window.SwiftIsApparel(category)?'Search clothing & accessories':'Search this store';grid.setAttribute('aria-label',window.SwiftIsApparel(category)?'Shop the collection':'Store products');items=[];offers=[];state='unknown';filter='All';query='';search.value='';const settings=window.SwiftProductFilters.forStore(category);filterButton.setAttribute('aria-pressed',String(settings.min!==null||settings.max!==null||settings.sort!=='recommended'));
   // Restore any promo-owned grid before opening another destination.
   if(document.getElementById('promoPage')?.style.display!=='none')window.closePromoPage?.();
   storePage.style.display='block';storePage.setAttribute('aria-busy','true');storePage.scrollTop=0;updateCounts();setStatus();grid.replaceChildren();chips.replaceChildren();offerBox.replaceChildren();notice.textContent='Loading this store…';window.SwiftLoading?.show(grid);
@@ -14247,7 +14249,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <script src="image-banners.js?v=20261026"></script>
 
 <link rel="stylesheet" href="storefront-layout.css?v=cart-info20261106b">
-<script src="storefront-layout.js?v=stable20261212b"></script>
+<script src="storefront-layout.js?v=store-identity20261221"></script>
 
 <link rel="stylesheet" href="home-store-cards.css?v=portal-ui20261031">
 <script src="home-store-cards.js?v=mouse20261201"></script>
@@ -14262,7 +14264,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="shopping-refresh.css?v=20261111d"><script src="shopping-refresh.js?v=category-art20261211"></script>
 
-<link rel="stylesheet" href="home-orange.css?v=wave20261122"><script src="home-orange.js?v=20261112"></script>
+<link rel="stylesheet" href="home-orange.css?v=safe-area20261221"><script src="home-orange.js?v=20261112"></script>
 
 <link rel="stylesheet" href="swiftcredit-qr.css?v=spacing20261112"><script src="swiftcredit-qr.js?v=wallet20261129b"></script>
 

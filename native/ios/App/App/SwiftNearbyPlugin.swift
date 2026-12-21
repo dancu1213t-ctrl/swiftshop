@@ -5,6 +5,15 @@ import MultipeerConnectivity
 import NearbyInteraction
 
 final class SwiftShopBridgeController: CAPBridgeViewController {
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        // The web UI already supplies its safe-area spacing and solid headers.
+        // Avoid iOS 26's additional white scroll-edge wash over that content.
+        if #available(iOS 26.0, *) {
+            webView?.scrollView.topEdgeEffect.isHidden = true
+        }
+    }
+
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(SwiftNearbyPlugin())
     }
