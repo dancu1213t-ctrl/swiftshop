@@ -4,19 +4,19 @@
   let current = null, gesture = null;
   const busy = () => !!(window.swiftOrderSending || window.SwiftNearby?.busy);
   const close = () => {
-    if (current) { current.classList.remove('cs-open'); current.querySelector('.cs-remove').hidden = true; current.setAttribute('aria-expanded', 'false'); }
+    if (current) { current.classList.remove('cs-open'); current.querySelector('.cs-remove').hidden = true; }
     current = null;
   };
   function reveal(row) {
     close(); if (busy() || !row.isConnected) return;
-    current = row; row.classList.add('cs-open'); row.querySelector('.cs-remove').hidden = false; row.setAttribute('aria-expanded', 'true');
+    current = row; row.classList.add('cs-open'); row.querySelector('.cs-remove').hidden = false;
   }
   function boot() {
     const host = document.getElementById('cartPanelItems'); if (!host) return;
     const status = document.createElement('p'); status.className = 'cs-status'; status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite'); host.after(status);
     function prepare() {
       for (const row of host.querySelectorAll('.customer-cart-item[data-cart-name]:not(.cs-ready)')) {
-        row.classList.add('cs-ready'); row.tabIndex = 0; row.setAttribute('aria-expanded', 'false');
+        row.classList.add('cs-ready'); row.tabIndex = 0; row.setAttribute('role', 'group');
         const name = row.querySelector('.customer-cart-item-copy>strong')?.textContent || 'item';
         const account = localStorage.getItem('userPhone');
         row.setAttribute('aria-label', name + '. Swipe left or press Enter to show Remove.');
