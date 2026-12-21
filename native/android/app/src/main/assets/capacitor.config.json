@@ -6,10 +6,11 @@
 		"androidScheme": "https"
 	},
 	"ios": {
-		"contentInset": "automatic"
+		"contentInset": "automatic",
+		"backgroundColor": "#c94e00"
 	},
 	"android": {
-		"backgroundColor": "#f8fafc"
+		"backgroundColor": "#c94e00"
 	},
 	"plugins": {
 		"PushNotifications": {

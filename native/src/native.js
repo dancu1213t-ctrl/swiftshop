@@ -5,6 +5,7 @@ import { Geolocation } from '@capacitor/geolocation';
 import { Share } from '@capacitor/share';
 import './push.js';
 import './nearby.js';
+import './haptics.js';
 
 if (Capacitor.isNativePlatform()) {
   document.documentElement.classList.add('native-app');

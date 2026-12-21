@@ -1,0 +1,10 @@
+html.swift-design body #cartPanel .customer-cart-item.cs-ready{position:relative;display:block!important;overflow:hidden;touch-action:pan-y}
+html.swift-design body #cartPanel .cs-content{display:flex;align-items:center;gap:14px;min-width:0;width:100%;transform:translate3d(var(--cs-drag,0px),0,0);transition:transform 160ms ease}
+html.swift-design body #cartPanel .cs-ready:focus-visible{outline:2px solid #ac4200;outline-offset:2px}
+html.swift-design body #cartPanel .cs-open .cs-content{transform:translate3d(-90px,0,0)}
+html.swift-design body #cartPanel .cs-dragging .cs-content{transition:none}
+html.swift-design body #cartPanel .cs-remove{position:absolute;right:8px;top:8px;bottom:8px;width:78px;min-height:44px;border:0;border-radius:10px;background:#a92323;color:#fff;font-weight:700;cursor:pointer}
+html.swift-design body #cartPanel .cs-remove[hidden]{display:none!important}
+.cs-status{font-size:13px;color:#263b32;line-height:1.5}.cs-status:empty{display:none}
+@media(max-width:480px){html.swift-design body #cartPanel .cs-content{gap:10px}}
+@media(prefers-reduced-motion:reduce){html.swift-design body #cartPanel .cs-content{transition:none}}

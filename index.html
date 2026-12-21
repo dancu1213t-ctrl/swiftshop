@@ -8827,7 +8827,8 @@ function getServiceFee(zone) { return window.SwiftRegions?.fee() ?? FIXED_DELIVE
 function getCartDeliveryFee() { return window.SwiftRegions?.fee() ?? FIXED_DELIVERY_FEE; }
 
   function buzz(ms = 30) {
-    if (navigator.vibrate) navigator.vibrate(ms);
+    if (window.SwiftHaptics) { window.SwiftHaptics.tap(); return; }
+    try { navigator.vibrate?.(ms); } catch {}
   }
 
   const translations = {
@@ -9570,7 +9571,7 @@ function closeCart() {
     for(const [name,item] of Object.entries(cart)){
       const price=Number(item.p),was=Number(item.w),subtotal=Math.round(price*100)*item.q;cents+=subtotal;
       if(was>price)savings+=(Math.round(was*100)-Math.round(price*100))*item.q;
-      const row=document.createElement('div');row.className='customer-cart-item';
+      const row=document.createElement('div');row.className='customer-cart-item';row.dataset.cartName=name;
       const info=document.createElement('div');info.className='customer-cart-item-copy';
       const title=document.createElement('strong');title.textContent=item.offer_display_name||name;
       const details=document.createElement('small');details.textContent=item.q+' × $'+price.toFixed(2)+' BZD';
@@ -9913,6 +9914,16 @@ async function render() {
     update();
     updateCartBubble();
     renderCartPanel();
+  }
+
+  // Remove an entire line only from the current account's editable cart.
+  function removeCartItem(name) {
+    if(window.swiftOrderSending||window.SwiftNearby?.busy)return false;
+    window.SwiftCartDraft?.prepare();
+    if(!Object.prototype.hasOwnProperty.call(cart,name))return false;
+    delete cart[name];
+    total=Object.values(cart).reduce((sum,item)=>sum+Number(item.p)*Number(item.q),0);
+    buzz(20);update();updateCartBubble();renderCartPanel();return true;
   }
 
   function update() {
@@ -14293,7 +14304,8 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <script src="weekly-hours.js?v=20261122"></script><link rel="stylesheet" href="budget-meals.css?v=photos20261122"><link rel="stylesheet" href="budget-shopping-cart.css?v=manual20261122"><script src="budget-meals.js?v=snacks20261130"></script>
 
 
-<link rel="stylesheet" href="cart-preview.css?v=contained20261122"><script src="cart-preview.js?v=20261122"></script>
+<link rel="stylesheet" href="cart-preview.css?v=contained20261122"><script src="cart-preview.js?v=final20261221"></script>
+<link rel="stylesheet" href="cart-swipe.css?v=20261221"><script src="cart-swipe.js?v=20261221"></script>
 
 <link rel="stylesheet" href="home-festive-scene.css?v=notext20261122"><script src="home-festive-scene.js?v=layers20261122"></script>
 
