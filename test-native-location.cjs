@@ -1,0 +1,26 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict');
+(async()=>{
+ let reject,resolve,callback,errors=[],positions=[],cleared=[];
+ const navigator={};
+ const sandbox={window:{open(){},dispatchEvent(){}},navigator,document:{documentElement:{classList:{add(){}}},addEventListener(){}},Capacitor:{isNativePlatform:()=>true},App:{addListener(){}},Browser:{},Share:{},Geolocation:{watchPosition(options,cb){callback=cb;return new Promise((yes,no)=>{resolve=yes;reject=no;});},clearWatch:async({id})=>cleared.push(id)},history:{},CustomEvent:class{},location:{origin:'https://localhost'},URL,Map,DOMException,alert(){}};
+ vm.runInNewContext(fs.readFileSync(__dirname+'/native/src/native.js','utf8').replace(/^import[^\n]*\n/gm,''),sandbox);
+ const geo=navigator.geolocation;
+ const first=geo.watchPosition(p=>positions.push(p),e=>errors.push(e));
+ reject({code:'OS-PLUG-GLOC-0003',message:'Permission denied'});
+ await new Promise(r=>setImmediate(r));
+ assert.equal(errors.length,1);assert.equal(errors[0].code,1);assert.equal(geo.watches.size,0);
+ geo.clearWatch(first);
+ const second=geo.watchPosition(p=>positions.push(p),e=>errors.push(e));
+ callback({coords:{latitude:18,longitude:-88}});assert.equal(positions.length,1);
+ geo.clearWatch(second);
+ callback({coords:{latitude:19,longitude:-88}});
+ assert.equal(positions.length,1,'late GPS callbacks after clearWatch must be ignored');
+ resolve('native-watch');
+ await new Promise(r=>setImmediate(r));
+ assert.deepEqual(cleared,['native-watch']);
+ geo.watchPosition(p=>positions.push(p),e=>errors.push(e));
+ geo.clearWatch(3);reject({message:'Setup cancelled'});
+ await new Promise(r=>setImmediate(r));
+ assert.equal(errors.length,1,'cancelled setup must not notify a disposed screen');
+ console.log('PASS native GPS permission rejection, watcher cleanup and late-callback isolation');
+})().catch(e=>{console.error(e);process.exitCode=1;});

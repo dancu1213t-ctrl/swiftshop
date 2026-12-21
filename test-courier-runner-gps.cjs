@@ -1,2 +1,25 @@
-const fs=require('fs'),A=require('assert/strict'),{JSDOM}=require('../district-onboarding/qa-deps/node_modules/jsdom');
-(async()=>{const w=new JSDOM('<main id="runnerWorkboard"></main>',{url:'https://example.com',runScripts:'outside-only'}).window;let now=Date.now(),watch,clears=0,gets=0,sends=[],wakes=0,releases=0;w.Date.now=()=>now;Object.defineProperty(w.document,'hidden',{value:false,configurable:true});w.currentUser={id:'runner'};w.currentProfile={role:'runner'};w.allOrders=[];w.setInterval=()=>0;const position=(accuracy=8)=>({timestamp:now,coords:{latitude:18.08,longitude:-88.56,accuracy}});Object.defineProperty(w.navigator,'geolocation',{value:{getCurrentPosition(ok){gets++;ok(position());},watchPosition(ok){watch=ok;return 1},clearWatch(){clears++}}});Object.defineProperty(w.navigator,'wakeLock',{value:{request:async()=>{wakes++;return{addEventListener(){},release:async()=>{releases++}}}}});w.supabaseClient={rpc:async(n,a)=>{sends.push(a);return{error:null}}};w.eval(fs.readFileSync('../runner/runner-delivery-location.js','utf8'));A.equal(gets,0);await w.SwiftRunnerGPS.prepareAcceptance();A.equal(gets,1);w.allOrders=[{order_id:'qa',assigned_runner_id:'runner',status:'Claimed',customer_tracking_id:'tracking'}];w.SwiftRunnerGPS.update();await new Promise(r=>setImmediate(r));A.equal(sends.length,1);A.ok(wakes);now+=6000;watch(position(200));await new Promise(r=>setImmediate(r));A.equal(sends.length,1,'reject poor accuracy');watch(position());await new Promise(r=>setImmediate(r));A.equal(sends.length,2);await w.SwiftRunnerGPS.prepareAcceptance();A.equal(gets,1,'reuse fresh position');now+=40000;w.SwiftRunnerGPS.update();A.match(w.document.body.textContent,/GPS paused/);w.allOrders=[];w.SwiftRunnerGPS.update();await new Promise(r=>setImmediate(r));A.ok(clears);A.ok(releases);w.close();console.log('PASS runner GPS: permission only on acceptance, reused fix, accuracy gate, stale status, wake lock and terminal cleanup.');})().catch(e=>{console.error(e);process.exitCode=1});
+const fs=require('node:fs'),path=require('node:path'),A=require('node:assert/strict');
+const {JSDOM}=require(process.env.SWIFT_JSDOM||'../district-onboarding/qa-deps/node_modules/jsdom');
+(async()=>{
+ const w=new JSDOM('<main id="runnerWorkboard"></main>',{url:'https://example.com',runScripts:'outside-only'}).window;
+ let now=Date.now(),watch,watchError,clears=0,gets=0,sends=[],wakes=0,releases=0;
+ w.Date.now=()=>now;Object.defineProperty(w.document,'hidden',{value:false,configurable:true});
+ w.currentUser={id:'runner'};w.currentProfile={role:'runner'};w.allOrders=[];w.setInterval=()=>0;
+ const position=(accuracy=8)=>({timestamp:now,coords:{latitude:18.08,longitude:-88.56,accuracy}});
+ Object.defineProperty(w.navigator,'geolocation',{value:{getCurrentPosition(){gets++;throw Error('Acceptance must not wait for GPS');},watchPosition(ok,error){watch=ok;watchError=error;return 1;},clearWatch(){clears++;}}});
+ Object.defineProperty(w.navigator,'wakeLock',{value:{request:async()=>{wakes++;return{addEventListener(){},release:async()=>{releases++;}}}}});
+ w.supabaseClient={rpc:async(n,a)=>{A.equal(n,'swift_runner_delivery_position');sends.push(a);return{error:null};}};
+ w.eval(fs.readFileSync(path.resolve(process.env.SWIFT_RUNNER_ROOT||path.join(__dirname,'../runner'),'runner-delivery-location.js'),'utf8'));
+ await w.SwiftRunnerGPS.prepareAcceptance();A.equal(gets,0,'acceptance does not request or wait for a location fix');
+ w.allOrders=[{order_id:'qa',assigned_runner_id:'runner',status:'Claimed',customer_tracking_id:'tracking'}];
+ w.SwiftRunnerGPS.update();watch(position());await new Promise(r=>setImmediate(r));A.equal(sends.length,1);A.ok(wakes);
+ now+=6000;watch(position(200));await new Promise(r=>setImmediate(r));A.equal(sends.length,1,'poor accuracy is not published');
+ watch(position());await new Promise(r=>setImmediate(r));A.equal(sends.length,2);
+ await w.SwiftRunnerGPS.prepareAcceptance();A.equal(gets,0);
+ now+=40000;w.SwiftRunnerGPS.update();A.match(w.document.body.textContent,/GPS paused/);
+ watchError({code:1});await w.SwiftRunnerGPS.prepareAcceptance();A.equal(gets,0,'denied GPS still cannot block acceptance');
+ A.match(w.document.body.textContent,/Enable location permission/);
+ w.allOrders=[];w.SwiftRunnerGPS.update();await new Promise(r=>setImmediate(r));A.ok(clears);A.ok(releases);
+ w.currentProfile={role:'driver'};w.SwiftRunnerGPS.update();A.equal(w.document.querySelector('section').hidden,true,'runner tracker is isolated from drivers');
+ w.close();console.log('PASS runner GPS: no acceptance gate, accurate assigned-run publishing, stale/denied recovery, wake-lock cleanup and driver isolation');
+})().catch(error=>{console.error(error);process.exitCode=1;});

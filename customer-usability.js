@@ -1,23 +1,24 @@
 (() => {
  'use strict';
+ const topDialog=()=>document.activeElement?.closest?.('dialog[open]')||[...document.querySelectorAll('dialog[open]')].at(-1);
  const update=()=>{const v=window.visualViewport;if(!v)return;document.documentElement.style.setProperty('--swift-viewport-height',v.height+'px');const editing=document.activeElement?.matches('input,textarea,select');document.documentElement.classList.toggle('swift-keyboard-open',!!editing&&window.innerHeight-v.height>120);};
  window.visualViewport?.addEventListener('resize',update);window.visualViewport?.addEventListener('scroll',update);window.addEventListener('resize',update);document.addEventListener('focusout',()=>requestAnimationFrame(update));
- document.addEventListener('focusin',event=>{update();if(!event.target.matches('input,textarea,select'))return;setTimeout(()=>{if(document.activeElement===event.target)event.target.scrollIntoView({block:'nearest',behavior:'smooth'});},180);});update();
+ document.addEventListener('focusin',event=>{update();if(!event.target.matches('input,textarea,select'))return;setTimeout(()=>{if(document.activeElement===event.target)event.target.scrollIntoView({block:'nearest',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'instant':'smooth'});},180);});update();
  document.addEventListener('DOMContentLoaded',()=>{
   const navigation=window.SwiftNavigation;if(!navigation)return;const original=navigation.back;
   navigation.back=function(){
-   const dialog=[...document.querySelectorAll('dialog[open]')].at(-1);
+   const dialog=topDialog();
    if(dialog){const close=dialog.querySelector('[data-close],[data-qr-close],#cloClose');if(close){if(!close.disabled)close.click();}else if(dialog.dispatchEvent(new Event('cancel',{cancelable:true})))dialog.close();return true;}
    return original.apply(this,arguments);
   };
  });
  // Dialogs created after the navigation coordinator also support Escape/back and focus restoration.
- document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const dialog=[...document.querySelectorAll('dialog[open]')].at(-1);if(dialog){const close=dialog.querySelector('[data-close],[data-qr-close]');if(close){close.click();e.preventDefault();}}});
+ document.addEventListener('keydown',e=>{if(e.key!=='Escape'||e.defaultPrevented)return;const dialog=topDialog();if(dialog){const close=dialog.querySelector('[data-close],[data-qr-close]');if(close){close.click();e.preventDefault();}}});
  // Edge-only swipe: never capture map pans, form controls or horizontal carousels.
  document.addEventListener('DOMContentLoaded',()=>{
   let gesture=null;
   const blocked='input,textarea,select,button,a,[contenteditable="true"],[role="slider"],.gm-style,canvas,iframe,video,[data-no-swipe-back]';
-  const top=()=>[...document.querySelectorAll('dialog[open]')].at(-1)||document.querySelector('.shop-active-page');
+  const top=()=>topDialog()||document.querySelector('.shop-active-page');
   const busy=()=>window.swiftOrderSending||window.SwiftNearby?.busy;
   const reset=()=>{gesture=null;};
   document.addEventListener('touchstart',event=>{

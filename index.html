@@ -1,23 +1,21 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><link rel="stylesheet" href="swift-launch.css?v=stardust20261115"><script id="swift-launch-history-reset">(()=>{try{const marker='swiftshop.launch-history-reset.20261025';if(localStorage.getItem(marker))return;for(const k of Object.keys(localStorage)){if(k.startsWith('swiftshop.live-orders.v1:')||/^swiftshop\.v1\..*\.history$/.test(k)||k.startsWith('swiftride.customer.pending:')||k.startsWith('swiftride.customer.completed:'))localStorage.removeItem(k);}localStorage.setItem(marker,'1');}catch{}})();</script><script id="stable-customer-entry">document.documentElement.classList.add('swift-entry-loading');if('scrollRestoration' in history)history.scrollRestoration='manual';</script>
+<head><link rel="stylesheet" href="swift-launch.css?v=stardust20261115"><script id="swift-launch-history-reset">(()=>{try{const marker='swiftshop.launch-history-reset.20261025';if(localStorage.getItem(marker))return;for(const k of Object.keys(localStorage)){if(k.startsWith('swiftshop.live-orders.v1:')||/^swiftshop\.v1\..*\.history$/.test(k)||k.startsWith('swiftride.customer.pending:')||k.startsWith('swiftride.customer.completed:'))localStorage.removeItem(k);}localStorage.setItem(marker,'1');}catch{}})();</script>
+<link rel="stylesheet" href="app-entry.css?v=entry20261220">
+<script id="stable-customer-entry">document.documentElement.classList.add('swift-entry-loading');</script>
+<script src="app-entry.js?v=entry20261220"></script>
 <style id="stable-customer-entry-style">
-html.swift-entry-loading body{visibility:hidden!important}
-html.swift-entry-loading::before{content:'SwiftShop';position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#fffaf5;color:#ff6a00;font:800 42px/1.2 system-ui}
 #customerSessionRestore{box-sizing:border-box}
 html.swift-entry-loading #authScreen{animation:none!important;transition:none!important}
 </style>
-<script>
-(function(){function ready(){const settle=Promise.resolve();settle.then(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>{window.scrollTo({top:0,left:0,behavior:'instant'});document.documentElement.classList.remove('swift-entry-loading');})));}if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',ready,{once:true});else ready();const root=document.documentElement;let awaiting=root.classList.contains('swift-awaiting-auth');new MutationObserver(()=>{const next=root.classList.contains('swift-awaiting-auth');if(awaiting&&!next){window.scrollTo({top:0,left:0,behavior:'instant'});}awaiting=next;}).observe(root,{attributes:true,attributeFilter:['class']});})();
-</script>
 <script src="customer-reviews.js?v=confirmstars20261116" defer></script>
 <link rel="preconnect" href="https://sbjadbqlmkktljfpqowc.supabase.co" crossorigin>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="preload" href="product-images.js?v=20261031" as="script">
 <link rel="preload" href="customer-auth.js?v=age20261211" as="script">
 <link rel="preload" href="app-design.js?v=smooth20261111" as="script">
-<link rel="preload" href="app-quality.js?v=offers20261127" as="script">
-<script src="customer-usability.js?v=swipe20261211" defer></script>
+<link rel="preload" href="app-quality.js?v=readiness20261220" as="script">
+<script src="customer-usability.js?v=overlay20261220" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
 <link rel="stylesheet" href="swiftpay.css?v=funds20261112">
 <script src="product-filters.js?v=store-scope20261027"></script>
@@ -8317,7 +8315,7 @@ lastSync=Date.now();notice('● Updated '+new Date(lastSync).toLocaleTimeString(
 })();
 
 </script><link rel="stylesheet" href="pickup-discovery.css?v=map70v320261008">
-<link rel="stylesheet" href="customer-usability.css?v=reviewsfinal20261008">
+<link rel="stylesheet" href="customer-usability.css?v=readiness20261220">
 <script>
 window.switchToggle=function(button){
  document.querySelectorAll('.toggle-box .toggle-btn').forEach(b=>b.classList.toggle('active',b===button));
@@ -8383,7 +8381,7 @@ window.switchToggle=function(button){
           <img src="category-art/treats-20261211.png" class="uber-3d-icon" draggable="false" alt="" loading="lazy" decoding="async">
           <span>Treats</span>
         </button>
-        
+
       </div>
     </div>
 
@@ -10202,13 +10200,14 @@ async function render() {
       return id;
     } catch(error) {
       if(/insufficient|not enough.*(?:balance|funds|credit)/i.test(error?.message||'')){
-        await window.SwiftPay?.refresh();
-        const available=window.SwiftPay?.availableCents;
-        const detail=Number.isFinite(available)?' Available to spend: BZ$'+(available/100).toFixed(2)+'.':'';
+        let balanceFresh=false;
+        try{await window.SwiftPay?.refresh();balanceFresh=true;}catch{}
+        const available=balanceFresh?window.SwiftPay?.availableCents:undefined;
+        const detail=Number.isFinite(available)?' Available to spend: BZ$'+(available/100).toFixed(2)+'.':balanceFresh?'':' Your latest balance could not be refreshed; reconnect to check SwiftPay.';
         if(orderStatus)orderStatus.textContent='Not enough available SwiftPay funds.'+detail+' Money held for other active orders cannot be spent again. Your cart is saved. Review pending orders in SwiftPay or choose another payment method.';
         return null;
       }
-      if(orderStatus)orderStatus.textContent='Order was not sent. '+(/verified|session|account|profile|sender/i.test(error?.message||'')?'Sign in with your verified email account and check your delivery contact. ':'Check your connection and retry. ')+'Your cart is still saved.';
+      if(orderStatus)orderStatus.textContent='We could not confirm your order. '+(/verified|session|account|profile|sender/i.test(error?.message||'')?'Sign in with your verified email account and check your delivery contact. ':'Check live tracking or retry this same order when connected. ')+'Your cart is still saved.';
       console.warn('Order submission could not be confirmed');
       return null;
     } finally {
@@ -13308,8 +13307,8 @@ function selectTip(amount, element) {
   // Read-only refresh: unlike getProducts(), this distinguishes network failure from an empty catalogue.
   async function freshCatalogue(){
     const [productsResult,storesResult]=await Promise.all([
-      supabaseClient.from('products').select('*').ilike('active','yes'),
-      supabaseClient.from('stores').select('category,is_open')
+      supabaseClient.from('products').select('*').ilike('active','yes').abortSignal(AbortSignal.timeout(10000)),
+      supabaseClient.from('stores').select('category,is_open').abortSignal(AbortSignal.timeout(10000))
     ]);
     if(productsResult.error||storesResult.error)throw Error('Could not verify current products and store availability. Please try again.');
     return {products:productsResult.data||[],stores:storesResult.data||[]};
@@ -14111,7 +14110,7 @@ const timer=setInterval(()=>{if(!paused&&!hover&&!focused&&!document.hidden&&slo
 const close=window.closeMerchantStore;window.closeMerchantStore=function(){++request;stopSlider();return close.apply(this,arguments);};
 
 })();
-});</script><script src="customer-web-push.js?v=20261009"></script><script src="delivery-notifications.js?v=guest20261111"></script><script src="app-polish.js?v=smooth20261111"></script><script src="app-design.js?v=smooth20261111"></script><script src="app-quality.js?v=offers20261127"></script><script src="customer-refinement.js?v=store-scope20261027b"></script><script src="app-promotions.js?v=text20261008"></script><script src="email-promo-builder.js?v=20261212"></script><script src="admin-email-announcements.js?v=promobuilder20261212"></script>
+});</script><script src="customer-web-push.js?v=20261009"></script><script src="delivery-notifications.js?v=guest20261111"></script><script src="app-polish.js?v=smooth20261111"></script><script src="app-design.js?v=smooth20261111"></script><script src="app-quality.js?v=readiness20261220"></script><script src="customer-refinement.js?v=store-scope20261027b"></script><script src="app-promotions.js?v=text20261008"></script><script src="email-promo-builder.js?v=20261212"></script><script src="admin-email-announcements.js?v=promobuilder20261212"></script>
 <script src="live-deals.js?v=orders20261004"></script><script src="customer-admin-retired.js?v=20261122"></script><div id="swiftLoginReveal" hidden role="status" aria-label="Welcome to SwiftShop"><div class="swift-reveal-half swift-reveal-left" aria-hidden="true"><span>Swift</span></div><div class="swift-reveal-half swift-reveal-right" aria-hidden="true"><span>Shop</span></div></div>
 <script src="login-transition.js?v=commerce20261031"></script>
 <script src="customer-auth.js?v=age20261211"></script><script src="account-requests.js?v=orders20261004"></script>
@@ -14175,7 +14174,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 
 <link rel="stylesheet" href="ride-mobile-safe-layout.css?v=20261018">
 
-<link rel="stylesheet" href="product-details.css?v=description20261115-20261018"><script src="product-details.js?v=share20261127"></script>
+<link rel="stylesheet" href="product-details.css?v=description20261115-20261018"><script src="product-details.js?v=sheet20261220"></script>
 
 <style id="navigation-screen-isolation">
 [data-swift-nav-muted],[data-swift-nav-muted] *{visibility:hidden!important;pointer-events:none!important}
@@ -14271,9 +14270,9 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="cart-feedback.css?v=20261115b"><script src="cart-feedback.js?v=modal20261122"></script>
 
-<link rel="stylesheet" href="compact-product-cards.css?v=20261115">
+<link rel="stylesheet" href="compact-product-cards.css?v=readiness20261220">
 
-<link rel="stylesheet" href="product-detail-refinement.css?v=20261115">
+<link rel="stylesheet" href="product-detail-refinement.css?v=sheet20261220">
 
 <link rel="stylesheet" href="holiday-theme.css?v=home-restore20261115"><script src="holiday-theme.js?v=home-restore20261115"></script>
 
@@ -14311,7 +14310,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="desktop-responsive.css?v=wide20261201b">
 
-<link rel="stylesheet" href="app-availability.css?v=20261205"><script src="app-availability.js?v=20261205locked"></script>
+<link rel="stylesheet" href="app-availability.css?v=entry20261220"><script src="app-availability.js?v=entry20261220"></script>
 
 <link rel="stylesheet" href="category-image-buttons.css?v=locked20261212b">
 

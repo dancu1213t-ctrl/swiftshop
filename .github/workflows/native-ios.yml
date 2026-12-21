@@ -2,9 +2,9 @@ name: Native iOS compile
 on:
   push:
     branches: [main]
-    paths: ['native/**', '.github/workflows/native-ios.yml']
+    paths: ['*', 'native/**', 'assets/**', 'category-art/**', '.github/workflows/native-ios.yml']
   pull_request:
-    paths: ['native/**', '.github/workflows/native-ios.yml']
+    paths: ['*', 'native/**', 'assets/**', 'category-art/**', '.github/workflows/native-ios.yml']
   workflow_dispatch:
 permissions:
   contents: read

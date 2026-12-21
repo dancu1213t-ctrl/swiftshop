@@ -40,3 +40,13 @@
 #swiftProductDetails [data-total]{font-size:14px!important}
 #swiftProductDetails .spd-photo{background:#f2f5ed!important;border:1px solid #e8ede2!important;border-radius:20px!important}
 @media(max-width:600px){#swiftProductDetails .spd-scroll{padding:16px 18px 22px!important}#swiftProductDetails .spd-photo{width:100%!important;margin:0!important;padding:20px 16px 12px!important;min-height:0!important}#swiftProductDetails .spd-photo img{height:clamp(180px,28dvh,260px)!important}#swiftProductDetails h2{font-size:25px!important}#swiftProductDetails .spd-store{margin-top:18px!important}#swiftProductDetails .spd-option-group{padding:14px}#swiftProductDetails .spd-footer{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))!important}}
+/* A dedicated gesture handle keeps normal product scrolling untouched. */
+#swiftProductDetails .spd-drag-handle{display:none}
+@media(max-width:600px){
+ #swiftProductDetails .spd-drag-handle{display:block;flex:0 0 28px;position:relative;touch-action:none;cursor:grab}
+ #swiftProductDetails .spd-drag-handle:after{content:'';position:absolute;top:11px;left:calc(50% - 19px);width:38px;height:4px;border-radius:4px;background:#ccd3d8}
+ #swiftProductDetails .spd-photo img{height:clamp(140px,24dvh,210px)!important}
+ #swiftProductDetails h2{font-size:22px!important}
+ #swiftProductDetails .spd-option-group{padding:12px}
+ #swiftProductDetails .spd-quantity button{min-width:44px;min-height:44px}
+}

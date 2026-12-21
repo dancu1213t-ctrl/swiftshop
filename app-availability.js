@@ -1,6 +1,63 @@
-(()=>{'use strict';let screen,message,status,area,busy=false,checkedZone='',state=null;const zone=()=>window.SwiftRegions?.zone||localStorage.getItem('swift-service-zone')||'orange-walk';
-function build(){if(screen)return;screen=document.createElement('dialog');screen.id='swiftClosedScreen';screen.setAttribute('aria-labelledby','swiftClosedTitle');screen.innerHTML='<div class="swift-closed-content"><img src="app-icon-512.png" alt="SwiftShop"><p class="swift-closed-brand">SWIFTSHOP</p><span class="swift-closed-badge">Currently closed</span><h1 id="swiftClosedTitle" tabindex="-1">We’ll be back.</h1><p data-message></p><p data-area class="swift-closed-area"></p><p data-status role="status" aria-live="polite"></p></div>';document.body.append(screen);message=screen.querySelector('[data-message]');area=screen.querySelector('[data-area]');status=screen.querySelector('[data-status]');screen.addEventListener('cancel',e=>e.preventDefault());}
-function paint(){if(!screen||!state||checkedZone!==zone())return;if(state.is_open){if(screen.open)screen.close();return;}message.textContent=state.message;area.textContent=window.SwiftRegions?.zones.find(z=>z.id===zone())?.name||'Your service area';if(!screen.open){screen.inert=false;screen.showModal();window.SwiftNavigation?.refresh();document.getElementById('swiftClosedTitle').focus({preventScroll:true});}}
-async function refresh(manual=false){if(busy)return;busy=true;const current=zone();try{const client=typeof customerDataClient!=='undefined'?customerDataClient:supabaseClient;const r=await client.rpc('swift_app_status',{p_zone:current}).abortSignal(AbortSignal.timeout(10000));if(r.error)throw r.error;if(current!==zone())return;state=r.data;checkedZone=current;build();status.textContent='';paint();if(manual&&screen.open)status.textContent='We are still closed. Please check back soon.';}catch{if(manual&&status)status.textContent='Could not check right now. Please reconnect and try again.';}finally{busy=false;}}
-function start(){build();refresh();setInterval(()=>{if(!document.hidden){paint();refresh();}},5000);window.addEventListener('swift-region-change',()=>{state=null;checkedZone='';if(screen.open)screen.close();refresh();});window.addEventListener('online',()=>refresh());document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});}
-if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start);else start();})();
+/* Verify availability before revealing customer UI; missing data never means closed. */
+(() => {
+ 'use strict';
+ let screen,message,area,state=null,verifiedZone='',active=null,sequence=0;
+ const entry=()=>window.SwiftAppEntry;
+ function zone(){try{return window.SwiftRegions?.zone||localStorage.getItem('swift-service-zone')||'orange-walk';}catch{return 'orange-walk';}}
+ function build(){
+  if(screen)return;
+  screen=document.createElement('dialog');screen.id='swiftClosedScreen';
+  screen.setAttribute('aria-labelledby','swiftClosedTitle');screen.setAttribute('aria-describedby','swiftClosedMessage');
+  screen.innerHTML='<div class="swift-closed-content"><img src="app-icon-512.png" alt="SwiftShop"><p class="swift-closed-brand">SWIFTSHOP</p><span class="swift-closed-badge">Currently closed</span><h1 id="swiftClosedTitle" tabindex="-1">We’ll be back.</h1><p id="swiftClosedMessage" data-message></p><p data-area class="swift-closed-area"></p><p data-status role="status" aria-live="polite"></p></div>';
+  screen.addEventListener('cancel',e=>e.preventDefault());document.body.append(screen);
+  message=screen.querySelector('[data-message]');area=screen.querySelector('[data-area]');
+ }
+ function paint(){
+  if(!state||verifiedZone!==zone())return;
+  build();
+  if(state.is_open){if(screen.open)screen.close();entry()?.settle('open');return;}
+  message.textContent=state.message;
+  area.textContent=window.SwiftRegions?.zones?.find(z=>z.id===verifiedZone)?.name||'Your service area';
+  if(!screen.open){screen.inert=false;screen.showModal();window.SwiftNavigation?.refresh();screen.querySelector('h1').focus({preventScroll:true});}
+  entry()?.settle('closed');
+ }
+ function refresh(options={}){
+  if(typeof options==='boolean')options={force:options};
+  const current=zone();
+  if(active?.zone===current&&!options.force)return active.promise;
+  if(active){active.controller.abort();active=null;}
+  const id=++sequence,controller=new AbortController();
+  const blocking=!!options.block||!state||verifiedZone!==current||entry()?.phase==='checking'||entry()?.phase==='unavailable';
+  if(blocking)entry()?.hold();
+  const request={zone:current,controller,promise:null};active=request;
+  request.promise=(async()=>{
+   const deadline=setTimeout(()=>controller.abort(),10000);
+   try{
+    const client=typeof customerDataClient!=='undefined'?customerDataClient:window.supabaseClient;
+    if(!client?.rpc)throw new Error('Availability client is not ready');
+    const result=await client.rpc('swift_app_status',{p_zone:current}).abortSignal(controller.signal);
+    if(id!==sequence||current!==zone())return;
+    if(result.error)throw result.error;
+    const data=result.data;
+    if(!data||typeof data.is_open!=='boolean'||(data.zone_id&&data.zone_id!==current))throw new Error('Invalid availability response');
+    state={is_open:data.is_open,message:typeof data.message==='string'&&data.message.trim()?data.message.slice(0,300):'We are closed right now. Please check back soon.'};
+    verifiedZone=current;paint();
+   }catch(error){
+    if(id===sequence&&current===zone()&&blocking)entry()?.unavailable();
+   }finally{clearTimeout(deadline);if(id===sequence)active=null;}
+  })();
+  return request.promise;
+ }
+ function foreground(){if(!document.hidden)refresh({block:true,force:true});}
+ function start(){
+  build();refresh({block:true});
+  setInterval(()=>{if(!document.hidden&&entry()?.phase!=='unavailable')refresh();},5000);
+  window.addEventListener('swift-region-change',()=>{state=null;verifiedZone='';entry()?.hold();if(screen.open)screen.close();refresh({block:true,force:true});});
+  window.addEventListener('online',()=>refresh({block:entry()?.phase==='unavailable',force:true}));
+  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(active){sequence++;active.controller.abort();active=null;}}else foreground();});
+  window.addEventListener('pageshow',e=>{if(e.persisted)foreground();});
+  window.addEventListener('swift-app-state',e=>{if(e.detail?.isActive)foreground();});
+ }
+ window.SwiftAvailability=Object.freeze({refresh});
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
+})();

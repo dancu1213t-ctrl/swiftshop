@@ -8,6 +8,9 @@ import './nearby.js';
 
 if (Capacitor.isNativePlatform()) {
   document.documentElement.classList.add('native-app');
+  App.addListener('appStateChange', ({ isActive }) => {
+    window.dispatchEvent(new CustomEvent('swift-app-state', { detail: { isActive } }));
+  });
   const webOpen = window.open.bind(window);
   window.open = function (value, target, features) {
     let url;
@@ -33,7 +36,17 @@ if (Capacitor.isNativePlatform()) {
     },
     watchPosition(success, failure, options = {}) {
       const token = ++geo.sequence;
-      const pending = Geolocation.watchPosition(options, (position, error) => position ? success(position) : failure?.(error));
+      const pending = Geolocation.watchPosition(options, (position, error) => {
+        if (!geo.watches.has(token)) return;
+        if (position) success(position); else failure?.(error);
+      });
+      // Plugin setup can reject before its callback is registered (for example,
+      // when location permission is denied). Always consume that rejection.
+      pending.catch(error => {
+        if (!geo.watches.has(token)) return;
+        geo.watches.delete(token);
+        failure?.({ code: error.code === 'OS-PLUG-GLOC-0003' ? 1 : 2, message: error.message });
+      });
       geo.watches.set(token, pending); return token;
     },
     clearWatch(token) { const pending = geo.watches.get(token); if (pending) pending.then(id => Geolocation.clearWatch({ id })).catch(() => {}); geo.watches.delete(token); },
@@ -50,6 +63,8 @@ if (Capacitor.isNativePlatform()) {
     catch (error) { if (/cancel|dismiss/i.test(error.message || '')) throw new DOMException('Share cancelled', 'AbortError'); throw error; }
   }});
   App.addListener('backButton', ({ canGoBack }) => {
+    const entry=window.SwiftAppEntry?.phase;
+    if(entry&&entry!=='open'){App.minimizeApp();return;}
     if (window.SwiftNavigation?.back()) return;
     if (canGoBack) history.back();
     else App.minimizeApp();

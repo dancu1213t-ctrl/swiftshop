@@ -1,0 +1,16 @@
+dialog:not([open]){display:none!important}
+html:has(dialog:modal){overflow:hidden!important;overscroll-behavior:none}
+dialog:modal{overscroll-behavior:contain}
+html.swift-entry-loading body{visibility:hidden!important}
+html.swift-entry-loading #swiftAppEntry{visibility:visible!important}
+#swiftAppEntry[hidden]{display:none!important}
+#swiftAppEntry[open]{position:fixed!important;inset:0!important;z-index:2147483647;display:grid!important;place-items:center;box-sizing:border-box;width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;outline:none!important;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));background:#fff!important;color:#172027;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center;overflow:auto;overscroll-behavior:contain;transform:none!important;animation:none!important}
+#swiftAppEntry::backdrop{background:#fff}
+.swift-entry-content{max-width:340px;margin:auto}
+.swift-entry-content>img{width:64px;height:64px;border-radius:18px}
+.swift-entry-brand{font-size:25px;font-weight:750;letter-spacing:-.8px;margin:14px 0 10px}
+.swift-entry-content [data-entry-status]{font-size:14px;line-height:1.6;color:#61707b;margin:0}
+.swift-entry-content button{min-height:48px;min-width:130px;border:1px solid #d8dfe4;border-radius:12px;padding:12px 20px;margin-top:22px;background:#172027;color:#fff;font:600 15px system-ui;cursor:pointer}
+.swift-entry-content button[hidden]{display:none!important}
+.swift-entry-content button:focus-visible{outline:3px solid #72b9de!important;outline-offset:4px}
+@media(prefers-reduced-motion:reduce){#swiftAppEntry *{animation:none!important;transition:none!important}}

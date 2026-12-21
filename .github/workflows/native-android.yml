@@ -2,9 +2,9 @@ name: Native Android checks
 on:
   push:
     branches: [main]
-    paths: ['native/**', '.github/workflows/native-android.yml']
+    paths: ['*', 'native/**', 'assets/**', 'category-art/**', '.github/workflows/native-android.yml']
   pull_request:
-    paths: ['native/**', '.github/workflows/native-android.yml']
+    paths: ['*', 'native/**', 'assets/**', 'category-art/**', '.github/workflows/native-android.yml']
   workflow_dispatch:
 permissions:
   contents: read

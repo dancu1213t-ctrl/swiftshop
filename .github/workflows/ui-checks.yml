@@ -14,6 +14,10 @@ jobs:
       - run: node tools/test-release-health.cjs
       - run: node tools/test-customer-performance.cjs
       - run: npm install --prefix ../district-onboarding/qa-deps --no-save --ignore-scripts jsdom@26.1.0
+      - name: Customer lifecycle and critical overlay regressions
+        env:
+          SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
+        run: node test-entry-lifecycle.cjs && node test-product-sheet.cjs && node test-native-lifecycle.cjs && node test-native-location.cjs && node test-catalogue-recovery.cjs && node test-checkout-resilience.cjs && node tools/test-customer-release-surface.cjs
       - run: node tools/test-admin-map-host.cjs && node tools/test-map-store-pins.cjs
       - run: node test-swiftpay-nearby.cjs && node test-swiftpay-activity.cjs && node test-swiftpay-feedback.cjs
 
