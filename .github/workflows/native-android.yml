@@ -30,10 +30,19 @@ jobs:
         working-directory: native
       - name: Build and run full release lint
         working-directory: native/android
-        run: chmod +x gradlew && ./gradlew :app:assembleRelease :app:lintRelease --no-daemon --max-workers=2
+        run: chmod +x gradlew && ./gradlew :app:assembleRelease :app:bundleRelease :app:lintRelease --no-daemon --max-workers=2
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: android-lint-reports
           path: native/android/app/build/reports/
           retention-days: 7
+      - name: Preserve Android release packages
+        uses: actions/upload-artifact@v4
+        with:
+          name: swiftshop-customer-1.0.25-unsigned
+          path: |
+            native/android/app/build/outputs/apk/release/*.apk
+            native/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 14
