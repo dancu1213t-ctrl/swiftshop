@@ -18,7 +18,7 @@ jobs:
       - name: Customer lifecycle and critical overlay regressions
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
-        run: node test-entry-lifecycle.cjs && node test-product-sheet.cjs && node test-native-lifecycle.cjs && node test-native-location.cjs && node test-catalogue-recovery.cjs && node test-checkout-resilience.cjs && node test-store-location-identity.cjs && node test-pull-refresh.cjs && node test-smooth-rows.cjs && node test-wallet-funds.cjs && node test-store-favourites.cjs && node test-home-local-picks.cjs && node test-home-picks-cart-integration.cjs && node test-cart-swipe.cjs && node test-native-haptics.cjs && node tools/test-customer-release-surface.cjs
+        run: node test-entry-lifecycle.cjs && node test-product-sheet.cjs && node test-native-lifecycle.cjs && node test-native-location.cjs && node test-catalogue-recovery.cjs && node test-checkout-resilience.cjs && node test-store-location-identity.cjs && node test-pull-refresh.cjs && node test-smooth-rows.cjs && node test-wallet-funds.cjs && node test-store-favourites.cjs && node test-home-local-picks.cjs && node test-home-picks-cart-integration.cjs && node test-banner-entrance.cjs && node test-cart-swipe.cjs && node test-native-haptics.cjs && node tools/test-customer-release-surface.cjs
       - run: node tools/test-admin-map-host.cjs && node tools/test-map-store-pins.cjs
       - run: node test-swiftpay-nearby.cjs && node test-swiftpay-activity.cjs && node test-swiftpay-feedback.cjs
 

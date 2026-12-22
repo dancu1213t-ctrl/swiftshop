@@ -8327,7 +8327,7 @@ window.switchToggle=function(button){
 };
 </script><link rel="stylesheet" href="customer-ride-layout.css?v=20261012"><link rel="stylesheet" href="product-photo-viewer.css?v=20261012v2"><script src="product-photo-viewer.js?v=smooth20261111"></script><link rel="stylesheet" href="customer-experience.css?v=20261101"><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
-<link rel="stylesheet" href="customer-finish.css?v=picks20261222"><script src="customer-finish.js?v=20261222"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=cart20261222"></script></body>
+<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"></body>
 
 
 
@@ -8692,6 +8692,7 @@ window.switchToggle=function(button){
   const customerDataClient = supabase.createClient(SUPABASE_URL, SUPABASE_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
   const supabaseClient = new Proxy(customerDataClient,{get(target,key){const admin=window.SwiftAdmin;const useAdmin=admin?.verified&&document.getElementById('adminScreen')?.style.display==='block'&&['from','rpc','storage'].includes(key);const source=useAdmin?admin.client:target;const value=source[key];return typeof value==='function'?value.bind(source):value;}});
 
+  window.SwiftHomeBannerRequest=customerDataClient.from('merchant_campaigns').select('*').eq('kind','slide').eq('status','published').order('created_at',{ascending:false}).limit(1).abortSignal(AbortSignal.timeout(15000)).then(result=>result,error=>({data:null,error}));
   for(const key of ['tacoOrder','tacoPlace','tacoZone'])localStorage.removeItem(key);
   // --- SUPABASE DATA BRIDGE FUNCTIONS ---
 
@@ -13773,13 +13774,13 @@ function fitBannerArtwork(img){
    const original=document.getElementById('heroPromoSlider');if(!holder){holder=el('section');holder.id='merchantBannerSlider';holder.setAttribute('aria-label','Offers from local merchants');if(original)original.before(holder);else document.getElementById('products')?.before(holder);}
    holder.onmouseenter=()=>{hovered=true;};holder.onmouseleave=()=>{hovered=false;restartRotation();};
    holder.replaceChildren();holder.hidden=!rows.length;if(original)original.hidden=!!rows.length;
-   slides=rows.map(r=>{const card=window.SwiftImageBanners.card(r);holder.append(card);return card;});
+   slides=rows.map(r=>{const card=window.SwiftImageBanners.card(r,holder.children.length===0);holder.append(card);return card;});
    if(rows.length>1){const controls=el('div');controls.className='merchant-banner-controls';
    const count=el('span');count.className='banner-count';controls.append(count);
    for(const [direction,label] of [[-1,'Previous offer'],[1,'Next offer']]){const arrow=el('button',direction<0?'←':'→');arrow.type='button';arrow.className='banner-arrow';arrow.setAttribute('aria-label',label);arrow.onclick=()=>{show(index+direction);restartRotation();};controls.append(arrow);}
    rows.forEach((r,i)=>{const b=el('button',String(i+1));b.type='button';b.dataset.dot=i;b.setAttribute('aria-label','Show banner '+(i+1));b.onclick=()=>{show(i);restartRotation();};controls.append(b);});if(!reducedMotion.matches){const pause=el('button',paused?'Play':'Pause');pause.type='button';pause.className='banner-pause';pause.onclick=()=>{paused=!paused;pause.textContent=paused?'Play':'Pause';pause.setAttribute('aria-pressed',String(paused));restartRotation();};pause.setAttribute('aria-label','Pause automatic banners');pause.setAttribute('aria-pressed',String(paused));controls.append(pause);}holder.append(controls);}show(0);restartRotation();
  }
- async function refresh(force=false){try{await window.SwiftRegions?.ready;paintSlides(visibleCampaigns(await campaignRows('slide',force===true)));}catch{console.warn('Merchant banners unavailable; existing slider retained.');}}
+ async function refresh(force=false){try{const request=campaignRows('slide',force===true),ready=Promise.resolve(window.SwiftRegions?.ready),first=window.SwiftHomeBannerRequest;window.SwiftHomeBannerRequest=null;let fullPainted=false;if(first)Promise.all([ready,first]).then(([,result])=>{if(fullPainted||result.error)return;const rows=visibleCampaigns(result.data||[]);if(rows.length)paintSlides(rows);}).catch(()=>{});const [,rows]=await Promise.all([ready,request]);fullPainted=true;paintSlides(visibleCampaigns(rows));}catch{console.warn('Merchant banners unavailable; existing slider retained.');}}
  window.addEventListener('swift-region-change',()=>{signature='';const saved=campaignCache.get('slide');if(saved)paintSlides(visibleCampaigns(saved.rows));else if(holder)holder.hidden=true;refresh();});
  document.addEventListener('DOMContentLoaded',()=>{refresh();setInterval(()=>{if(!document.hidden)refresh(true);},60000);window.addEventListener('focus',refresh);});
  return {live,imageURL};
@@ -14170,7 +14171,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 </style>
 <link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=categories20261212"></script><script src="customer-regions.js?v=storedots20261202"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
-<link rel="stylesheet" href="customer-finish.css?v=picks20261222"><script src="customer-finish.js?v=20261222"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=cart20261222"></script></body>
+<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=cart20261222"></script></body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
 
 <link rel="stylesheet" href="home-offer-cards.css?v=20261009">
@@ -14256,7 +14257,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="image-banners.css?v=visible-dots20261026">
 
-<script src="image-banners.js?v=20261026"></script>
+<script src="image-banners.js?v=priority20261222"></script>
 
 <link rel="stylesheet" href="storefront-layout.css?v=cart-info20261106b">
 <script src="storefront-layout.js?v=store-identity20261221"></script>
@@ -14265,7 +14266,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <script src="home-store-cards.js?v=mouse20261201"></script>
 <link rel="stylesheet" href="commerce-ui.css?v=gallery20261101">
 
-<script src="store-entrance.js?v=fit20261222-polished20261128"></script>
+<script src="store-entrance.js?v=desktop20261222-fit20261222-polished20261128"></script>
 
 <link rel="stylesheet" href="customer-commerce-polish.css?v=notifications20261101">
 

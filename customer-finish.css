@@ -37,3 +37,11 @@ body button.swift-close-control{background:#f4f4f4;color:#171717;border:1px soli
 html,body{max-width:100%;overflow-x:clip;overscroll-behavior-x:none;overscroll-behavior-y:none}
 html.swift-design body #appScreen{width:100%!important;box-sizing:border-box!important;min-width:0!important}
 @supports not (overflow:clip){html,body{overflow-x:hidden}}
+
+/* Isolate the entrance from generic desktop dialog and apparel overrides. */
+html.swift-design body dialog#commerceStoreEntrance#commerceStoreEntrance{padding:0!important;overflow:hidden!important;background:#fff!important;box-sizing:border-box!important;scrollbar-width:none}
+html.swift-design body dialog#commerceStoreEntrance#commerceStoreEntrance[open]{display:block!important}
+html.swift-design body dialog#commerceStoreEntrance#commerceStoreEntrance>.entrance-backdrop{display:none!important}
+html.swift-design body dialog#commerceStoreEntrance#commerceStoreEntrance>.entrance-artwork{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;padding:64px 12px 64px!important;margin:0!important;box-sizing:border-box!important;filter:none!important}
+html.swift-design body dialog#commerceStoreEntrance#commerceStoreEntrance>.entrance-hint{background:#f4f4f4!important;color:#222!important;text-shadow:none!important;bottom:20px!important;top:auto!important;line-height:1.5!important}
+@media(min-width:900px){html.swift-design body #merchantStorePage#merchantStorePage .store-profile-cover,html.swift-design body #merchantStorePage#merchantStorePage[data-apparel=true] .store-profile-cover{height:220px!important;min-height:0!important;max-height:220px!important;overflow:hidden!important}html.swift-design body #merchantStorePage .store-profile-cover>img:not(.store-cover-product){width:100%!important;height:100%!important;object-fit:contain!important}}
