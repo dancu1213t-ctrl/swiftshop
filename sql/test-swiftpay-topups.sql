@@ -1,0 +1,31 @@
+begin;
+do $$
+declare customer public.swiftshop_users;owner_id uuid;rid uuid=gen_random_uuid();rid2 uuid=gen_random_uuid();path text;before_cents bigint;answer jsonb;denied boolean=false;
+begin
+ select user_id into owner_id from public.swift_admin_portal_members where portal_role='owner' and active limit 1;
+ select s.* into customer from public.swiftshop_users s join auth.users a on a.id=s.auth_user_id where a.email_confirmed_at is not null and s.auth_user_id<>owner_id and coalesce(s.balance,0)<99900 and (select count(*) from public.swiftpay_topups t where t.customer_id=s.auth_user_id and t.status='pending')<3 and (select count(*) from public.swiftpay_topups t where t.customer_id=s.auth_user_id and t.created_at>now()-interval '24 hours')<5 limit 1;
+ if customer.id is null or owner_id is null then raise exception 'Test fixture unavailable';end if;
+ before_cents=round(coalesce(customer.balance,0)*100);path=customer.auth_user_id::text||'/'||rid::text||'/receipt.png';
+ perform set_config('request.jwt.claim.sub',customer.auth_user_id::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',customer.auth_user_id,'role','authenticated','is_anonymous',false)::text,true);
+ begin perform public.swiftpay_topup_submit(rid,'Transactional QA','Orange Walk',2500,'QA-'||rid,path);exception when others then denied=true;end;
+ if not denied then raise exception 'Missing receipt accepted';end if;
+ insert into storage.objects(bucket_id,name,owner_id,metadata) values('swiftpay-receipts',path,customer.auth_user_id::text,'{"mimetype":"image/png","size":1}');
+ answer=public.swiftpay_topup_submit(rid,'Transactional QA','Orange Walk',2500,'QA-'||rid,path);
+ if answer->>'status'<>'pending' then raise exception 'Not pending';end if;
+ perform public.swiftpay_topup_submit(rid,'Transactional QA','Orange Walk',2500,'QA-'||rid,path);
+ if (select round(balance*100) from public.swiftshop_users where id=customer.id)<>before_cents then raise exception 'Submission moved funds';end if;
+ denied=false;begin perform public.swiftpay_topup_review(rid,true,'QA');exception when insufficient_privilege then denied=true;end;
+ if not denied then raise exception 'Customer approved own request';end if;
+ perform set_config('request.jwt.claim.sub',owner_id::text,true);perform set_config('request.jwt.claims',jsonb_build_object('sub',owner_id,'role','authenticated','is_anonymous',false)::text,true);
+ answer=public.swiftpay_topup_review(rid,true,'Transactional approval QA');if answer->>'status'<>'approved' then raise exception 'Approval failed';end if;
+ perform public.swiftpay_topup_review(rid,true,'Duplicate click');
+ if (select round(balance*100) from public.swiftshop_users where id=customer.id)<>before_cents+2500 then raise exception 'Incorrect or duplicate credit';end if;
+ if (select count(*) from public.swiftpay_transactions where request_id=rid)<>1 then raise exception 'Duplicate audit entries';end if;
+ insert into public.swiftpay_topups(id,customer_id,profile_id,name,district,amount_cents,bank_reference,receipt_path) values(rid2,customer.auth_user_id,customer.id,'Reject QA','Orange Walk',500,'QA-'||rid2,customer.auth_user_id::text||'/'||rid2||'/receipt.png');
+ perform public.swiftpay_topup_review(rid2,false,'Receipt did not match');perform public.swiftpay_topup_review(rid2,true,'Late duplicate review');
+ if exists(select 1 from public.swiftpay_transactions where request_id=rid2) then raise exception 'Rejected top-up moved funds';end if;
+ if has_table_privilege('authenticated','public.swiftpay_topups','UPDATE') then raise exception 'Customers can edit requests';end if;
+ if (select public from storage.buckets where id='swiftpay-receipts') then raise exception 'Receipts are public';end if;
+end $$;
+rollback;
+select 'PASS: submission no credit; missing proof and non-admin approval blocked; one approval and audit entry; duplicate approval safe; rejection no credit; private receipts; ALL TEST CHANGES ROLLED BACK' result;
