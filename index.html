@@ -8327,7 +8327,7 @@ window.switchToggle=function(button){
 };
 </script><link rel="stylesheet" href="customer-ride-layout.css?v=20261012"><link rel="stylesheet" href="product-photo-viewer.css?v=20261012v2"><script src="product-photo-viewer.js?v=smooth20261111"></script><link rel="stylesheet" href="customer-experience.css?v=20261101"><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
-<link rel="stylesheet" href="customer-finish.css?v=20261222"><script src="customer-finish.js?v=20261222"></script><script src="store-favourites.js?v=20261222"></script></body>
+<link rel="stylesheet" href="customer-finish.css?v=picks20261222"><script src="customer-finish.js?v=20261222"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=20261222"><script src="home-local-picks.js?v=20261222"></script></body>
 
 
 
@@ -13831,11 +13831,9 @@ document.addEventListener('DOMContentLoaded',()=>{
   const metaLine=el('div',undefined,'store-header-meta');
   const subtitle=copy.querySelector('p'),status=copy.querySelector(':scope > span');metaLine.append(subtitle,status,el('span',estimate(active),'store-header-prep'));copy.append(metaLine);
   const actions=el('div',undefined,'store-header-actions');
-  const save=btn('',()=>{
-   try{const key='swiftshop.savedStores.'+(localStorage.getItem('userPhone')||'guest');const entries=JSON.parse(localStorage.getItem(key)||'[]');const exists=entries.includes(active);localStorage.setItem(key,JSON.stringify(exists?entries.filter(x=>x!==active):[...entries,active]));setSave(!exists);}catch{notice.textContent='This browser could not save the store.';}
-  },'store-header-save');
-  function setSave(on){save.setAttribute('aria-pressed',String(on));save.innerHTML='<span aria-hidden="true">'+(on?'♥':'♡')+'</span> '+(on?'Saved':'Save');}
-  try{setSave(JSON.parse(localStorage.getItem('swiftshop.savedStores.'+(localStorage.getItem('userPhone')||'guest'))||'[]').includes(active));}catch{setSave(false);}
+  const save=btn('',()=>window.SwiftStoreFavourites?.toggle(active),'store-header-save');
+  save.dataset.storeFavouriteCategory=active;save.dataset.storeName=m.name;
+  const savedStore=window.SwiftStoreFavourites?.has(active)===true;save.setAttribute('aria-pressed',String(savedStore));save.innerHTML='<span aria-hidden="true">'+(savedStore?'♥':'♡')+'</span> '+(savedStore?'Saved':'Save');
   share.append(el('span','Share'));const whatsapp=el('a','WhatsApp','store-header-whatsapp');whatsapp.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l1.8-5.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 7c0 5 4 9 8 9l1-3-3-1-1 1-2-2 1-1-1-3Z"/></svg>');whatsapp.setAttribute('aria-disabled','true');whatsapp.title='Store contact unavailable';
   actions.append(save,share,whatsapp);identity.append(actions);
 
@@ -14172,7 +14170,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 </style>
 <link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=categories20261212"></script><script src="customer-regions.js?v=storedots20261202"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
-<link rel="stylesheet" href="customer-finish.css?v=20261222"><script src="customer-finish.js?v=20261222"></script><script src="store-favourites.js?v=20261222"></script></body>
+<link rel="stylesheet" href="customer-finish.css?v=picks20261222"><script src="customer-finish.js?v=20261222"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=20261222"><script src="home-local-picks.js?v=20261222"></script></body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
 
 <link rel="stylesheet" href="home-offer-cards.css?v=20261009">
