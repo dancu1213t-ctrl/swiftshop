@@ -16,3 +16,5 @@ html.swift-design body #appScreen .lp-name{display:-webkit-box!important;-webkit
 .lp-status{font:400 12px/1.5 Inter,system-ui,sans-serif;color:#666;margin:8px 0 0}.lp-status:empty{display:none}.lp-retry{border:1px solid #ddd;border-radius:12px;padding:10px 16px;background:#fff;color:#171717;min-height:44px}.lp-placeholder{flex:0 0 280px;height:360px;border-radius:18px;background:#f4f4f4}
 @keyframes lp-spin{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.lp-add[aria-busy=true]::after{animation:none}}
+
+html.swift-design body #appScreen .lp-add.is-closed{width:auto!important;min-width:58px!important;padding:0 8px!important;border-radius:12px!important;font:600 10px/1 system-ui!important;opacity:1;background:#f1f1f1!important;color:#777!important;box-shadow:none!important}
