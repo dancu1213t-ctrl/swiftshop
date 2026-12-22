@@ -2,7 +2,7 @@
 html.swift-design #appScreen :is(.store-directory-row,.directory-category-filters,.home-offers-row,.swift-home-promo-row){
   overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;
   -webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;
-  scroll-behavior:auto;scroll-snap-type:x proximity;scrollbar-width:none;
+  scroll-behavior:auto;scroll-snap-type:none;scrollbar-width:none;
 }
 html.swift-design #appScreen :is(.store-directory-row,.directory-category-filters,.home-offers-row,.swift-home-promo-row)::-webkit-scrollbar{display:none}
 html.swift-design #appScreen :is(.store-directory-row,.directory-category-filters,.home-offers-row,.swift-home-promo-row):focus{outline:none!important;box-shadow:none!important}
@@ -15,3 +15,7 @@ html.swift-design #appScreen :is(.home-offer-mini,.swift-home-promo,.home-store-
 @media(prefers-reduced-motion:reduce){
  html.swift-design #appScreen .swift-category-carousel{scroll-behavior:auto!important}
 }
+
+/* Free-gliding rails: card snapping must not shorten a native momentum flick. */
+html.swift-design body #appScreen :is(.store-directory-row,.directory-category-filters,.home-offers-row,.swift-home-promo-row,.local-picks-row,.swift-category-carousel,.store-chips,.sd-quick-actions){scroll-snap-type:none!important;scroll-behavior:auto!important;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y pinch-zoom}
+html.swift-design body #appScreen :is(.store-directory-card,.home-offer-mini,.swift-home-promo,.lp-group,.main-tab-btn,.cat-btn){scroll-snap-align:none!important;scroll-snap-stop:normal!important}
