@@ -15,7 +15,7 @@ html.swift-entry-loading #authScreen{animation:none!important;transition:none!im
 <link rel="preload" href="customer-auth.js?v=age20261211" as="script">
 <link rel="preload" href="app-design.js?v=smooth20261111" as="script">
 <link rel="preload" href="app-quality.js?v=readiness20261220" as="script">
-<script src="customer-usability.js?v=overlay20261220" defer></script>
+<script src="customer-usability.js?v=creditkeyboard20261223" defer></script>
 <link rel="stylesheet" href="pull-refresh.css?v=20261221">
 <script src="pull-refresh.js?v=20261221" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
@@ -6744,7 +6744,7 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=shoppingrewards20261223"></script>
+<script defer src="release-health.js?v=permissionscredit20261223"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
@@ -7096,17 +7096,17 @@ html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-
         <label>Network</label>
         <div class="network-selector">
 
-  <div class="network-card active"
+  <button type="button" aria-pressed="true" class="network-card active"
        onclick="selectNetwork('SMART', this)">
-    <img src="https://i.imgur.com/kagBSbc.png">
+    <img src="https://i.imgur.com/kagBSbc.png" alt="">
     <span>SMART</span>
-  </div>
+  </button>
 
-  <div class="network-card"
+  <button type="button" aria-pressed="false" class="network-card"
        onclick="selectNetwork('DIGI', this)">
-    <img src="https://i.imgur.com/UBbPjj6.png">
+    <img src="https://i.imgur.com/UBbPjj6.png" alt="">
     <span>DIGI</span>
-  </div>
+  </button>
 
 </div>
 
@@ -11263,27 +11263,9 @@ function setDeliveryZone(val) {
     const cSummary = document.getElementById("creditSummary");
 
     if (cSummary) {
-      cSummary.innerHTML = `
-        <div style="
-          background:#fafafa;
-          padding:15px;
-          border-radius:16px;
-          line-height:1.8;
-        ">
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Network:</strong> ${network}</p>
-          <p><strong>Phone:</strong> ${phone}</p>
-          <p><strong>Credit:</strong> $${amount.toFixed(2)}</p>
-          <p><strong>Service Fee:</strong> $1.00</p>
-          <p style="
-            color:#ff6a00;
-            font-size:18px;
-            font-weight:900;
-          ">
-            Total Transfer: $${totalTransfer.toFixed(2)}
-          </p>
-        </div>
-      `;
+      cSummary.replaceChildren();
+      for(const [label,value] of [['Name',name],['Network',network],['Phone',phone],['Credit','BZ$'+amount.toFixed(2)],['Service fee','BZ$1.00'],['Total transfer','BZ$'+totalTransfer.toFixed(2)]]){const row=document.createElement('div');row.className='credit-summary-row';const title=document.createElement('span'),text=document.createElement('strong');title.textContent=label;text.textContent=value;row.append(title,text);cSummary.append(row);}
+
     }
 
     const cPurchase = document.getElementById("creditPurchaseScreen");
@@ -13590,7 +13572,7 @@ document.addEventListener('DOMContentLoaded', () => {
   for(const name of ['closeCreditPurchase','closeLeaderBoard','closeFoodMap','closeAdminPortal']){
     const original=window[name];if(typeof original==='function')window[name]=function(...args){const result=original.apply(this,args);openProfile();return result;};
   }
-  const ids = ['swiftSavedStores','swiftCourierTrack','swiftSupportDialog','swiftNearbyDialog','swiftWalletReceipt','swiftBudgetMeals','swiftAddFundsDialog','swiftWalletSettings','swiftCreditReceive','swiftCreditScanSend','swiftDeliveryAddress','customerSignInDialog','swiftDeliveryFeeInfo','commerceStoreEntrance','regionAdminDialog','catalogueFilterDialog','swiftRidePinPicker','swiftOrderChat','swiftOrderInstructions','swiftPayStoreDialog','pharmacyStoreChooser','swiftProductDetails','productPhotoDialog','pureOfferOrderPage','pureOffersAdminPage','swiftCreditTransferDialog','swiftReviewDialog','swiftPayPage','swiftPayPaymentDialog','swiftPayAdminDialog','swiftPromotionDialog','swiftQualityDialog','customerLiveOrder','deliveryNotificationInbox','customerRidePanel','merchantStorePage','profileOverlay','cartPanel','orderBox','tacoOrderBox','pickupOrderBox','requestRideBox','foodMapScreen','leaderBoardScreen','creditPurchaseScreen','creditConfirmScreen','adminScreen','promoPage','favouritesPage','orderHistoryPage','savedAddressesPage','savedLocationPopover','suggestOverlay','locationModal','imageOverlay','spinWheelModal','rewardChoiceModal','adminLoginBox'];
+  const ids = ['swiftPermissionSetup','swiftSavedStores','swiftCourierTrack','swiftSupportDialog','swiftNearbyDialog','swiftWalletReceipt','swiftBudgetMeals','swiftAddFundsDialog','swiftWalletSettings','swiftCreditReceive','swiftCreditScanSend','swiftDeliveryAddress','customerSignInDialog','swiftDeliveryFeeInfo','commerceStoreEntrance','regionAdminDialog','catalogueFilterDialog','swiftRidePinPicker','swiftOrderChat','swiftOrderInstructions','swiftPayStoreDialog','pharmacyStoreChooser','swiftProductDetails','productPhotoDialog','pureOfferOrderPage','pureOffersAdminPage','swiftCreditTransferDialog','swiftReviewDialog','swiftPayPage','swiftPayPaymentDialog','swiftPayAdminDialog','swiftPromotionDialog','swiftQualityDialog','customerLiveOrder','deliveryNotificationInbox','customerRidePanel','merchantStorePage','profileOverlay','cartPanel','orderBox','tacoOrderBox','pickupOrderBox','requestRideBox','foodMapScreen','leaderBoardScreen','creditPurchaseScreen','creditConfirmScreen','adminScreen','promoPage','favouritesPage','orderHistoryPage','savedAddressesPage','savedLocationPopover','suggestOverlay','locationModal','imageOverlay','spinWheelModal','rewardChoiceModal','adminLoginBox'];
   const pages = ids.map(id => document.getElementById(id)).filter(Boolean);
   const inlinePages = ['orderBox','tacoOrderBox','pickupOrderBox','requestRideBox'];
   let stack = [], previous = new Set(), locked = false, scrollY = 0, bodyStyle;
@@ -14133,7 +14115,7 @@ const timer=setInterval(()=>{if(!paused&&!hover&&!focused&&!document.hidden&&slo
 const close=window.closeMerchantStore;window.closeMerchantStore=function(){++request;stopSlider();return close.apply(this,arguments);};
 
 })();
-});</script><script src="customer-web-push.js?v=20261009"></script><script src="delivery-notifications.js?v=guest20261111"></script><script src="app-polish.js?v=focus20261222"></script><script src="app-design.js?v=smooth20261111"></script><script src="app-quality.js?v=readiness20261220"></script><script src="customer-refinement.js?v=store-scope20261027b"></script><script src="app-promotions.js?v=text20261008"></script><script src="email-promo-builder.js?v=20261212"></script><script src="admin-email-announcements.js?v=promobuilder20261212"></script>
+});</script><script src="customer-web-push.js?v=20261009"></script><script src="delivery-notifications.js?v=permissions20261223"></script><script src="app-polish.js?v=permissions20261223"></script><script src="app-design.js?v=smooth20261111"></script><script src="app-quality.js?v=readiness20261220"></script><script src="customer-refinement.js?v=store-scope20261027b"></script><script src="app-promotions.js?v=text20261008"></script><script src="email-promo-builder.js?v=20261212"></script><script src="admin-email-announcements.js?v=consent20261223"></script>
 <script src="live-deals.js?v=orders20261004"></script><script src="customer-admin-retired.js?v=20261122"></script><div id="swiftLoginReveal" hidden role="status" aria-label="Welcome to SwiftShop"><div class="swift-reveal-half swift-reveal-left" aria-hidden="true"><span>Swift</span></div><div class="swift-reveal-half swift-reveal-right" aria-hidden="true"><span>Shop</span></div></div>
 <script src="login-transition.js?v=commerce20261031"></script>
 <script src="customer-auth.js?v=age20261211"></script><script src="account-requests.js?v=orders20261004"></script>
@@ -14181,7 +14163,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 </style>
 <link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=categories20261212"></script><script src="customer-regions.js?v=storedots20261202"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
-<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=20261222"><script src="customer-shopping.js?v=20261222"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=cart20261222"></script></body>
+<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=20261222"><script src="customer-shopping.js?v=20261222"></script><link rel="stylesheet" href="customer-permissions.css?v=20261223"><script src="customer-permissions.js?v=20261223"></script><link rel="stylesheet" href="credit-purchase.css?v=20261223"><script src="credit-purchase.js?v=20261223"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=cart20261222"></script></body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
 
 <link rel="stylesheet" href="home-offer-cards.css?v=20261009">
@@ -14193,7 +14175,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 
 <script src="store-info.js?v=cart20261222-stable20261212"></script>
 
-<script src="location-search-viewport.js?v=experience20261101"></script>
+<script src="location-search-viewport.js?v=creditkeyboard20261223"></script>
 
 <link rel="stylesheet" href="ride-mobile-safe-layout.css?v=20261018">
 
