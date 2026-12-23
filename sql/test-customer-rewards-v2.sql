@@ -1,0 +1,64 @@
+-- Actual award functions run on temporary trigger inputs. Real order/ride status
+-- is never changed; ledger/profile test writes are entirely rolled back.
+begin;
+create temporary table reward_order_input(id uuid,customer_id uuid,phase text,snapshot jsonb);
+create trigger test_order_award after update of phase on reward_order_input for each row execute function public.swift_award_order_points();
+create temporary table reward_ride_input(id uuid,customer_id uuid,status text);
+create trigger test_ride_award after update of status on reward_ride_input for each row execute function swift_rewards_private.award_ride();
+do $$
+declare oid uuid;uid uuid;rid uuid;ruid uuid;before_points integer;after_points integer;j jsonb;u public.swiftshop_users;
+begin
+ select t.id,t.customer_id into oid,uid from public.customer_order_tracking t join public.swiftshop_users usr on usr.auth_user_id=t.customer_id limit 1;
+ if oid is null then raise exception 'No existing parent order for rollback-only trigger test';end if;
+ select points into before_points from public.swiftshop_users where auth_user_id=uid for update;
+ delete from public.swift_order_points_awards where order_id=oid;
+ insert into reward_order_input values(oid,uid,'sent','{}');
+ update reward_order_input set phase='cancelled';
+ if exists(select 1 from public.swift_order_points_awards where order_id=oid) then raise exception 'Cancelled order earned points';end if;
+ update reward_order_input set phase='delivered';
+ select points into after_points from public.swiftshop_users where auth_user_id=uid;
+ if after_points<>coalesce(before_points,0)+3 then raise exception 'Normal delivery must earn 3';end if;
+ update reward_order_input set phase='delivered';
+ update reward_order_input set phase='sent';update reward_order_input set phase='delivered';
+ if (select points from public.swiftshop_users where auth_user_id=uid)<>after_points then raise exception 'Duplicate order award';end if;
+ delete from public.swift_order_points_awards where order_id=oid;
+ update reward_order_input set phase='sent',snapshot='{"courier_service":true}';
+ update reward_order_input set phase='delivered';
+ if (select points from public.swiftshop_users where auth_user_id=uid)<>after_points+4 then raise exception 'Courier must earn 4';end if;
+ -- Previously awarded orders must not earn again under the new policy.
+ update reward_order_input set phase='sent';update reward_order_input set phase='delivered';
+ if (select points from public.swiftshop_users where auth_user_id=uid)<>after_points+4 then raise exception 'Existing award was duplicated';end if;
+ select r.id,r.customer_id into rid,ruid from public.swiftride_orders r join public.swiftshop_users usr on usr.auth_user_id=r.customer_id limit 1;
+ if rid is null then raise exception 'No existing parent ride for rollback-only trigger test';end if;
+ select points into before_points from public.swiftshop_users where auth_user_id=ruid for update;
+ delete from public.swift_ride_points_awards where ride_id=rid;
+ insert into reward_ride_input values(rid,ruid,'requested');
+ update reward_ride_input set status='cancelled';
+ if exists(select 1 from public.swift_ride_points_awards where ride_id=rid) then raise exception 'Cancelled ride earned points';end if;
+ update reward_ride_input set status='completed';
+ if (select points from public.swiftshop_users where auth_user_id=ruid)<>coalesce(before_points,0)+5 then raise exception 'Ride must earn 5';end if;
+ update reward_ride_input set status='completed';update reward_ride_input set status='requested';update reward_ride_input set status='completed';
+ if (select points from public.swiftshop_users where auth_user_id=ruid)<>coalesce(before_points,0)+5 then raise exception 'Duplicate ride award';end if;
+ select s.* into u from public.swiftshop_users s join auth.users a on a.id=s.auth_user_id where a.email_confirmed_at is not null and not coalesce(a.is_anonymous,false) limit 1;
+ perform set_config('request.jwt.claim.sub',u.auth_user_id::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',u.auth_user_id,'role','authenticated')::text,true);
+ delete from public.user_milestone_redemptions where phone=u.phone and milestone_id like 'r2_%';
+ update public.swiftshop_users set points=99 where id=u.id;
+ begin perform public.swift_customer_reward_request('r2_100',false);raise exception 'Unfunded reward allowed';exception when others then if sqlerrm='Unfunded reward allowed' then raise;end if;end;
+ update public.swiftshop_users set points=700 where id=u.id;
+ j:=public.swift_customer_reward_request('r2_700',true);
+ if j->>'status'<>'SAVED' then raise exception 'Save failed';end if;
+ j:=public.swift_customer_reward_request('r2_700',false);
+ if j->>'status'<>'REQUESTED' then raise exception 'Request failed';end if;
+ j:=public.swift_customer_reward_request('r2_700',false);
+ if j->>'already_requested'<>'true' then raise exception 'Repeat request not idempotent';end if;
+ if (select count(*) from public.user_milestone_redemptions where phone=u.phone and milestone_id='r2_700')<>1 then raise exception 'Duplicate reward';end if;
+ if (select reward_title from public.user_milestone_redemptions where phone=u.phone and milestone_id='r2_700')<>'BZ$200 shopping goods' then raise exception 'Wrong server prize';end if;
+ j:=public.swift_customer_rewards_summary();
+ if jsonb_array_length(j->'catalog')<>5 then raise exception 'Wrong prize count';end if;
+ if j->>'level'<>(case when (j->>'completed')::bigint>=40 then 'Premium Shopper' when (j->>'completed')::bigint>=7 then 'Gold Shopper' else 'Bronze Shopper' end) then raise exception 'Wrong tier';end if;
+ perform set_config('request.jwt.claim.sub','',true);perform set_config('request.jwt.claims','{}',true);
+ begin perform public.swift_customer_rewards_summary();raise exception 'Guest summary allowed';exception when insufficient_privilege then null;end;
+end $$;
+select 'PASS: actual delivery/courier/ride award functions, completion-only 3/4/5, duplicate protection, server-owned prizes, threshold validation, save/request retry, tier summary and guest denial; all changes rolled back' result;
+rollback;

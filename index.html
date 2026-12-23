@@ -20,7 +20,7 @@ html.swift-entry-loading #authScreen{animation:none!important;transition:none!im
 <script src="pull-refresh.js?v=20261221" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
 <link rel="stylesheet" href="swiftpay.css?v=funds20261112">
-<script src="product-filters.js?v=store-scope20261027"></script>
+<script src="product-filters.js?v=store-scope20261027"></script><script src="customer-search.js?v=20261222"></script><script src="customer-vitals.js?v=20261222"></script>
   <meta charset="UTF-8"><link rel="stylesheet" href="guest-browsing.css?v=guest20261111"><link rel="stylesheet" href="customer-interactions.css?v=shimmer20261222"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><meta name="swiftshop-build" content="customer-orders-verified-20261004">
 <script src="app-config.js?v=orders20261004"></script><script src="native.js?v=back20261105"></script><link rel="stylesheet" href="mobile.css?v=orders20261004">
 
@@ -6744,7 +6744,7 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=runneravatar20261211"></script>
+<script defer src="release-health.js?v=shoppingrewards20261223"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
@@ -6865,7 +6865,7 @@ html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-
         <div id="profileInitial" class="profile-avatar">?</div>
         <div class="profile-user-info">
           <div class="profile-name" id="profileDisplayName">Customer</div>
-          <div class="level-badge" id="userLevelBadge">🥉 Bronze Shopper</div>
+          <div class="level-badge" id="userLevelBadge">Loading shopper level…</div><p id="shopperLevelProgress" class="shopper-level-progress" role="status"></p>
         </div>
       </div>
 
@@ -6880,7 +6880,7 @@ html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-
         <div class="xp-bar-container">
           <div class="xp-bar-fill" id="xpBarFill" style="width:0%;"></div>
         </div>
-        <small id="xpNextLevelText" class="xp-subtext">100 pts to next reward</small>
+        <small id="xpNextLevelText" class="xp-subtext">Loading rewards…</small><p class="reward-earning-guide">Earn on completion: Delivery 3 pts · Courier 4 pts · SwiftRide 5 pts</p>
       </div>
 
       <div class="stats-grid">
@@ -9808,9 +9808,19 @@ async function render() {
     if(!box)return;if(!q){render();return;}
     const pickupBox=document.getElementById('pickupOrderBox');if(pickupBox)pickupBox.style.display='none';
     box.style.display='grid';box.replaceChildren();
-    const candidates=allProducts.filter(p=>String(p.name).toLowerCase().includes(q));
+    const directory=[...document.querySelectorAll('#shopStoreDirectory .store-directory-card[data-store-category]')].map(card=>({category:card.dataset.storeCategory,name:card.querySelector('strong')?.textContent.trim()||card.dataset.storeCategory}));
+    const allowed=category=>!window.SwiftRegions||window.SwiftRegions.allowed(category);
+    const open=category=>{const info=window.SwiftStoreInfo;if(info?.rows&&!info.rows.has(category)&&!['Snack','Drink','Household','Hygiene','Vegetables','Treats'].includes(category))return false;return info?.isOpen(category)!==false;};
+    const engine=window.SwiftSearch;
+    const ranked=engine?engine.rank(q,allProducts,p=>[p.name,p.category,p.subcategory,directory.find(s=>s.category===p.category)?.name].filter(Boolean).join(' ')):allProducts.filter(p=>String(p.name).toLowerCase().includes(q));
+    const candidates=ranked.filter(p=>allowed(p.category)&&(!window.swiftSearchOpenOnly||open(p.category)));
     const matches=window.SwiftProductFilters?window.SwiftProductFilters.apply(candidates):candidates;
-    const fragment=document.createDocumentFragment();if(!matches.length){const empty=document.createElement('p');empty.style.gridColumn='1/-1';empty.textContent='No matching items. Try another name.';fragment.append(empty);}
+    const storeMatches=(engine?engine.rank(q,directory,s=>s.name+' '+s.category):directory.filter(s=>s.name.toLowerCase().includes(q))).filter(s=>allowed(s.category)&&(!window.swiftSearchOpenOnly||open(s.category)));
+    const fragment=document.createDocumentFragment(),summary=document.createElement('div');summary.className='search-summary';
+    const count=document.createElement('span');count.setAttribute('role','status');count.textContent=matches.length+' products · '+storeMatches.length+' stores';
+    const label=document.createElement('label');label.className='search-open-filter';const toggle=document.createElement('input');toggle.type='checkbox';toggle.checked=!!window.swiftSearchOpenOnly;toggle.onchange=()=>{window.swiftSearchOpenOnly=toggle.checked;searchProducts(query);const next=box.querySelector('.search-open-filter input');next?.focus({preventScroll:true});};label.append(toggle,document.createTextNode('Open stores only'));summary.append(count,label);fragment.append(summary);
+    if(storeMatches.length){const stores=document.createElement('div');stores.className='search-stores';stores.setAttribute('aria-label','Matching stores');for(const s of storeMatches){const b=document.createElement('button');b.type='button';b.className='search-store';const title=document.createElement('strong'),status=document.createElement('small');title.textContent=s.name;status.textContent=open(s.category)?'Browse store':'Currently closed · Browse store';b.append(title,status);b.onclick=()=>window.openMerchantStore(s.category);stores.append(b);}fragment.append(stores);}
+    if(!matches.length){const empty=document.createElement('p');empty.style.gridColumn='1/-1';empty.textContent=window.swiftSearchOpenOnly?'No matching products in open stores. Try turning off the filter.':'No matching products. Try another name or browse a matching store.';fragment.append(empty);}
     for(const p of matches){
       const card=document.createElement('div');card.className='product';
       const image=document.createElement('img');image.src=p.image;image.alt=p.name;image.loading='lazy';image.decoding='async';card.append(image);
@@ -9896,6 +9906,7 @@ async function render() {
     updateCartBubble();
     renderCartPanel();
     if(btn)showAddCheck(btn);
+    window.dispatchEvent(new CustomEvent('swift-cart-added',{detail:{quantity,totalQuantity:Object.values(cart).reduce((sum,i)=>sum+i.q,0)}}));
     return true;
   }
 
@@ -12062,13 +12073,27 @@ let rewardsWheelRotation = 0; // Stored in radians
    MILESTONE REWARDS
    ========================================================= */
 
-const SWIFTSHOP_MILESTONES = [
+const LEGACY_SWIFTSHOP_MILESTONES = [
   { id: "m100", points: 100, title: "$4 SwiftCredit", description: "Get $4 SwiftCredit", icon: "💳" },
   { id: "m150", points: 150, title: "$8 SwiftCredit", description: "Get $8 SwiftCredit", icon: "💳" },
   { id: "m250", points: 250, title: "$15 SwiftCredit", description: "Get $15 SwiftCredit", icon: "💰" },
   { id: "m350", points: 350, title: "Spicy Wings TFC + Frappe Maria's", description: "Spicy Wings from TFC + Frappe from Maria's", icon: "🍗" },
   { id: "m500", points: 500, title: "2 × 16-inch Pizza + 4 Plastic Beverages", description: "Two 16-inch pizzas + four plastic beverages", icon: "🍕" }
 ];
+let SWIFTSHOP_MILESTONES = [
+ {id:'r2_100',points:100,title:'One free latte',description:'One free latte from any store',icon:'☕'},
+ {id:'r2_200',points:200,title:'Free meal + drink',description:'One free meal plus a drink',icon:'🍽'},
+ {id:'r2_300',points:300,title:'Meal for two',description:'Meal for two · Sponsored by SwiftShop',icon:'🍽'},
+ {id:'r2_400',points:400,title:'BZ$150 shopping goods',description:'BZ$150 worth of shopping goods',icon:'🛍'},
+ {id:'r2_700',points:700,title:'BZ$200 shopping goods',description:'BZ$200 worth of shopping goods',icon:'🛍'}
+];
+let customerRewardSummary=null;
+function paintShopperLevel(){
+ const badge=document.getElementById('userLevelBadge'),progress=document.getElementById('shopperLevelProgress');
+ if(badge)badge.textContent=customerRewardSummary?.level||'Shopper level unavailable';
+ if(progress)progress.textContent=customerRewardSummary?(customerRewardSummary.completed+' completed orders · '+(customerRewardSummary.next_level_at?Math.max(0,customerRewardSummary.next_level_at-customerRewardSummary.completed)+' to '+(customerRewardSummary.completed>=7?'Premium':'Gold'):'Premium level reached')):'Reopen your profile to refresh your level.';
+}
+
 
 /* =========================================================
    DAILY ROTATING WHEEL POOL SETUP
@@ -12154,7 +12179,11 @@ async function loadGamificationData() {
     const { data: user, error } = await customerDataClient.rpc('swift_customer_profile',{p_name:null,p_phone:null}).abortSignal(AbortSignal.timeout(15000));
     if(error||!user)throw error||Error('Your rewards profile could not load.');
 
-    const points = Number(user?.points || 0);
+    const summary=await customerDataClient.rpc('swift_customer_rewards_summary').abortSignal(AbortSignal.timeout(10000));
+    if(summary.error||!summary.data)throw summary.error||Error('Rewards could not load');
+    customerRewardSummary=summary.data;
+    if(Array.isArray(summary.data.catalog)&&summary.data.catalog.length)SWIFTSHOP_MILESTONES=summary.data.catalog;
+    const points = Number(summary.data.points || 0);
     const streak = Number(user?.streak || 0);
 
     localStorage.setItem("points", points);
@@ -12165,10 +12194,10 @@ async function loadGamificationData() {
     if (pStreak) pStreak.innerText = streak;
 
     updateGamificationProgress(points);
-    await renderMilestones(points);
-    await loadSavedRewards();
-    await updateDailySpinButton();
+    paintShopperLevel();
+    await Promise.all([renderMilestones(points),loadSavedRewards(),updateDailySpinButton()]);
   } catch (err) {
+    customerRewardSummary=null;paintShopperLevel();const unavailablePoints=document.getElementById('profilePoints');if(unavailablePoints)unavailablePoints.textContent='—';
     console.error("Gamification load error:", err);
     const streak=document.getElementById('streakDays');if(streak){streak.textContent='—';streak.title='Rewards could not load. Reopen your profile to retry.';}
     const message=document.getElementById('xpNextLevelText');if(message)message.textContent='Could not load rewards. Reopen your profile to retry.';
@@ -12182,7 +12211,7 @@ function updateGamificationProgress(points) {
   const nextText = document.getElementById("xpNextLevelText");
 
   if (!next) {
-    if (badge) badge.innerText = "🏆 Rewards Master";
+    paintShopperLevel();
     if (bar) bar.style.width = "100%";
     if (nextText) nextText.innerText = "All milestone rewards unlocked!";
     return;
@@ -12194,12 +12223,7 @@ function updateGamificationProgress(points) {
 
   if (bar) bar.style.width = `${Math.max(0, Math.min(100, progress))}%`;
   if (nextText) nextText.innerText = `${Math.max(0, next.points - points)} pts to ${next.title}`;
-  if (badge) {
-    if (points >= 350) badge.innerText = "💎 Diamond Shopper";
-    else if (points >= 250) badge.innerText = "🥇 Gold Shopper";
-    else if (points >= 150) badge.innerText = "🥈 Silver Shopper";
-    else badge.innerText = "🥉 Bronze Shopper";
-  }
+  paintShopperLevel();
 }
 
 async function addGamificationPoints(){throw Error('Rewards can only be awarded by the server');}
@@ -12249,6 +12273,7 @@ async function renderMilestones(points) {
       <div style="font-size:24px;">${milestone.icon}</div>
       <div style="font-weight:800;margin-top:4px;">${milestone.title}</div>
       <div style="font-size:11px;color:#64748b;margin-top:2px;">${milestone.points} Points Required</div>
+      <div class="milestone-description">${milestone.description||milestone.title}</div>
       ${buttonHTML}
     `;
     container.appendChild(card);
@@ -12256,7 +12281,7 @@ async function renderMilestones(points) {
 }
 
 function chooseMilestoneReward(milestoneId) {
-  const milestone = SWIFTSHOP_MILESTONES.find(m => m.id === milestoneId);
+  const milestone = [...SWIFTSHOP_MILESTONES,...LEGACY_SWIFTSHOP_MILESTONES].find(m => m.id === milestoneId);
   if (!milestone) return;
 
   rewardsCurrentMilestone = milestone;
@@ -12274,35 +12299,22 @@ function closeRewardChoiceModal() {
   rewardsCurrentMilestone = null;
 }
 
-async function redeemMilestoneNow() {
-  const milestone = rewardsCurrentMilestone;
-  if (!milestone) return;
-  const phone = getRewardsUserPhone();
-  const name = getRewardsUserName();
-
-  await supabaseClient.from("user_milestone_redemptions").upsert({
-    phone: phone, milestone_id: milestone.id, status: "REQUESTED", updated_at: new Date().toISOString()
-  }, { onConflict: "phone,milestone_id" });
-
-  const text = `SWIFTSHOP REWARD REDEMPTION\n\nCustomer: ${name}\nPhone: ${phone}\n\nReward: ${milestone.title}\nPoints: ${milestone.points}`;
-  window.open(`https://wa.me/${SWIFTSHOP_REWARD_PHONE}?text=${encodeURIComponent(text)}`, "_blank");
+let rewardRequestBusy=false;
+async function requestMilestone(save){
+ const milestone=rewardsCurrentMilestone;if(!milestone||rewardRequestBusy)return;
+ rewardRequestBusy=true;const buttons=['btnChoiceRedeem','btnChoiceLater'].map(id=>document.getElementById(id));buttons.forEach(b=>{if(b)b.disabled=true;});
+ try{
+  const r=await customerDataClient.rpc('swift_customer_reward_request',{p_milestone:milestone.id,p_save:save}).abortSignal(AbortSignal.timeout(15000));
+  if(r.error)throw r.error;
   closeRewardChoiceModal();
+  if(!save&&!r.data?.already_requested){const text=`SWIFTSHOP REWARD REDEMPTION\n\nCustomer: ${getRewardsUserName()}\nPhone: ${getRewardsUserPhone()}\n\nReward: ${milestone.title}\nPoints: ${milestone.points}`;window.open(`https://wa.me/${SWIFTSHOP_REWARD_PHONE}?text=${encodeURIComponent(text)}`,'_blank','noopener');}
+  alert(r.data?.already_requested?'This reward has already been requested.':save?'Reward saved.':'Reward request recorded. Contact SwiftShop to arrange your reward.');
   await loadGamificationData();
+ }catch(error){alert(error.message||'Could not save the reward request. Please try again.');}
+ finally{rewardRequestBusy=false;buttons.forEach(b=>{if(b)b.disabled=false;});}
 }
-
-async function saveMilestoneForLater() {
-  const milestone = rewardsCurrentMilestone;
-  if (!milestone) return;
-  const phone = getRewardsUserPhone();
-
-  await supabaseClient.from("user_milestone_redemptions").upsert({
-    phone: phone, milestone_id: milestone.id, status: "SAVED", updated_at: new Date().toISOString()
-  }, { onConflict: "phone,milestone_id" });
-
-  closeRewardChoiceModal();
-  alert("Reward saved! You can redeem it later.");
-  await loadGamificationData();
-}
+async function redeemMilestoneNow(){return requestMilestone(false);}
+async function saveMilestoneForLater(){return requestMilestone(true);}
 
 async function loadSavedRewards() {
   const section = document.getElementById("savedRewardsSection");
@@ -12325,7 +12337,7 @@ async function loadSavedRewards() {
   container.innerHTML = "";
 
   data.forEach(row => {
-    const milestone = SWIFTSHOP_MILESTONES.find(m => m.id === row.milestone_id);
+    const milestone = [...SWIFTSHOP_MILESTONES,...LEGACY_SWIFTSHOP_MILESTONES].find(m => m.id === row.milestone_id);
     if (!milestone) return;
 
     const card = document.createElement("div");
@@ -13267,11 +13279,9 @@ function selectTip(amount, element) {
   let statusRequest=0;
   const generalCategories=new Set(['snack','drink','household','hygiene','vegetables','treats']);
   function deliveryEstimate(category){
-    const c=String(category||'').toLowerCase();
-    if(generalCategories.has(c))return 'Estimated delivery: 5–10 min · Live order updates';
-    if(['apparel','cosmetics','electronics','pocket mobile','faye'].includes(c))return 'Delivery estimate confirmed on WhatsApp';
-    return 'Estimated delivery: 15–25 min · Live order updates';
+    return 'Delivery time confirmed after acceptance · Live order updates';
   }
+
   // Browsing indicators share one short-lived read; checkout still verifies availability fresh.
   let storeDotsRead=null,storeDotsUntil=0,storeDotsGeneration=0;
   function resetStoreDots(){storeDotsGeneration++;storeDotsRead=null;storeDotsUntil=0;}
@@ -13455,8 +13465,12 @@ function selectTip(amount, element) {
     const record={id,created:new Date().toISOString(),items,delivery:snapshot.delivery_fee,platform:snapshot.platform_fee,tip:snapshot.tip,tacos:!!snapshot.taco_note,submitted:true};
     write('history',[record,...read('history')].slice(0,50));
   });
+  let historyFromHome=false;
+  history.page.querySelector('header button')?.addEventListener('click',event=>{if(!historyFromHome)return;event.stopImmediatePropagation();history.page.style.display='none';document.getElementById('homeBuyAgain')?.focus({preventScroll:true});},true);
+  window.SwiftShopping={openHistory:()=>showHistory(true)};
   let historyVersion=0;
-  async function showHistory(){
+  async function showHistory(fromHome=false){
+    historyFromHome=fromHome===true;
     const stamp=++historyVersion;history.page.style.display='block';history.body.replaceChildren(el('p','shopping-notice','Loading your orders…'));const local=read('history');let remote;
     try{remote=await window.SwiftLive.history();}catch{if(stamp===historyVersion){history.body.replaceChildren(el('p','shopping-notice','Could not load your orders. Check your connection and retry.'),button('Retry',showHistory));}return;}
     if(stamp!==historyVersion||history.page.style.display==='none')return;
@@ -13473,17 +13487,13 @@ function selectTip(amount, element) {
         reorder.disabled=true;result.textContent='Checking current prices and availability…';
         try{
           const fresh=await freshCatalogue();let count=0;const skipped=[];
-          for(const item of record.items){const p=findCurrent(item,fresh.products);
-            if(!p||!storeOpen(p,fresh.stores)||!Number.isFinite(Number(p.price))){skipped.push(item.name);continue;}
-            const m=p.catalog_details||{},o=item.selected_options||{},has=(m.sizes||[]).length||(m.colors||[]).length;
-            if(((m.sizes||[]).length&&(!(m.sizes||[]).includes(o.size)||o.size_system!==(m.size_system||'Standard')))||((m.colors||[]).length&&!(m.colors||[]).includes(o.color))||(!(m.sizes||[]).length&&o.size)||(!(m.colors||[]).length&&o.color)){skipped.push(item.display_name||item.name);continue;}
-            const key=p.name+(o.size?' — '+o.size_system+' '+o.size:'')+(o.color?' · '+o.color:'');
-            if(cart[key] && cart[key].cat!==p.category){skipped.push(item.name);continue;}
-            const current=cart[key],quantity=Number(item.quantity);
-            if(!Number.isInteger(quantity)||quantity<1||(current?.q||0)+quantity>100||(current&&Number(current.p)!==Number(p.price))){skipped.push(item.name);continue;}
-            cart[key]={q:(current?.q||0)+quantity,p:Number(p.price),w:p.was?Number(p.was):null,cat:p.category,...(has?{product_name:p.name,product_id:p.id,selected_options:o}:{})};count+=quantity;
+          for(const item of record.items){const p=findCurrent(item,fresh.products),quantity=Number(item.quantity);
+            if(!p||p.category!==item.category||!storeOpen(p,fresh.stores)||!Number.isFinite(Number(p.price))||!Number.isInteger(quantity)||quantity<1||quantity>100||window.SwiftRegions&&!window.SwiftRegions.allowed(p.category)){skipped.push(item.display_name||item.name);continue;}
+            const m=p.catalog_details||{},o=item.selected_options||{};
+            if(((m.sizes||[]).length&&(!(m.sizes||[]).includes(o.size)||o.size_system!==(m.size_system||'Standard')))||((m.colors||[]).length&&!(m.colors||[]).includes(o.color))||(!(m.sizes||[]).length&&o.size)||(!(m.colors||[]).length&&o.color)||((m.addons||[]).length&&!o.addon_id)||o.addon_id&&!(m.addons||[]).some(a=>a.id===o.addon_id)){skipped.push(item.display_name||item.name);continue;}
+            if(await addCatalogItem(p,null,quantity,Object.keys(o).length?o:null)===true)count+=quantity;else skipped.push(item.display_name||item.name);
           }
-          total=Object.values(cart).reduce((sum,i)=>sum+i.q*i.p,0);update();updateCartBubble();renderCartPanel();enhanceCards();
+          enhanceCards();
           result.textContent=count+' items added at current prices. '+(skipped.length?'Unavailable, closed or unverified: '+skipped.join(', ')+'. ':'')+'Review your cart before ordering.';
         }catch(e){result.textContent=e.message;}finally{reorder.disabled=false;}
       });row.append(reorder,button('Review cart',()=>openCart()),result);history.body.append(row);
@@ -13809,7 +13819,7 @@ document.addEventListener('DOMContentLoaded',()=>{
  const filterButton=btn('Filters',()=>window.openFilterModal(active),'store-filter-button');
  const searchRow=el('div',undefined,'store-search-row');searchRow.append(search,filterButton);
  storePage.append(toolbar,hero,details,searchRow,chips,notice,offerBox,grid);
- function estimate(category){if(general.has(category))return '5–10 min';if(['Cosmetics','Faye','Sister','Electronics','AddToCart','Pocket Mobile','DeLaFuentePharmacy'].includes(category))return 'Estimate confirmed by Dispatch';return '15–25 min';}
+ function estimate(category){return 'Delivery time confirmed after acceptance';}
  function describe(category){return meta.get(category)||{name:category,logo:'',group:'local'};}
  window.SwiftStoreGroup=category=>describe(category).group;
  window.SwiftIsApparel=category=>/apparel|clothing|fashion/i.test(describe(category).group);
@@ -14171,7 +14181,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 </style>
 <link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=categories20261212"></script><script src="customer-regions.js?v=storedots20261202"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
-<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=cart20261222"></script></body>
+<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=20261222"><script src="customer-shopping.js?v=20261222"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=cart20261222"></script></body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
 
 <link rel="stylesheet" href="home-offer-cards.css?v=20261009">
