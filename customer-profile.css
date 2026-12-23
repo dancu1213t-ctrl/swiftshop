@@ -35,3 +35,9 @@ html.swift-design body #profileOverlay#profileOverlay .profile-field label{displ
 html.swift-design body #profileOverlay#profileOverlay .profile-field input{width:100%!important;box-sizing:border-box!important;min-height:44px!important;padding:10px!important;border:1px solid #dfe3da!important;border-radius:9px!important;background:white!important;color:#172019!important;font-size:16px!important}
 @media(min-width:900px){html.swift-design body #profileOverlay#profileOverlay .profile-card{padding-top:32px!important}html.swift-design body #profileOverlay#profileOverlay .profile-services-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}}
 @media(prefers-reduced-motion:reduce){html.swift-design body #profileOverlay#profileOverlay *{animation:none!important;transition:none!important}}
+
+/* Metallic gold with a restrained, composited highlight. */
+html.swift-design body #profileOverlay#profileOverlay #userLevelBadge.is-gold-shopper{position:relative!important;overflow:hidden!important;isolation:isolate;background:linear-gradient(125deg,#bd8b22 0%,#ebc860 24%,#fff0ad 43%,#d8ab3b 65%,#f0d477 83%,#c6982e 100%)!important;color:#392705!important;border:1px solid #bd922f!important;box-shadow:inset 0 1px 0 #fff7d8,0 2px 7px #98721f24!important;text-shadow:0 1px 0 #fff2ba!important;font-weight:800!important;letter-spacing:.035em!important}
+html.swift-design body #profileOverlay#profileOverlay #userLevelBadge.is-gold-shopper::after{content:"";position:absolute;inset:-30% -20%;pointer-events:none;background:linear-gradient(110deg,transparent 35%,#ffffff80 50%,transparent 65%);transform:translateX(-160%);animation:shopperGoldGlint 5s ease-in-out infinite}
+@keyframes shopperGoldGlint{0%,65%{transform:translateX(-160%)}100%{transform:translateX(160%)}}
+@media(prefers-reduced-motion:reduce){html.swift-design body #profileOverlay#profileOverlay #userLevelBadge.is-gold-shopper::after{display:none!important;animation:none!important}}
