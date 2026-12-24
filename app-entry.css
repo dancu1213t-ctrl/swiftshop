@@ -1,12 +1,12 @@
-html.swift-entry-loading{background:#c94e00!important;color-scheme:light}
+html.swift-entry-loading{background:#fc6501!important;color-scheme:light}
 dialog:not([open]){display:none!important}
 html:has(dialog:modal){overflow:hidden!important;overscroll-behavior:none}
 dialog:modal{overscroll-behavior:contain}
 html.swift-entry-loading body{visibility:hidden!important}
 html.swift-entry-loading #swiftAppEntry{visibility:visible!important}
 #swiftAppEntry[hidden]{display:none!important}
-#swiftAppEntry[open]{position:fixed!important;inset:0!important;z-index:2147483647;display:grid!important;place-items:center;box-sizing:border-box;width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;outline:none!important;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));background:#c94e00!important;color:#fff!important;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center;overflow:auto;overscroll-behavior:contain;transform:none!important;animation:none!important}
-#swiftAppEntry::backdrop{background:#c94e00}
+#swiftAppEntry[open]{position:fixed!important;inset:0!important;z-index:2147483647;display:grid!important;place-items:center;box-sizing:border-box;width:100%!important;max-width:none!important;height:100dvh!important;max-height:none!important;margin:0!important;border:0!important;border-radius:0!important;outline:none!important;padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));background:#fc6501!important;color:#fff!important;font-family:system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;text-align:center;overflow:auto;overscroll-behavior:contain;transform:none!important;animation:none!important}
+#swiftAppEntry::backdrop{background:#fc6501}
 .swift-entry-content{max-width:340px;margin:auto}
 .swift-entry-content>img{width:64px;height:64px;border-radius:18px}
 .swift-entry-brand{font-size:25px;font-weight:750;letter-spacing:-.8px;margin:14px 0 10px}
