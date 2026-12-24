@@ -46,3 +46,7 @@ html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav{background:#1
 html.swift-design body #appScreen .shop-bottom-nav.shop-bottom-nav button{min-height:50px!important;font-size:10px!important;padding:5px!important}
 @media(min-width:750px){html.swift-design body #appScreen{padding-inline:28px!important}html.swift-design body #appScreen .hero-section{max-width:720px;margin-inline:auto!important}html.swift-design body #appScreen #merchantBannerSlider{max-width:850px!important;margin-inline:auto!important}html.swift-design body #appScreen #shopStoreDirectory .store-directory-card.home-store-card{--home-store-width:204px!important}}
 @media(prefers-reduced-motion:reduce){html.swift-design body #appScreen :is(.toggle-btn,.home-store-card){transition:none!important}}
+
+html.swift-design body #appScreen .home-utility-row .sd-balance-label{display:inline!important;font-size:11px!important;color:#555!important}
+html.swift-design body #appScreen .sd-quick-actions:empty{display:none!important}
+
