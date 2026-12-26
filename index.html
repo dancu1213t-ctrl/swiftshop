@@ -6744,7 +6744,7 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=areas20261226"></script>
+<script defer src="release-health.js?v=ridebooking20261226"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
@@ -8003,9 +8003,9 @@ if(current.remote?.phase==='cancelled'){node('cloTitle').textContent='Order canc
  const panel=document.createElement('section');panel.id='customerRidePanel';panel.hidden=true;panel.setAttribute('role','dialog');panel.setAttribute('aria-labelledby','crTitle');
  panel.innerHTML=`<div class="cr-shell"><header class="cr-header"><div><span>SWIFTRIDE</span><h1 id="crTitle" tabindex="-1">Where are you going?</h1></div><button type="button" id="crClose" aria-label="Close SwiftRide">✕</button></header>
  <p id="crThanks" hidden role="status">Thank you for riding with SwiftRide!</p><section id="crRating" hidden aria-label="Rate your driver"><h2>How was your ride?</h2><p id="crRatingDriver"></p><div class="cr-rating-stars" role="group" aria-label="Choose a rating"><button type="button" data-stars="1" aria-label="Rate 1 star" aria-pressed="false">★</button><button type="button" data-stars="2" aria-label="Rate 2 stars" aria-pressed="false">★</button><button type="button" data-stars="3" aria-label="Rate 3 stars" aria-pressed="false">★</button><button type="button" data-stars="4" aria-label="Rate 4 stars" aria-pressed="false">★</button><button type="button" data-stars="5" aria-label="Rate 5 stars" aria-pressed="false">★</button></div><p id="crRatingNotice" role="status" aria-live="polite">Tap a star to rate your driver.</p><button type="button" id="crRatingContinue">Skip for now</button></section><p id="crNotice" role="status" aria-live="polite">Choose your pickup and destination.</p>
- <button type="button" id="crSignIn" hidden>Sign in again</button><form id="crForm" novalidate><div class="cr-locations"><label>Pickup<input id="crPickup" maxlength="250" placeholder="Choose pickup on the map" autocomplete="off" readonly aria-haspopup="dialog" required></label><label>Destination<input id="crDropoff" maxlength="250" placeholder="Choose destination on the map" autocomplete="off" readonly aria-haspopup="dialog" required></label></div>
+ <button type="button" id="crSignIn" hidden>Sign in again</button><form id="crForm" novalidate><div class="cr-locations"><label>Pickup<input id="crPickup" maxlength="250" placeholder="Where should we pick you up?" autocomplete="off" readonly aria-haspopup="dialog" required></label><label>Destination<input id="crDropoff" maxlength="250" placeholder="Where are you going?" autocomplete="off" readonly aria-haspopup="dialog" required></label></div>
  <div class="cr-tools"><button type="button" id="crGPS">◎ GPS pickup pin</button><button type="button" id="crPin">Choose destination pin</button><button type="button" id="crCenter">Center map</button><button type="button" id="crReconnect">Refresh connection</button></div>
- <div id="crMap" aria-label="Pickup, destination and live ride map"></div><p id="crMapNotice" role="status">Confirm your pickup and destination pins. The map below previews your route.</p>
+ <div id="crMap" aria-label="Pickup, destination and live ride map"></div><p id="crMapNotice" role="status">Confirm both locations to preview your route.</p>
  <div id="crNearby" hidden><div class="fleet-heading"><strong id="fleetCount">Choose your service</strong><select id="fleetRange" aria-label="Driver map area"><option value="nearby">Within 15 km</option><option value="all">All available drivers</option></select><button type="button" id="fleetFit">Show drivers on map</button></div><p id="fleetNote">Choose pickup and destination to see rides.</p><div id="fleetCards" class="fleet-cards"></div></div>
  <div class="cr-contact"><label>Your name<input id="crName" maxlength="100" autocomplete="name" required></label><label>Phone number<input id="crPhone" maxlength="30" autocomplete="tel" inputmode="tel" required minlength="7"></label></div>
  <section id="crFareBox" hidden aria-label="Ride fare">
@@ -8025,7 +8025,7 @@ if(current.remote?.phase==='cancelled'){node('cloTitle').textContent='Order canc
  function pickupFeeDisplay(amount){return money(amount);}
  function feeReceipt(f){const rows=[['Ride fare',Number(f.standardFare)-0.50],['Booking fee',0.50],['Pickup fee',Number(f.pickupSupplement)||0],['EDF (Extended Distance Fee)',Number(f.returnAllowance)||0],['Rounding',Number(f.roundingAdjustment)||0],['Driver Protection Fee (Night Time Only)',Number(f.driverProtectionFee)||0],['Saved SwiftShop cancellation fee',Number(f.deferredCancellationFee)||0]].filter(([label,value])=>label==='Ride fare'||label==='Booking fee'||Number(value)>0);return '<div class="cr-receipt-total"><span>Total fare</span><strong>'+money(f.customerTotal)+'</strong></div><dl>'+rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+(label==='Pickup fee'?pickupFeeDisplay(value):money(value))+'</dd></div>').join('')+'</dl>'; }
  function hasVehicleArt(vehicle){return typeof vehicle.vehicle_photo==='string'&&vehicle.vehicle_photo.length<=900000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(vehicle.vehicle_photo);}
- function invalidateFare(){++fareVersion;rideOptions=[];fareQuote=null;rideOptionSelected=false;$('crFareBox').hidden=true;$('crRequest').hidden=!pending;$('fleetNote').textContent=pickup&&dropoff?'Calculating available ride prices…':'Choose pickup and destination to see rides.';$('fleetCards').replaceChildren();$('crRequest').disabled=true;$('crFareBreakdown').hidden=true;$('crRequest').textContent='Request ride';$('crLongPickupConfirm').checked=false;$('crLongPickupLabel').hidden=true;$('crFareDetails').textContent=pickup&&dropoff?'Calculating fare…':'Choose your route to see the fare.';clearTimeout(fareTimer);fareTimer=setTimeout(calculateFare,650);}
+ function invalidateFare(){queueMicrotask(syncBookingUI);++fareVersion;rideOptions=[];fareQuote=null;rideOptionSelected=false;$('crFareBox').hidden=true;$('crRequest').hidden=!pending;$('fleetNote').textContent=pickup&&dropoff?'Calculating available ride prices…':'Choose pickup and destination to see rides.';$('fleetCards').replaceChildren();$('crRequest').disabled=true;$('crFareBreakdown').hidden=true;$('crRequest').textContent='Request ride';$('crLongPickupConfirm').checked=false;$('crLongPickupLabel').hidden=true;$('crFareDetails').textContent=pickup&&dropoff?'Calculating fare…':'Choose your route to see the fare.';clearTimeout(fareTimer);fareTimer=setTimeout(calculateFare,650);}
  const stages=['requested','accepted','arrived','in_progress','completed'],labels={requested:'Finding Driver',accepted:'Your driver is on the way',arrived:'Your driver has arrived',in_progress:'You’re on your way',completed:'Ride completed',cancelled:'Ride cancelled'};
  let rideOptionSelected=false;
  let client=null,session=null,account='',authTask=null,ride=null,dismissed=null,pickup=null,dropoff=null,map=null,pins={},nearbyPins=[],pinMode='pickup',busy=false,refreshing=false,version=0,lastSync=0,pending=null,routeLines=[],routeSignature='',routeVersion=0,routePath=[],routeProgress=0,fitNext=true,geoVersion=0,previousToggle=null;
@@ -8134,11 +8134,14 @@ if(current.remote?.phase==='cancelled'){node('cloTitle').textContent='Order canc
   pin(type,point,type==='pickup'?'#ee792b':'#3c5345',type==='pickup'?'A':'B');route();
   const pointToken=++pointVersions[type];
   if(google.maps.Geocoder){geocoder=geocoder||new google.maps.Geocoder();geocoder.geocode({location:point}).then(({results})=>{if(pointVersions[type]!==pointToken||ride)return;const current=type==='pickup'?pickup:dropoff;if(!current||current.lat!==point.lat||current.lng!==point.lng)return;const result=results?.find(r=>r.types?.includes('street_address'))||results?.[0];if(result){$(type==='pickup'?'crPickup':'crDropoff').value=(type==='pickup'?'Pickup pin · ':'Destination pin · ')+result.formatted_address;if(pinsConfirmed.pickup&&pinsConfirmed.dropoff)invalidateFare();}}).catch(()=>{});}
-  if(pickup&&dropoff)refresh();
+  syncBookingUI();if(pickup&&dropoff)refresh();
  }
  async function gps(){return choosePoint('pickup',true);}
 window.addEventListener('swift-region-change',()=>{if(ride||pending)return;geoVersion++;pickup=dropoff=null;pinsConfirmed={pickup:false,dropoff:false};for(const id of ['crPickup','crDropoff'])if($(id))$(id).value='';pin('pickup',null);pin('dropoff',null);routeSignature='';routePath=[];routeLines.forEach(l=>l.setMap(null));routeLines=[];invalidateFare();if(map)window.SwiftDistrictMaps?.apply(map,{scope:'service'});});
 
+ function bookingState(){return {pickup:!!pickup&&pinsConfirmed.pickup,destination:!!dropoff&&pinsConfirmed.dropoff,selected:rideOptionSelected,tracking:!!ride,finished:ride?.status==='completed',pending:!!pending,busy:busy||fareBusy};}
+ function syncBookingUI(){window.SwiftRideBookingUI?.update(bookingState());}
+ window.SwiftRideBookingState=bookingState;
  let finishing=null,ratingSaving=false;
  function finishRide(){
   if(finishing===ride.id)return;finishing=ride.id;const id=ride.id,owner=account;
@@ -8157,7 +8160,7 @@ window.addEventListener('swift-region-change',()=>{if(ride||pending)return;geoVe
  }
  $('crRating').addEventListener('click',async event=>{const star=event.target.closest('[data-stars]');if(!star||ratingSaving||ride?.status!=='completed')return;const id=ride.id,owner=account;ratingSaving=true;$('crRatingContinue').disabled=true;const stars=Number(star.dataset.stars);const buttons=[...$('crRating').querySelectorAll('[data-stars]')];buttons.forEach(b=>b.disabled=true);$('crRatingNotice').textContent='Saving your rating…';try{await rpc('swiftride_rate',{p_ride_id:id,p_stars:stars});if(account!==owner||ride?.id!==id)return;buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.stars)<=stars)));$('crRatingNotice').textContent='Thanks! Your rating was saved.';$('crRatingContinue').textContent='Back to home';}catch(e){if(account===owner&&ride?.id===id){buttons.forEach(b=>b.disabled=false);$('crRatingNotice').textContent='Could not save: '+e.message;}}finally{ratingSaving=false;$('crRatingContinue').disabled=false;}});
  function paint(){
-  if(ride?.pricing){const f=ride.pricing;$('crTrackingFare').innerHTML=feeReceipt(f);$('crFareDetails').textContent='';}
+  queueMicrotask(syncBookingUI);if(ride?.pricing){const f=ride.pricing;$('crTrackingFare').innerHTML=feeReceipt(f);$('crFareDetails').textContent='';}
   if(ride?.status==='completed'){finishRide();return;}
   $('crThanks').hidden=true;$('crRating').hidden=true;$('crNotice').hidden=false;$('crForm').hidden=false;
 
@@ -8200,7 +8203,7 @@ window.addEventListener('swift-region-change',()=>{if(ride||pending)return;geoVe
   $('fleetCards').replaceChildren(card);
  }
  function renderSelectedFare(){
-  const data=fareQuote;if(!data||!rideOptionSelected)return;
+  queueMicrotask(syncBookingUI);const data=fareQuote;if(!data||!rideOptionSelected)return;
   $('crFareBox').hidden=false;$('crFareBreakdown').hidden=false;$('crRequest').hidden=false;$('crRequest').disabled=false;
   $('crFareDetails').textContent=Number(data.driverProtectionFee)>0?'No pickup fee. Includes the BZD $3 Driver Protection Fee (8:45 PM–midnight).':'No extra charge for your driver’s pickup trip.';
   $('crFareMiles').textContent=Number(data.roadMiles).toFixed(2)+' road miles';$('crFarePickupMiles').textContent=Number(data.pickupMiles).toFixed(2)+' road miles';$('crFareStandard').textContent=money(Number(data.standardFare)-0.50);$('crFareSupplement').innerHTML=pickupFeeDisplay(data.pickupSupplement||0);$('crFareSupplement').parentElement.hidden=!Number(data.pickupSupplement);$('crFareTotal').textContent=money(data.customerTotal);$('crRequest').textContent='Request ride · '+money(data.customerTotal);
@@ -8230,7 +8233,7 @@ window.addEventListener('swift-region-change',()=>{if(ride||pending)return;geoVe
 
    if(r&&!((r.id===dismissed||r.id===localStorage.getItem('swiftride.customer.completed:'+encodeURIComponent(account)))&&terminal(r.status))){if(!ride||ride.id!==r.id)fitNext=true;try{const images=await rpc('swiftride_vehicle_photos_get',{p_ride_id:r.id});r.vehicle_photo=Object.values(images||{})[0]||r.vehicle_photo||null;}catch{r.vehicle_photo=r.vehicle_photo||null;}try{const plates=await rpc('swiftride_license_plates_get',{p_ride_id:r.id});r.license_plate=Object.values(plates||{})[0]||r.license_plate||null;}catch{r.license_plate=r.license_plate||null;}if(token!==version)return;ride=r;window.SwiftRideNotifications?.record(r.id,r.status);pending=null;localStorage.removeItem(key());paint();}
        else if(!ride&&pickup&&dropoff&&!panel.hidden){renderRideOption();}
-lastSync=Date.now();notice('● Updated '+new Date(lastSync).toLocaleTimeString()+' · Checks every 5 seconds');
+lastSync=Date.now();notice('');syncBookingUI();
   }catch(e){if(token===version){fleet=[];clearNearby();pin('driver',null);notice('Updates paused: '+e.message+' · Tap Refresh to retry.');$('crUpdated').textContent='Connection interrupted. Driver marker hidden until updates recover.';}}
   finally{refreshing=false;}
  }
@@ -8287,7 +8290,7 @@ lastSync=Date.now();notice('● Updated '+new Date(lastSync).toLocaleTimeString(
    rideOptions=(Array.isArray(data.options)?data.options:[data]).map(quote=>({...quote,signature}));
    if(!rideOptions.length)throw Error('No rides available right now.');
    fareQuote=rideOptions[0];renderRideOption();
-  }catch(e){if(token===fareVersion){const message=errorMessage(e);$('crFareDetails').textContent=message;$('fleetNote').textContent=message;if(authIssue(e))notice(message);}}finally{fareBusy=false;}
+  }catch(e){if(token===fareVersion){const message=errorMessage(e);$('crFareDetails').textContent=message;$('fleetNote').textContent=message;if(authIssue(e))notice(message);}}finally{fareBusy=false;syncBookingUI();}
  };
  $('crForm').onsubmit=async event=>{
   if(!window.SwiftCustomerAuth?.signedIn){event.preventDefault();await window.SwiftCustomerAuth?.require('Sign in to request a ride.',()=>open());return;}
@@ -14332,3 +14335,5 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 
 <link rel="stylesheet" href="store-category-art.css?v=20261224">
+
+<link rel="stylesheet" href="customer-ride-booking.css?v=ridebooking20261226"><script src="customer-ride-booking.js?v=ridebooking20261226"></script>

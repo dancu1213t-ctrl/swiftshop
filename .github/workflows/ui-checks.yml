@@ -18,7 +18,7 @@ jobs:
       - name: Admin store editor and login security
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
-        run: node test-admin-store-editor.cjs && node test-admin-store-login.cjs
+        run: node test-admin-store-editor.cjs && node test-admin-store-login.cjs && node test-customer-ride-booking.cjs && node test-ride-service.cjs && node test-ride-experience.cjs
       - name: Service area switching and storefront cache
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
