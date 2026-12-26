@@ -15,6 +15,10 @@ jobs:
       - run: node tools/test-release-health.cjs
       - run: node tools/test-customer-performance.cjs
       - run: npm install --prefix ../district-onboarding/qa-deps --no-save --ignore-scripts jsdom@26.1.0
+      - name: Admin store editor and login security
+        env:
+          SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
+        run: node test-admin-store-editor.cjs && node test-admin-store-login.cjs
       - name: Service area switching and storefront cache
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
