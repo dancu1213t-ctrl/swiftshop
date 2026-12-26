@@ -15,6 +15,10 @@ jobs:
       - run: node tools/test-release-health.cjs
       - run: node tools/test-customer-performance.cjs
       - run: npm install --prefix ../district-onboarding/qa-deps --no-save --ignore-scripts jsdom@26.1.0
+      - name: Service area switching and storefront cache
+        env:
+          SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
+        run: node test-service-area-switch.cjs && node test-store-data-cache.cjs && node test-delivery-area-pin.cjs && node test-area-catalogue-race.cjs
       - name: Customer lifecycle and critical overlay regressions
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom

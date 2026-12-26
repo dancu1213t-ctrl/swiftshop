@@ -16,3 +16,5 @@ html.swift-design body #appScreen .header .swift-location-group{width:min(100%,3
 
 
 .main-tab-btn[hidden]{display:none!important}
+
+.swift-region-dialog h2:focus{outline:none!important}.swift-region-dialog button:focus:not(:focus-visible){outline:none!important}

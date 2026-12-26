@@ -6744,7 +6744,7 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=permissionscredit20261223"></script>
+<script defer src="release-health.js?v=areas20261226"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
@@ -7996,7 +7996,7 @@ if(current.remote?.phase==='cancelled'){node('cloTitle').textContent='Order canc
 #customerRidePanel #crBookingNotice{font-size:12px!important;line-height:1.65;font-weight:400}
 #customerRidePanel #crUpdated{font-size:11px;line-height:1.6;color:#8c8295}
 @media(max-width:600px){#customerRidePanel #crTracking{padding:18px}#customerRidePanel .cr-status-top h2{font-size:19px}#customerRidePanel .cr-receipt-total>strong{font-size:25px}#customerRidePanel #crSteps li{font-size:10px;line-height:1.5}#customerRidePanel #crFareBox{padding:16px!important}}
-</style><style id="pickup-fee-waiver-style">#customerRidePanel .cr-pickup-promo{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px}#customerRidePanel .cr-pickup-promo s{font-size:11px;font-weight:400;color:#958d9e;margin-right:6px;text-decoration-thickness:1px}#customerRidePanel .cr-pickup-promo strong{font-size:12px;font-weight:600}#customerRidePanel .cr-pickup-promo small{font-size:10px;font-weight:500;color:#34765b;line-height:1.4}</style><link rel="stylesheet" href="ride-pin-picker.css?v=precise20261027b"><script src="product-images.js?v=20261031"></script><script src="district-maps.js?v=town20261101"></script><script src="ride-pin-picker.js?v=courier20261122b-town20261101"></script><script id="customer-swiftride-controller">
+</style><style id="pickup-fee-waiver-style">#customerRidePanel .cr-pickup-promo{display:inline-flex;flex-direction:column;align-items:flex-end;gap:4px}#customerRidePanel .cr-pickup-promo s{font-size:11px;font-weight:400;color:#958d9e;margin-right:6px;text-decoration-thickness:1px}#customerRidePanel .cr-pickup-promo strong{font-size:12px;font-weight:600}#customerRidePanel .cr-pickup-promo small{font-size:10px;font-weight:500;color:#34765b;line-height:1.4}</style><link rel="stylesheet" href="ride-pin-picker.css?v=precise20261027b"><script src="product-images.js?v=20261031"></script><script src="district-maps.js?v=town20261101"></script><script src="ride-pin-picker.js?v=areas20261226"></script><script id="customer-swiftride-controller">
 (() => {
  'use strict';
  const button=document.getElementById('swiftRideButton');if(!button)return;
@@ -8709,21 +8709,21 @@ window.switchToggle=function(button){
   function readActiveCatalogue(){
     if(catalogueRead&&Date.now()<catalogueReadUntil)return catalogueRead;catalogueReadUntil=Date.now()+5000;
     const task=(async()=>{await window.SwiftRegions?.ready;const regions=window.SwiftRegions,general=['Snack','Drink','Household','Hygiene','Vegetables','Treats'];
-      const common=scopedCatalogue('general',()=>customerDataClient.from('products').select('id,name,category,price,was,subcategory,description,tags,catalog_details').ilike('active','yes').in('category',general));
+      const selectedGeneral=general.filter(category=>!regions||regions.allowed(category));const common=selectedGeneral.length?scopedCatalogue('general',()=>customerDataClient.from('products').select('id,name,category,price,was,subcategory,description,tags,catalog_details').ilike('active','yes').in('category',selectedGeneral)):Promise.resolve({data:[]});
       const categories=regions?.stores.filter(r=>regions.allowed(r.category)&&!general.includes(r.category)).map(r=>r.category)||[];
       const zone=regions?.zone||'orange-walk',key=zone+':'+categories.join(',');
       const local=zone==='orange-walk'?scopedCatalogue(key,()=>customerDataClient.from('products').select('id,name,category,price,was,subcategory,description,tags,catalog_details').ilike('active','yes').not('category','in','(Snack,Drink,Household,Hygiene,Vegetables,Treats)')):categories.length?scopedCatalogue(key,()=>customerDataClient.from('products').select('id,name,category,price,was,subcategory,description,tags,catalog_details').ilike('active','yes').in('category',categories)):Promise.resolve({data:[]});
-      const results=await Promise.all([common,local]);const error=results.find(r=>r.error)?.error;if(error)return{data:[],error};const data=results.flatMap(r=>r.data||[]).map(r=>({...r,image:window.SwiftProductImages?.reference(r.id)||''}));return{data:regions?regions.filterProducts(data):data,error:null};})();
+      const results=await Promise.all([common,local]);const error=results.find(r=>r.error)?.error;if(error)return{data:[],error,zone};const data=results.flatMap(r=>r.data||[]).map(r=>({...r,image:window.SwiftProductImages?.reference(r.id)||''}));const allowed=new Set([...selectedGeneral,...categories]);return{data:regions?data.filter(p=>allowed.has(p.category)||zone==='orange-walk'&&regions.allowed(p.category)):data,error:null,zone};})();
     catalogueRead=task;task.then(result=>{if(catalogueRead===task){if(result.error){catalogueRead=null;catalogueReadUntil=0;}else catalogueReadUntil=Date.now()+5000;}},()=>{if(catalogueRead===task){catalogueRead=null;catalogueReadUntil=0;}});return task;
   }
   async function getProducts() {
     window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='loading'}}));
-    let data,error;
-    try {({data,error}=await readActiveCatalogue());}
-    catch(e){error=e;}
+    let data,error,scope;const requestedArea=window.SwiftRegions?.zone||'orange-walk';
+    try {({data,error,zone:scope}=await readActiveCatalogue());if(scope&&scope!==(window.SwiftRegions?.zone||'orange-walk'))return getProducts();}
+    catch(e){if(requestedArea!==(window.SwiftRegions?.zone||'orange-walk'))return getProducts();error=e;}
     if(error){console.warn('Catalogue load failed:',error.message||String(error));window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='error'}}));return [];}
     window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState=data?.length?'ready':'empty'}}));
-    return (data||[]).filter(window.swiftMobileItemAllowed).map(r => ({
+    const products=(data||[]).filter(window.swiftMobileItemAllowed).map(r => ({
       id: r.id,
       name: r.name,
       category: r.category,
@@ -8732,7 +8732,7 @@ window.switchToggle=function(button){
       was: r.was ? Number(r.was) : null,
       subcategory: r.subcategory || "Items",
       description:r.description||"",tags:r.tags||[],catalog_details:r.catalog_details||{},active:'yes'
-    }));
+    }));window.SwiftStoreData?.primeProducts(products,window.SwiftRegions?.stores.filter(r=>window.SwiftRegions.allowed(r.category)).map(r=>r.category)||[]);return products;
   }
 
   async function checkUser(phone) {
@@ -9106,6 +9106,7 @@ function getCartDeliveryFee() { return window.SwiftRegions?.fee() ?? FIXED_DELIV
 
     const request=++cartAddressRequest,coords=window.lastCartCoords;
     window.lastCartAddress='';
+    window.dispatchEvent(new CustomEvent('swift-delivery-location',{detail:{coords,source:'confirmed'}}));
     new google.maps.Geocoder().geocode({location:latLng},(results,status)=>{
       if(request!==cartAddressRequest||window.lastCartCoords!==coords)return;
       const result=results?.find(r=>r.types.some(t=>['street_address','premise','route'].includes(t)))||results?.[0];
@@ -13841,8 +13842,8 @@ document.addEventListener('DOMContentLoaded',()=>{
   storePage.style.display='block';storePage.setAttribute('aria-busy','true');storePage.scrollTop=0;updateCounts();setStatus();grid.replaceChildren();chips.replaceChildren();offerBox.replaceChildren();notice.textContent='Loading this store…';window.SwiftLoading?.show(grid);
   try{
    const [inventory,status,promos]=await Promise.all([
-    supabaseClient.from('products').select('id,name,category,price,was,active,subcategory,description,tags,catalog_details').eq('category',category).ilike('active','yes').abortSignal(AbortSignal.timeout(15000)),
-    supabaseClient.from('stores').select('is_open').eq('category',category).maybeSingle().abortSignal(AbortSignal.timeout(15000)),
+    window.SwiftStoreData?window.SwiftStoreData.inventory(category):supabaseClient.from('products').select('id,name,category,price,was,active,subcategory,description,tags,catalog_details').eq('category',category).ilike('active','yes').abortSignal(AbortSignal.timeout(15000)),
+    window.SwiftStoreData?window.SwiftStoreData.status(category):supabaseClient.from('stores').select('is_open').eq('category',category).maybeSingle().abortSignal(AbortSignal.timeout(15000)),
     Promise.resolve([])
    ]);
    if(token!==request||active!==category)return;
@@ -13923,7 +13924,7 @@ function storeHoursLabel(data){
   const opening=original.apply(this,arguments);
   const cover=el('div',undefined,'store-profile-cover');cover.id='storeProfileCover';cover.setAttribute('aria-hidden','true');hero.before(cover);
   const info=el('section');info.id='storePublicDetails';info.hidden=document.getElementById('merchantStorePage').dataset.storeView!=='about';info.setAttribute('aria-label','Store information');document.querySelector('#merchantStorePage .store-details').after(info);
-  try{const r=await supabaseClient.from('merchant_storefronts').select('category,cover_image,phone,address,description,opens_at,closes_at,auto_close').eq('category',category).maybeSingle();if(token!==request)return await opening;
+  try{const r=await (window.SwiftStoreData?window.SwiftStoreData.profile(category):supabaseClient.from('merchant_storefronts').select('category,cover_image,phone,address,description,opens_at,closes_at,auto_close').eq('category',category).maybeSingle().abortSignal(AbortSignal.timeout(12000)));if(token!==request)return await opening;
    const data=r.error?{}:r.data||{};
    const about=el('section',undefined,'store-profile-about store-about-accordion');about.setAttribute('aria-label','About the store');
    const heading=el('h2'),toggle=el('button',undefined,'store-about-toggle');toggle.type='button';toggle.id='storeAboutToggle';toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-controls','storeAboutContent');
@@ -14161,7 +14162,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 .add-check-exclusive{animation-duration:.4s!important}
 #customerRidePanel .cr-ride-option{min-width:0;white-space:normal}
 </style>
-<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=district-flow20261031"><script src="store-onboarding.js?v=categories20261212"></script><script src="customer-regions.js?v=storedots20261202"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
+<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=areas20261226"><script src="store-onboarding.js?v=categories20261212"></script><script src="store-data.js?v=areas20261226"></script><script src="customer-regions.js?v=areas20261226"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
 <link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=gold20261223"><script src="customer-shopping.js?v=20261222"></script><link rel="stylesheet" href="customer-permissions.css?v=20261223"><script src="customer-permissions.js?v=20261223"></script><link rel="stylesheet" href="credit-purchase.css?v=20261223"><script src="credit-purchase.js?v=20261223"></script><script src="store-favourites.js?v=banner20261222"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=cart20261222"></script></body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
@@ -14173,7 +14174,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 <link rel="stylesheet" href="swift-interactions.css?v=20261009">
 
 
-<script src="store-info.js?v=cart20261222-stable20261212"></script>
+<script src="store-info.js?v=areas20261226"></script>
 
 <script src="location-search-viewport.js?v=creditkeyboard20261223"></script>
 
@@ -14258,14 +14259,14 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <script src="home-store-cards.js?v=mouse20261201"></script>
 <link rel="stylesheet" href="commerce-ui.css?v=gallery20261101">
 
-<script src="store-entrance.js?v=desktop20261222-fit20261222-polished20261128"></script>
+<script src="store-entrance.js?v=areas20261226"></script>
 
 <link rel="stylesheet" href="customer-commerce-polish.css?v=notifications20261101">
 
 
 
 
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="shopping-refresh.css?v=20261111d"><script src="shopping-refresh.js?v=category-art20261211"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"><link rel="stylesheet" href="shopping-refresh.css?v=20261111d"><script src="shopping-refresh.js?v=areas20261226"></script>
 
 <link rel="stylesheet" href="home-orange.css?v=safe-area20261221"><script src="home-orange.js?v=20261112"></script>
 
@@ -14296,7 +14297,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <script src="weekly-hours.js?v=20261122"></script><link rel="stylesheet" href="budget-meals.css?v=photos20261122"><link rel="stylesheet" href="budget-shopping-cart.css?v=manual20261122"><script src="budget-meals.js?v=snacks20261130"></script>
 
 
-<link rel="stylesheet" href="cart-preview.css?v=contained20261122"><script src="cart-preview.js?v=final20261221"></script>
+<link rel="stylesheet" href="cart-preview.css?v=contained20261122"><script src="cart-preview.js?v=areas20261226"></script>
 <link rel="stylesheet" href="cart-swipe.css?v=20261221c"><script src="cart-swipe.js?v=20261221b"></script>
 
 <link rel="stylesheet" href="home-festive-scene.css?v=notext20261122"><script src="home-festive-scene.js?v=layers20261122"></script>
@@ -14320,7 +14321,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="category-image-buttons.css?v=locked20261212b">
 
-<script src="store-categories.js?v=20261212"></script><script src="store-category-filter.js?v=illustrated20261224"></script>
+<script src="store-categories.js?v=20261212"></script><script src="store-category-filter.js?v=areas20261226"></script>
 
 <script src="category-carousel.js?v=momentum20261222"></script><link rel="stylesheet" href="smooth-rows.css?v=momentum20261222">
 

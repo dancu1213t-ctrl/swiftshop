@@ -1,0 +1,15 @@
+/* Public storefront snapshots only; cart and checkout keep their fresh server verification. */
+(()=>{'use strict';const cache=new Map(),pending=new Map(),limits={inventory:30000,status:10000,profile:120000};
+const db=()=>typeof customerDataClient!=='undefined'?customerDataClient:supabaseClient;
+function key(type,category){return type+':'+category;}
+function remember(type,category,result){if(result?.error)return;const id=key(type,category);cache.delete(id);cache.set(id,{result,until:Date.now()+limits[type]});while(cache.size>100)cache.delete(cache.keys().next().value);}
+function read(type,category){const id=key(type,category),saved=cache.get(id);if(saved&&saved.until>Date.now())return Promise.resolve(saved.result);if(pending.has(id))return pending.get(id);const client=db();let query;
+if(type==='inventory')query=client.from('products').select('id,name,category,price,was,active,subcategory,description,tags,catalog_details').eq('category',category).ilike('active','yes');
+else if(type==='status')query=client.from('stores').select('is_open').eq('category',category).maybeSingle();
+else query=client.from('merchant_storefronts').select('category,cover_image,phone,address,description,opens_at,closes_at,auto_close').eq('category',category).maybeSingle();
+const task=Promise.resolve(query.abortSignal(AbortSignal.timeout(12000))).then(result=>{remember(type,category,result);return result;}).finally(()=>pending.delete(id));pending.set(id,task);return task;}
+function primeProducts(products,categories=[]){const grouped=new Map(categories.map(c=>[c,[]]));for(const product of products||[]){if(!grouped.has(product.category))grouped.set(product.category,[]);grouped.get(product.category).push({...product,active:'yes'});}for(const [category,data] of grouped)remember('inventory',category,{data,error:null});}
+function warm(categories){if(navigator.connection?.saveData||/2g/.test(navigator.connection?.effectiveType||''))return;for(const category of [...new Set(categories||[])].slice(0,2)){if(window.SwiftRegions&&!window.SwiftRegions.allowed(category))continue;read('profile',category).then(r=>{if(r.error||typeof r.data?.cover_image!=='string'||!/^(https:\/\/|data:image\/(?:png|jpe?g|webp|gif|avif);base64,)/i.test(r.data.cover_image))return;const img=new Image();img.decoding='async';img.src=r.data.cover_image;}).catch(()=>{});read('status',category).catch(()=>{});}}
+window.SwiftStoreData={inventory:category=>read('inventory',category),status:category=>read('status',category),profile:category=>read('profile',category),primeProducts,warm,clear(){cache.clear();}};
+let last='',lastAt=0;const prefetch=event=>{const card=event.target.closest?.('[data-store-category]'),category=card?.dataset.storeCategory;if(!category||category===last&&Date.now()-lastAt<5000)return;last=category;lastAt=Date.now();warm([category]);};for(const event of ['pointerover','pointerdown','focusin'])document.addEventListener(event,prefetch,{passive:true});window.addEventListener('swift-store-publication-changed',()=>cache.clear());
+})();
