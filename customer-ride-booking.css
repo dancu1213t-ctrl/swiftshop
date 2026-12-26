@@ -11,3 +11,9 @@ html.swift-design body #customerRidePanel[id][data-guided-booking] #crNotice:emp
 @media(prefers-reduced-motion:reduce){html.swift-design body #customerRidePanel[id][data-guided-booking] *{scroll-behavior:auto!important;transition:none!important}}
 
 html.swift-design body #customerRidePanel#customerRidePanel[data-guided-booking] [hidden],html.swift-design body #customerRidePanel#customerRidePanel[data-guided-booking] #crRequest[hidden],html.swift-design body #customerRidePanel#customerRidePanel[data-guided-booking] #crForm[hidden],html.swift-design body #customerRidePanel#customerRidePanel[data-guided-booking] #crTracking[hidden]{display:none!important}
+
+/* The old route-field decoration belongs to the former inset layout. */
+html.swift-design body #customerRidePanel[id][data-guided-booking] .cr-locations::before,html.swift-design body #customerRidePanel[id][data-guided-booking] .cr-locations::after,html.swift-design body #customerRidePanel[id][data-guided-booking] .cr-locations label::before,html.swift-design body #customerRidePanel[id][data-guided-booking] .cr-locations label::after{content:none!important;display:none!important}
+html.swift-design body #customerRidePanel[id][data-guided-booking] .cr-locations label{position:static!important;margin:0!important;padding:0!important;border:0!important;line-height:1.4!important}
+html.swift-design body #customerRidePanel[id][data-guided-booking] .cr-locations input{height:auto!important;min-height:48px!important;margin:0!important;line-height:1.4!important;font-weight:400!important;box-shadow:none!important}
+html.swift-design body #customerRidePanel[id][data-guided-booking] .cr-locations input::placeholder{font-weight:400!important;color:#8a8e93!important;opacity:1}
