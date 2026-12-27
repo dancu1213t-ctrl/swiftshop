@@ -51,7 +51,7 @@ document.addEventListener('DOMContentLoaded',()=>{
    });
    const link=make('a','Open in Google Maps');link.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(lat+','+lng);link.target='_blank';link.rel='noopener noreferrer';panel.append(link);
   }else panel.append(make('p','Map location has not been added yet.'));
-  const tabs=[];function select(view){page.dataset.storeView=view;panel.hidden=view!=='location';if(view==='location')showMap();const currentInfo=page.querySelector('#storePublicDetails');if(currentInfo)currentInfo.hidden=view!=='about';for(const b of tabs)b.setAttribute('aria-current',String(b.dataset.view===view));}
+  const tabs=[];function select(view){page.dataset.storeView=view;panel.hidden=view!=='location';if(view==='location')showMap();const currentInfo=page.querySelector('#storePublicDetails');if(currentInfo){currentInfo.hidden=view!=='about';if(view==='about'){const toggle=currentInfo.querySelector('.store-about-toggle');if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();}}for(const b of tabs)b.setAttribute('aria-current',String(b.dataset.view===view));}
   for(const [view,label] of [['menu','Menu/Items'],['about','About'],['location','Location']]){
    const b=make('button',label);b.type='button';b.dataset.view=view;
    b.onclick=()=>{select(view);if(view==='about'){const toggle=page.querySelector('.store-about-toggle');if(toggle?.getAttribute('aria-expanded')==='false')toggle.click();}};tabs.push(b);nav.append(b);
