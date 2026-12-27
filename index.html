@@ -15,9 +15,9 @@ html.swift-entry-loading #authScreen{animation:none!important;transition:none!im
 <link rel="preload" href="customer-auth.js?v=age20261211" as="script">
 <link rel="preload" href="app-design.js?v=smooth20261111" as="script">
 <link rel="preload" href="app-quality.js?v=readiness20261220" as="script">
-<script src="customer-usability.js?v=searchfocus20261227" defer></script>
+<script src="customer-usability.js?v=storelabels20261227" defer></script>
 <link rel="stylesheet" href="pull-refresh.css?v=20261221">
-<script src="pull-refresh.js?v=searchfocus20261227" defer></script>
+<script src="pull-refresh.js?v=storelabels20261227" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
 <link rel="stylesheet" href="swiftpay.css?v=funds20261112">
 <script src="product-filters.js?v=store-scope20261027"></script><script src="customer-search.js?v=20261222"></script><script src="customer-vitals.js?v=20261222"></script>
@@ -6744,7 +6744,7 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=searchfocus20261227"></script>
+<script defer src="release-health.js?v=storelabels20261227"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
@@ -8535,7 +8535,7 @@ window.switchToggle=function(button){
 
 
 <div class="section" id="products"></div>
-<footer style="padding:28px 0;font-size:13px;text-align:center"><a href="/swiftride.html" style="color:#555">About SwiftRide · Ride requests in Orange Walk</a></footer>
+
 
 <div class="section" id="pickupOrderBox" style="display:none; padding:25px; background:#ffffff; border-radius:24px; box-shadow: 0 20px 40px rgba(0,0,0,0.08); border: 1px solid #f0f0f0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
 
@@ -9830,7 +9830,7 @@ async function render() {
       const image=document.createElement('img');image.src=p.image;image.alt=p.name;image.loading='lazy';image.decoding='async';card.append(image);
       const info=document.createElement('div');info.className='product-info';
       const name=document.createElement('strong');name.textContent=p.name;
-      const store=document.createElement('small');store.textContent=p.category;
+      const store=document.createElement('small');const merchant=window.SwiftRegions?.stores?.find(s=>s.category===p.category);const storeName=merchant?.name||directory.find(s=>s.category===p.category)?.name;store.textContent=storeName||(/^store_/i.test(String(p.category))?'Local store':p.category);
       const price=document.createElement('div');price.className='price';price.textContent='BZ$'+Number(p.price).toFixed(2);
       info.append(name,store,price);card.append(info);
       const button=document.createElement('button');button.type='button';button.className='customer-product-add';button.textContent='Add';
@@ -14342,4 +14342,4 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="customer-home-refresh.css?v=shared20261227"><script src="customer-home-refresh.js?v=shared20261227" defer></script>
 
-<link rel="stylesheet" href="customer-search-page.css?v=searchfocus20261227"><script src="customer-search-page.js?v=searchfocus20261227" defer></script>
+<link rel="stylesheet" href="customer-search-page.css?v=storelabels20261227"><script src="customer-search-page.js?v=storelabels20261227" defer></script>
