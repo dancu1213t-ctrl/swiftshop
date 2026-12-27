@@ -13831,7 +13831,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   const actions=el('div',undefined,'store-header-actions');
   const save=btn('',()=>window.SwiftStoreFavourites?.toggle(active),'store-header-save');
   save.dataset.storeFavouriteCategory=active;save.dataset.storeName=m.name;
-  const savedStore=window.SwiftStoreFavourites?.has(active)===true;save.setAttribute('aria-pressed',String(savedStore));save.innerHTML='<svg class="store-save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
+  const savedStore=window.SwiftStoreFavourites?.has(active)===true;save.setAttribute('aria-pressed',String(savedStore));save.setAttribute('aria-label',(savedStore?'Remove ':'Save ')+m.name+(savedStore?' from favourite stores':' to favourite stores'));save.innerHTML='<svg class="store-save-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>';
   share.append(el('span','Share'));const whatsapp=el('a','WhatsApp','store-header-whatsapp');whatsapp.insertAdjacentHTML('afterbegin','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.5 7.5L3 21l1.8-5.5A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 7c0 5 4 9 8 9l1-3-3-1-1 1-2-2 1-1-1-3Z"/></svg>');whatsapp.setAttribute('aria-disabled','true');whatsapp.title='Store contact unavailable';
   actions.append(save,share,whatsapp);identity.append(actions);
 
