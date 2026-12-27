@@ -52,3 +52,6 @@ html.swift-design body #appScreen .area-status[hidden]{display:none!important}
 html.swift-design body #appScreen .header .hero-search-box{background:#fff!important;border:0!important;border-radius:24px!important;min-height:44px!important;flex:1 1 auto!important;min-width:0!important;box-shadow:none!important}
 html.swift-design body #appScreen .header .area-status button{display:inline-flex;width:auto;min-height:44px;margin:0 0 0 8px;padding:8px 10px;border:0;border-radius:8px;background:#fff;color:#171717;font:600 12px system-ui}
 html.swift-design body #appScreen .header[data-compact-home]~.hero-section{display:block!important}
+
+html.swift-design body #appScreen #panel-general#panel-general .categories[hidden],html.swift-design body #appScreen #panel-general#panel-general .cat-btn[hidden]{display:none!important}
+html.swift-design body #appScreen .store-navigation-wrapper:has(#panel-general .categories[hidden]){display:none!important}
