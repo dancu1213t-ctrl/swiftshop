@@ -1,7 +1,7 @@
 /* Verify availability before revealing customer UI; missing data never means closed. */
 (() => {
  'use strict';
- let screen,message,area,state=null,verifiedZone='',active=null,sequence=0;
+ let screen,message,area,state=null,verifiedZone='',active=null,sequence=0,browsingZone='',notice;
  const entry=()=>window.SwiftAppEntry;
  function zone(){try{return window.SwiftRegions?.zone||localStorage.getItem('swift-service-zone')||'orange-walk';}catch{return 'orange-walk';}}
  function build(){
@@ -11,6 +11,10 @@
   screen.innerHTML='<div class="swift-closed-content"><img src="app-icon-512.png" alt="SwiftShop"><p class="swift-closed-brand">SWIFTSHOP</p><span class="swift-closed-badge">Currently closed</span><h1 id="swiftClosedTitle" tabindex="-1">We’ll be back.</h1><p id="swiftClosedMessage" data-message></p><p data-area class="swift-closed-area"></p><p data-status role="status" aria-live="polite"></p></div>';
   screen.addEventListener('cancel',e=>e.preventDefault());document.body.append(screen);
   message=screen.querySelector('[data-message]');area=screen.querySelector('[data-area]');
+ }
+ function areaNotice(failed=false){
+  if(!notice){notice=document.createElement('p');notice.className='area-status';notice.setAttribute('role','status');const text=document.createElement('span'),retry=document.createElement('button');retry.type='button';retry.textContent='Retry';retry.onclick=()=>refresh({force:true});notice.append(text,retry);document.querySelector('#appScreen .header')?.append(notice);}
+  notice.hidden=false;notice.firstChild.textContent=failed?'Could not check service hours. You can keep browsing. ':'Checking service hours…';notice.lastChild.hidden=!failed;
  }
  function paint(){
   if(!state||verifiedZone!==zone())return;
@@ -27,7 +31,8 @@
   if(active?.zone===current&&!options.force)return active.promise;
   if(active){active.controller.abort();active=null;}
   const id=++sequence,controller=new AbortController();
-  const blocking=!!options.block||!state||verifiedZone!==current||entry()?.phase==='checking'||entry()?.phase==='unavailable';
+  const browsing=browsingZone===current&&!options.block;
+  const blocking=!browsing&&(!!options.block||!state||verifiedZone!==current||entry()?.phase==='checking'||entry()?.phase==='unavailable');
   if(blocking)entry()?.hold();
   const request={zone:current,controller,promise:null};active=request;
   request.promise=(async()=>{
@@ -41,9 +46,9 @@
     const data=result.data;
     if(!data||typeof data.is_open!=='boolean'||(data.zone_id&&data.zone_id!==current))throw new Error('Invalid availability response');
     state={is_open:data.is_open,message:typeof data.message==='string'&&data.message.trim()?data.message.slice(0,300):'We are closed right now. Please check back soon.'};
-    verifiedZone=current;paint();
+    verifiedZone=current;browsingZone='';if(notice)notice.hidden=true;paint();
    }catch(error){
-    if(id===sequence&&current===zone()&&blocking)entry()?.unavailable();
+    if(id===sequence&&current===zone()){if(blocking)entry()?.unavailable();else if(browsing)areaNotice(true);}
    }finally{clearTimeout(deadline);if(id===sequence)active=null;}
   })();
   return request.promise;
@@ -52,7 +57,7 @@
  function start(){
   build();refresh({block:true});
   setInterval(()=>{if(!document.hidden&&entry()?.phase!=='unavailable')refresh();},5000);
-  window.addEventListener('swift-region-change',()=>{state=null;verifiedZone='';entry()?.hold();if(screen.open)screen.close();refresh({block:true,force:true});});
+  window.addEventListener('swift-region-change',()=>{if(active?.zone===zone()||verifiedZone===zone())return;const browse=entry()?.phase==='open'||!!browsingZone;browsingZone=browse?zone():'';state=null;verifiedZone='';if(screen.open)screen.close();if(browse)areaNotice();refresh({block:!browse,force:true});});
   window.addEventListener('online',()=>refresh({block:entry()?.phase==='unavailable',force:true}));
   document.addEventListener('visibilitychange',()=>{if(document.hidden){if(active){sequence++;active.controller.abort();active=null;}}else foreground();});
   window.addEventListener('pageshow',e=>{if(e.persisted)foreground();});

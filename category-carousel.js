@@ -20,7 +20,7 @@ const behavior=()=>matchMedia('(prefers-reduced-motion: reduce)').matches?'auto'
 function center(b,mode=behavior()){programmatic=mode!=='auto';row.scrollTo({left:b.offsetLeft-(row.clientWidth-b.offsetWidth)/2,behavior:mode});}
 function mark(){for(const b of buttons)b.setAttribute('aria-pressed',String(b.classList.contains('active')));}
 row.addEventListener('click',e=>{const b=e.target.closest('.cat-btn');if(b){if(!selecting)center(b);mark();}});
-function settle(){clearTimeout(timer);if(touching)return;if(programmatic){programmatic=false;return;}const middle=row.scrollLeft+row.clientWidth/2;const nearest=buttons.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-middle)<Math.abs(a.offsetLeft+a.offsetWidth/2-middle)?b:a);if(nearest&&!nearest.classList.contains('active')){selecting=true;try{nearest.click();}finally{selecting=false;}}}
+function settle(){clearTimeout(timer);if(touching)return;if(programmatic){programmatic=false;return;}if(row.hidden)return;const available=buttons.filter(b=>!b.hidden);if(!available.length)return;const middle=row.scrollLeft+row.clientWidth/2;const nearest=available.reduce((a,b)=>Math.abs(b.offsetLeft+b.offsetWidth/2-middle)<Math.abs(a.offsetLeft+a.offsetWidth/2-middle)?b:a);if(nearest&&!nearest.classList.contains('active')){selecting=true;try{nearest.click();}finally{selecting=false;}}}
 const later=()=>{clearTimeout(timer);timer=setTimeout(settle,180);};
 row.addEventListener('pointerdown',()=>{touching=true;programmatic=false;clearTimeout(timer);},{passive:true});
 const release=()=>{if(touching){touching=false;later();}};

@@ -2,7 +2,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('n
 const {JSDOM}=require(process.env.SWIFT_JSDOM||'jsdom');
 const flush=()=>new Promise(r=>setImmediate(r));
 async function setup({storageFails=false}={}){
- const dom=new JSDOM('<html class="swift-design"><body><main id="appScreen"><button>Shop</button></main><dialog id="cart"></dialog></body></html>',{url:'https://swiftshopow.com/',runScripts:'outside-only',pretendToBeVisual:true});
+ const dom=new JSDOM('<html class="swift-design"><body><main id="appScreen"><div class="header"></div><button>Shop</button></main><dialog id="cart"></dialog></body></html>',{url:'https://swiftshopow.com/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window;await flush();const calls=[],timers=new Map(),intervals=[],stack=[];let next=0;
  w.setTimeout=(fn,ms)=>{timers.set(++next,{fn,ms});return next;};w.clearTimeout=id=>timers.delete(id);w.setInterval=fn=>intervals.push(fn);
  w.HTMLDialogElement.prototype.showModal=function(){this.open=true;stack.push(this.id);};
@@ -43,6 +43,11 @@ async function setup({storageFails=false}={}){
  f=await setup();f.calls[0].resolve({is_open:true});await flush();const cart=f.w.document.getElementById('cart');cart.showModal();
  f.w.dispatchEvent(new f.w.CustomEvent('swift-app-state',{detail:{isActive:false}}));assert.equal(f.stack.at(-1),'swiftAppEntry');
  f.w.dispatchEvent(new f.w.CustomEvent('swift-app-state',{detail:{isActive:true}}));f.calls.at(-1).resolve({is_open:true});await flush();assert.equal(cart.open,true,'resuming preserves an existing cart overlay');assert.equal(f.entry.open,false);f.close();
+ f=await setup();f.calls[0].resolve({is_open:true,zone_id:'orange-walk'});await flush();
+ f.w.SwiftRegions.zone='corozal';f.w.dispatchEvent(new f.w.Event('swift-region-change'));
+ assert.equal(f.entry.open,false,'district switch keeps browsing interactive while hours load');assert.equal(f.w.SwiftAppEntry.phase,'open');
+ f.calls.at(-1).fail();await flush();assert.equal(f.entry.open,false,'failed district check must not trap scrolling behind the startup dialog');
+ const retry=f.w.document.querySelector('.area-status button');assert.equal(retry.hidden,false);retry.click();f.calls.at(-1).resolve({is_open:false,zone_id:'corozal',message:'Closed for today'});await flush();assert.equal(f.closed.open,true,'authoritative closure still blocks orders');f.close();
  const css=fs.readFileSync(path.join(__dirname,'app-entry.css'),'utf8');assert.match(css,/dialog:not\(\[open\]\)/);
  const html=fs.readFileSync(path.join(__dirname,'index.html'),'utf8');assert.ok(html.indexOf('app-entry.js')<html.indexOf('<body'));assert.ok(!html.includes("classList.remove('swift-entry-loading')"),'DOMContentLoaded cannot prematurely reveal shopping UI');
  console.log('PASS startup/open/closed, foreground revalidation, top-layer ordering, cart preservation, stale-zone races, malformed responses, retry, timeout and blocked storage');

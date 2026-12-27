@@ -11,8 +11,8 @@ html.swift-design body #appScreen .header .swift-home-intro{grid-column:1/-1;dis
 #appScreen .swift-home-intro img{width:76px;height:76px;border-radius:18px;flex-shrink:0}
 html.swift-design body #swiftProductDetails .spd-scroll{padding:0!important;background:#fff!important}
 html.swift-design body #swiftProductDetails .spd-hero{display:flex!important;flex-direction:column!important;padding:0 20px 18px!important;background:#fff!important}
-html.swift-design body #swiftProductDetails .spd-photo{order:-1!important;position:relative!important;width:calc(100% + 40px)!important;max-width:none!important;margin:0 -20px 20px!important;padding:22px 24px 28px!important;background:#ff7900!important;border:0!important;border-radius:0 0 28px 28px!important;min-height:0!important;color:#222!important}
-html.swift-design body #swiftProductDetails .spd-photo img{height:clamp(185px,30dvh,280px)!important;width:100%!important;object-fit:contain!important;filter:drop-shadow(0 8px 10px #0002)}
+html.swift-design body #swiftProductDetails .spd-photo{order:-1!important;position:relative!important;width:calc(100% + 40px)!important;max-width:none!important;margin:0 -20px 20px!important;padding:22px 24px 28px!important;background:#fff!important;border:0!important;border-radius:0 0 28px 28px!important;min-height:0!important;color:#222!important}
+html.swift-design body #swiftProductDetails .spd-photo img{height:clamp(185px,30dvh,280px)!important;width:100%!important;object-fit:contain!important;filter:none}
 html.swift-design body #swiftProductDetails .spd-store{margin:0 0 6px!important;color:#666!important}
 html.swift-design body #swiftProductDetails #spdName{font-size:24px!important;line-height:1.2!important;margin:0 0 10px!important;color:#111!important}
 html.swift-design body #swiftProductDetails .spd-price{margin:0!important;color:#111!important}
@@ -28,3 +28,27 @@ html.swift-design body #appScreen .header #deliveryNotificationBell svg{color:#1
 html.swift-design body #appScreen .header .swift-home-intro{grid-row:2!important}
 html.swift-design body #appScreen .header .sd-header-balance{grid-column:1!important;grid-row:3!important;justify-self:start!important}
 html.swift-design body #appScreen .header .sd-header-group{grid-column:2!important;grid-row:3!important}
+
+/* Address and search sit below the device status area. */
+html.swift-design body #appScreen .header{background:#ffe0bf!important;margin-inline:calc(-1 * var(--sd-gutter,22px))!important;margin-bottom:18px!important;padding:calc(env(safe-area-inset-top,0px) + 26px) var(--sd-gutter,22px) 16px!important;gap:12px 10px!important;border-radius:0 0 24px 24px!important;box-shadow:0 -100px 0 #ffe0bf!important}
+html.swift-design body #appScreen .header .swift-home-intro{display:none!important}
+html.swift-design body #appScreen .header .swift-location-group{grid-column:1!important;grid-row:1!important;gap:2px!important}
+html.swift-design body #appScreen .header .header-saved-location{grid-template-columns:38px minmax(0,1fr)!important;column-gap:10px!important;min-height:40px!important}
+html.swift-design body #appScreen .header .home-customer-avatar{width:38px!important;height:38px!important;border:0!important}
+html.swift-design body #appScreen .header .swift-location-group .swift-region-bar{padding-left:48px!important}
+html.swift-design body #appScreen .header .header-saved-location>strong{font-size:15px!important;line-height:1.3!important}
+html.swift-design body #appScreen .header .header-saved-location>span:not(.home-customer-avatar){font-size:10px!important;line-height:1.2!important}
+html.swift-design body #appScreen .header #deliveryNotificationBell{position:relative!important;inset:auto!important;align-self:start!important;justify-self:end!important;width:42px!important;height:42px!important;min-height:42px!important;background:transparent!important;border:0!important;border-radius:50%!important;margin-top:4px!important}
+html.swift-design body #appScreen .header .hero-search-wrapper{display:flex!important;align-items:center!important;gap:8px!important;position:relative!important;grid-column:1/-1!important;grid-row:2!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;box-sizing:border-box!important}
+html.swift-design body #appScreen .header .hero-search-wrapper input{font-size:14px!important;min-height:44px!important;height:44px!important;background:#fff!important;border:0!important;border-radius:22px!important;box-shadow:none!important;padding-right:12px!important}
+html.swift-design body #appScreen .header .hero-search-wrapper .filter-btn{flex:0 0 42px!important;width:42px!important;min-width:42px!important;height:42px!important;border:0!important;background:#fff!important;border-radius:50%!important}
+html.swift-design body #appScreen .header :is(.sd-header-balance,.sd-header-group){min-height:32px!important;padding:6px 10px!important;background:#ffffffd9!important;border:0!important;font-size:10px!important}
+html.swift-design body #appScreen .categories .cat-btn[hidden]{display:none!important}
+html.swift-design body #appScreen #panel-general .categories[hidden]{display:none!important}
+html.swift-design body #appScreen .area-status{grid-column:1/-1!important;grid-row:4!important;font-size:12px;color:#684420;line-height:1.4;margin:0}
+html.swift-design body #appScreen .area-status[hidden]{display:none!important}
+@media(min-width:760px){html.swift-design body #appScreen .header{padding-top:26px!important}.header .hero-search-wrapper{max-width:720px!important}}
+
+html.swift-design body #appScreen .header .hero-search-box{background:#fff!important;border:0!important;border-radius:24px!important;min-height:44px!important;flex:1 1 auto!important;min-width:0!important;box-shadow:none!important}
+html.swift-design body #appScreen .header .area-status button{display:inline-flex;width:auto;min-height:44px;margin:0 0 0 8px;padding:8px 10px;border:0;border-radius:8px;background:#fff;color:#171717;font:600 12px system-ui}
+html.swift-design body #appScreen .header[data-compact-home]~.hero-section{display:block!important}
