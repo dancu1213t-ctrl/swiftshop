@@ -4,6 +4,9 @@
  let screen,message,area,state=null,verifiedZone='',active=null,sequence=0,browsingZone='',notice;
  const entry=()=>window.SwiftAppEntry;
  function zone(){try{return window.SwiftRegions?.zone||localStorage.getItem('swift-service-zone')||'orange-walk';}catch{return 'orange-walk';}}
+ const statusKey=area=>'swiftshop.public-hours.v1:'+area;
+ function cachedOpen(area){try{const value=JSON.parse(localStorage.getItem(statusKey(area))||'null');return value?.zone===area&&value.is_open===true&&Date.now()-value.at>=0&&Date.now()-value.at<300000;}catch{return false;}}
+ function saveStatus(area){try{localStorage.setItem(statusKey(area),JSON.stringify({zone:area,is_open:state.is_open,at:Date.now()}));}catch{}}
  function build(){
   if(screen)return;
   screen=document.createElement('dialog');screen.id='swiftClosedScreen';
@@ -46,22 +49,24 @@
     const data=result.data;
     if(!data||typeof data.is_open!=='boolean'||(data.zone_id&&data.zone_id!==current))throw new Error('Invalid availability response');
     state={is_open:data.is_open,message:typeof data.message==='string'&&data.message.trim()?data.message.slice(0,300):'We are closed right now. Please check back soon.'};
-    verifiedZone=current;browsingZone='';if(notice)notice.hidden=true;paint();
+    verifiedZone=current;saveStatus(current);browsingZone='';if(notice)notice.hidden=true;paint();
    }catch(error){
     if(id===sequence&&current===zone()){if(blocking)entry()?.unavailable();else if(browsing)areaNotice(true);}
    }finally{clearTimeout(deadline);if(id===sequence)active=null;}
   })();
   return request.promise;
  }
- function foreground(){if(!document.hidden)refresh({block:true,force:true});}
+ function foreground(){if(!document.hidden)refresh({block:true});}
+ function suspend(){if(active){sequence++;active.controller.abort();active=null;}}
  function start(){
-  build();refresh({block:true});
+  build();const current=zone();if(cachedOpen(current)){browsingZone=current;entry()?.settle('open');areaNotice();refresh({force:true});}else refresh({block:true});
   setInterval(()=>{if(!document.hidden&&entry()?.phase!=='unavailable')refresh();},5000);
   window.addEventListener('swift-region-change',()=>{if(active?.zone===zone()||verifiedZone===zone())return;const browse=entry()?.phase==='open'||!!browsingZone;browsingZone=browse?zone():'';state=null;verifiedZone='';if(screen.open)screen.close();if(browse)areaNotice();refresh({block:!browse,force:true});});
   window.addEventListener('online',()=>refresh({block:entry()?.phase==='unavailable',force:true}));
-  document.addEventListener('visibilitychange',()=>{if(document.hidden){if(active){sequence++;active.controller.abort();active=null;}}else foreground();});
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend();else foreground();});
   window.addEventListener('pageshow',e=>{if(e.persisted)foreground();});
-  window.addEventListener('swift-app-state',e=>{if(e.detail?.isActive)foreground();});
+  window.addEventListener('swift-app-state',e=>{if(e.detail?.isActive)foreground();else suspend();});
+  window.addEventListener('pagehide',suspend);
  }
  window.SwiftAvailability=Object.freeze({refresh});
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();

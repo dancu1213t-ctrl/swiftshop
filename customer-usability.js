@@ -42,7 +42,7 @@
    if(dx>=Math.min(96,window.innerWidth*.24)&&dx>dy*1.8&&performance.now()-g.at<1200)window.SwiftNavigation?.back();
   },{passive:true});
   document.addEventListener('touchcancel',reset,{passive:true});
-  document.addEventListener('visibilitychange',reset);window.addEventListener('blur',reset);
+  window.addEventListener('swift-region-change',reset);document.addEventListener('visibilitychange',reset);window.addEventListener('blur',reset);
  });
 })();
 

@@ -51,7 +51,7 @@
    if(g.locked&&g.pull>=threshold&&point&&point.clientY-g.y>=threshold&&page()===g.page&&allowed(event.target,g.page))reload();else reset();
   },{passive:true});
   document.addEventListener('touchcancel',reset,{passive:true});
-  document.addEventListener('visibilitychange',reset);window.addEventListener('blur',reset);
+  window.addEventListener('swift-region-change',reset);document.addEventListener('visibilitychange',reset);window.addEventListener('blur',reset);
  }
  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init,{once:true});else init();
 })();
