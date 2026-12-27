@@ -1,0 +1,30 @@
+/* Compact year-round home header and product overview. */
+html.swift-design body #appScreen .header{position:relative!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-rows:auto!important;gap:12px!important;background:#f6f4ef!important;background-image:none!important;color:#151515!important;border-radius:0 0 20px 20px!important;padding:18px 20px!important;min-height:0!important;height:auto!important;overflow:visible!important;margin:0 0 16px!important;text-align:left!important}
+html.swift-design body #appScreen .header::before,html.swift-design body #appScreen .header::after{content:none!important}
+html.swift-design body #appScreen .header>.sd-brand,html.swift-design body #appScreen .header>p{display:none!important}
+html.swift-design body #appScreen .header .header-saved-location{position:static!important;grid-column:1!important;grid-row:1!important;color:#171717!important;margin:0!important;padding:0!important;min-height:44px!important;background:transparent!important;max-width:100%!important}
+html.swift-design body #appScreen .header .header-saved-location span{color:#62635f!important}
+html.swift-design body #appScreen .header :is(.sd-header-balance,.sd-header-group){position:static!important;grid-row:auto!important;grid-column:auto!important;margin:0!important;min-height:38px!important;padding:8px 12px!important;border:1px solid #deded8!important;border-radius:20px!important;background:#fff!important;color:#191919!important;font-size:11px!important;box-shadow:none!important;width:auto!important}
+html.swift-design body #appScreen .header .swift-home-intro{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:18px;padding:10px 0 6px}
+#appScreen .swift-home-intro h2{font-size:24px;line-height:1.15;letter-spacing:-.7px;margin:0 0 8px;color:#171717}
+#appScreen .swift-home-intro p{font-size:13px;line-height:1.45;color:#676660;margin:0;max-width:220px}
+#appScreen .swift-home-intro img{width:76px;height:76px;border-radius:18px;flex-shrink:0}
+html.swift-design body #swiftProductDetails .spd-scroll{padding:0!important;background:#fff!important}
+html.swift-design body #swiftProductDetails .spd-hero{display:flex!important;flex-direction:column!important;padding:0 20px 18px!important;background:#fff!important}
+html.swift-design body #swiftProductDetails .spd-photo{order:-1!important;position:relative!important;width:calc(100% + 40px)!important;max-width:none!important;margin:0 -20px 20px!important;padding:22px 24px 28px!important;background:#ff7900!important;border:0!important;border-radius:0 0 28px 28px!important;min-height:0!important;color:#222!important}
+html.swift-design body #swiftProductDetails .spd-photo img{height:clamp(185px,30dvh,280px)!important;width:100%!important;object-fit:contain!important;filter:drop-shadow(0 8px 10px #0002)}
+html.swift-design body #swiftProductDetails .spd-store{margin:0 0 6px!important;color:#666!important}
+html.swift-design body #swiftProductDetails #spdName{font-size:24px!important;line-height:1.2!important;margin:0 0 10px!important;color:#111!important}
+html.swift-design body #swiftProductDetails .spd-price{margin:0!important;color:#111!important}
+html.swift-design body #swiftProductDetails [data-price]{color:#111!important;font-size:23px!important}
+html.swift-design body #swiftProductDetails .spd-copy{padding:0 20px 22px!important;background:#fff!important}
+html.swift-design body #swiftProductDetails [data-add]{background:#111!important;color:#fff!important;border-radius:12px!important;min-height:50px!important}
+@media(min-width:760px){html.swift-design body #appScreen .header{padding:22px 28px!important}.swift-home-intro{max-width:650px}.swift-home-intro img{margin-left:24px}}
+html.swift-design body #appScreen .header{box-shadow:none!important}
+html.swift-design body #appScreen .header .header-saved-location>strong,html.swift-design body #appScreen .header .swift-location-group #swiftRegionName{color:#171717!important}
+html.swift-design body #appScreen .header .header-saved-location>span:not(.home-customer-avatar){color:#64645e!important}
+html.swift-design body #appScreen .header #deliveryNotificationBell{grid-column:2!important;grid-row:1!important;background:transparent!important;color:#171717!important;border:1px solid #dcdcd6!important;box-shadow:none!important}
+html.swift-design body #appScreen .header #deliveryNotificationBell svg{color:#171717!important;stroke:#171717!important}
+html.swift-design body #appScreen .header .swift-home-intro{grid-row:2!important}
+html.swift-design body #appScreen .header .sd-header-balance{grid-column:1!important;grid-row:3!important;justify-self:start!important}
+html.swift-design body #appScreen .header .sd-header-group{grid-column:2!important;grid-row:3!important}
