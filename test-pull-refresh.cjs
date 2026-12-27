@@ -30,6 +30,7 @@ async function setup(){
  const dialog=f.w.document.createElement('dialog');dialog.open=true;f.w.document.body.append(dialog);f.swipe();f.flush();assert.equal(f.reloads(),0,'sheets must keep their own gestures');dialog.remove();
  f.fire('touchstart',160,100);f.fire('touchmove',160,230);f.fire('touchcancel',160,230);f.fire('touchend',160,230);f.flush();assert.equal(f.reloads(),0);
  f.fire('touchstart',160,100);f.fire('touchmove',160,230,'surface',2);f.fire('touchend',160,230);f.flush();assert.equal(f.reloads(),0);
+ f.w.document.documentElement.classList.add('swift-search-page');assert.equal(f.swipe().defaultPrevented,false,'search gestures must not start pull refresh');f.flush();assert.equal(f.reloads(),0);f.w.document.documentElement.classList.remove('swift-search-page');
  assert.equal(f.swipe().defaultPrevented,true);assert.match(f.w.document.getElementById('swiftPullRefresh').textContent,/Refreshing/);f.flush();assert.equal(f.reloads(),1);
  f.swipe();f.flush();assert.equal(f.reloads(),1,'reload must be single-shot');assert.equal(f.w.localStorage.getItem('swiftshop.cart-draft.v1:customer'),'saved-cart');f.w.close();
  f=await setup();f.navigator.onLine=false;f.swipe();assert.match(f.w.document.getElementById('swiftPullRefresh').textContent,/offline/);f.flush();assert.equal(f.reloads(),0);f.w.close();

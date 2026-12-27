@@ -7,7 +7,7 @@
  const busy=()=>!!window.swiftOrderSending||document.documentElement.dataset.swiftOperationBusy==='true';
  const page=()=>document.querySelector('.shop-active-page')||document.getElementById('appScreen');
  function allowed(target,current){
-  if(!current||!browsing.has(current.id)||current.hidden||current.inert||getComputedStyle(current).display==='none'||document.querySelector('dialog[open]')||busy()||document.documentElement.classList.contains('swift-entry-loading'))return false;
+  if(document.documentElement.classList.contains('swift-search-page')||!current||!browsing.has(current.id)||current.hidden||current.inert||getComputedStyle(current).display==='none'||document.querySelector('dialog[open]')||busy()||document.documentElement.classList.contains('swift-entry-loading'))return false;
   if(target.closest(excluded)||!current.contains(target))return false;
   for(let n=target;n&&n!==current.parentElement;n=n.parentElement){
    if(n.scrollTop>1)return false;
