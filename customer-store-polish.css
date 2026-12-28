@@ -32,3 +32,6 @@ html.swift-design body #merchantStorePage.shop-active-page .store-header-actions
 html.swift-design body #merchantStorePage.shop-active-page .store-header-actions .store-header-save:disabled{opacity:.7!important}
 .store-favourites-status{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
 @media(prefers-reduced-motion:reduce){html.swift-design body #merchantStorePage.shop-active-page .store-header-actions .store-header-save,html.swift-design body #merchantStorePage.shop-active-page .store-header-actions .store-header-save>.store-save-icon{transition:none!important}}
+
+
+.district-check-hint,.district-recipient-pin p{font-size:13px;line-height:1.5;color:#626862;margin:12px 0}.district-recipient-pin{margin:12px 0}.district-recipient-pin button{width:100%;min-height:44px}

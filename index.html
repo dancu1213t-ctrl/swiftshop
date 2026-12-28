@@ -15,9 +15,9 @@ html.swift-entry-loading #authScreen{animation:none!important;transition:none!im
 <link rel="preload" href="customer-auth.js?v=age20261211" as="script">
 <link rel="preload" href="app-design.js?v=smooth20261111" as="script">
 <link rel="preload" href="app-quality.js?v=readiness20261220" as="script">
-<script src="customer-usability.js?v=heart20261227" defer></script>
+<script src="customer-usability.js?v=districtgate20261227" defer></script>
 <link rel="stylesheet" href="pull-refresh.css?v=20261221">
-<script src="pull-refresh.js?v=heart20261227" defer></script>
+<script src="pull-refresh.js?v=districtgate20261227" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
 <link rel="stylesheet" href="swiftpay.css?v=funds20261112">
 <script src="product-filters.js?v=store-scope20261027"></script><script src="customer-search.js?v=20261222"></script><script src="customer-vitals.js?v=20261222"></script>
@@ -6744,7 +6744,7 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=heart20261227"></script>
+<script defer src="release-health.js?v=districtgate20261227"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
@@ -7736,8 +7736,8 @@ html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-
 window.readGiftOrder=function(){
  if(!document.getElementById('giftEnabled').checked)return null;
  const get=id=>document.getElementById(id).value.trim();
- const gift={name:get('giftName'),phone:get('giftPhone'),address:get('giftAddress'),message:get('giftMessage'),call:document.getElementById('giftCall').checked};
- let error='';if(!gift.name)error='Please enter the recipient’s name.';else if(gift.phone.replace(/\D/g,'').length<7||gift.phone.replace(/\D/g,'').length>15)error='Please enter a valid recipient phone number.';else if(gift.address.length<8)error='Please enter a complete recipient delivery address.';else if(!document.getElementById('giftAreaConfirmed').checked)error='Please confirm the delivery area is the recipient’s area.';else if(document.getElementById('paymentMethod').value==='Cash on Delivery')error='Choose a sender-paid payment method for this gift.';
+ const gift={name:get('giftName'),phone:get('giftPhone'),address:get('giftAddress'),coordinates:window.SwiftDistrictCheckout?.recipientCoordinates()||'',message:get('giftMessage'),call:document.getElementById('giftCall').checked};
+ let error='';if(!gift.name)error='Please enter the recipient’s name.';else if(gift.phone.replace(/\D/g,'').length<7||gift.phone.replace(/\D/g,'').length>15)error='Please enter a valid recipient phone number.';else if(gift.address.length<8)error='Please enter a complete recipient delivery address.';else if(!gift.coordinates)error='Please pin the recipient’s exact delivery address.';else if(!document.getElementById('giftAreaConfirmed').checked)error='Please confirm the delivery area is the recipient’s area.';else if(document.getElementById('paymentMethod').value==='Cash on Delivery')error='Choose a sender-paid payment method for this gift.';
  document.getElementById('giftError').textContent=error;if(error){document.getElementById('giftFields').scrollIntoView({block:'center'});return false;}return gift;
 };
 document.addEventListener('DOMContentLoaded',()=>{
@@ -7895,6 +7895,8 @@ if(current.remote?.phase==='cancelled'){node('cloTitle').textContent='Order canc
   const account=scope();
   const promise=(async()=>{
    if(new TextEncoder().encode(JSON.stringify(record.snapshot)).length>40000)throw Error('Order details are too long. Please shorten your notes.');
+   if(!window.SwiftDistrictCheckout&&record.snapshot.items?.length&&!record.snapshot.courier_service&&!record.snapshot.pickup_service)throw Error('Update SwiftShop before checking your delivery district.');
+   try{await window.SwiftDistrictCheckout?.validate(record.snapshot);}catch(error){error.swiftDistrictBlocked=true;throw error;}
    const {data,error}=await customerDataClient.rpc('create_customer_tracking',{p_id:record.id,p_token:record.token,p_snapshot:record.snapshot}).abortSignal(AbortSignal.timeout(10000));
    if(error)throw error;
    if(!data||data.id!==record.id)throw Error('SwiftShop did not confirm receipt. Please retry.');
@@ -8599,14 +8601,14 @@ window.switchToggle=function(button){
 <label class="gift-toggle"><span class="gift-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3M16 5a3 3 0 0 1 0 6M18 14a5 5 0 0 1 3 4v3"/></svg></span><span class="gift-toggle-copy"><strong>Group order</strong><small>One checkout. Everyone’s order, clearly labeled.</small></span><input id="groupEnabled" type="checkbox" aria-controls="groupFields" aria-expanded="false"><span class="gift-switch" aria-hidden="true"></span></label>
 <div id="groupFields" hidden><p class="group-intro">Add everyone’s items to your cart first, then assign the quantities below. Use one delivery address; the host arranges payment.</p><p id="groupSummary" aria-live="polite"></p><div id="groupPeople"></div><button id="groupAddPerson" type="button" class="group-secondary">+ Add person</button><p id="groupError" role="status"></p></div></section>
 <section class="gift-card" aria-label="Gift delivery">
- <label class="gift-toggle"><span class="gift-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13"/><path d="M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg></span><span class="gift-toggle-copy"><strong>Send as a gift</strong><small>A thoughtful surprise, delivered to their door.</small></span><input id="giftEnabled" type="checkbox" aria-controls="giftFields" aria-expanded="false"><span class="gift-switch" aria-hidden="true"></span></label>
+ <label class="gift-toggle"><span class="gift-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13"/><path d="M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg></span><span class="gift-toggle-copy"><strong>Ordering for someone else</strong><small>Send to a friend in their district. You pay.</small></span><input id="giftEnabled" type="checkbox" aria-controls="giftFields" aria-expanded="false"><span class="gift-switch" aria-hidden="true"></span></label>
  <div id="giftFields" hidden>
   <div class="gift-pair"><label>Recipient’s name<input id="giftName" maxlength="100" autocomplete="off" placeholder="Who is this for?"></label><label>Recipient’s phone<input id="giftPhone" type="tel" maxlength="30" autocomplete="off" placeholder="e.g. 6000 1234"></label></div>
   <label>Recipient’s delivery address<textarea id="giftAddress" rows="2" maxlength="400" placeholder="Street, house details, town and a nearby landmark"></textarea></label>
   <label>Gift message <span class="gift-optional">Optional</span><textarea id="giftMessage" rows="3" maxlength="300" placeholder="Write a little something to brighten their day…"></textarea></label>
   <label class="gift-check"><input id="giftCall" type="checkbox" checked>Call the recipient on arrival</label>
   <div class="gift-note">You’re the sender and payer. SwiftShop will confirm payment with you. Your saved profile and address stay unchanged.</div>
-  <label class="gift-check"><input id="giftAreaConfirmed" type="checkbox">I’ve selected the recipient’s delivery area.</label>
+  <label class="gift-check"><input id="giftAreaConfirmed" type="checkbox">I’ve confirmed the recipient’s local delivery pin.</label>
   <div id="giftReview" class="gift-review" aria-live="polite"></div>
   <p id="giftError" role="status"></p>
  </div>
@@ -10050,17 +10052,17 @@ async function render() {
 
     const deliverySelect = document.getElementById("deliveryZoneSelect");
     const selectedValue = deliverySelect?.value;
-    if (gift && !selectedValue) {
+    if (gift && !gift.coordinates) {
       alert("Please select the recipient's delivery area");
       return;
     }
     // Normal checkout uses the delivery pin already selected in the cart.
-    const deliveryZone = gift ? selectedValue : (window.lastCartZone || "Pinned location");
+    const deliveryZone = gift ? (selectedValue||window.SwiftRegions?.zone) : (window.lastCartZone || "Pinned location");
     const deliveryFee = getCartDeliveryFee();
     const platformFee = PLATFORM_FEE;
     const itemsTotal = total;
     const grandTotal = Math.round((itemsTotal + deliveryFee + platformFee + tipAmount)*100)/100;
-    const customerCoords = gift ? gift.address : window.lastCartCoords || "18.0777,-88.5667";
+    const customerCoords = gift ? gift.coordinates : window.lastCartCoords || "18.0777,-88.5667";
 
     // The authenticated booking RPC validates available funds atomically and reuses
     // the existing reservation on retries. A cached wallet must not reject it first.
@@ -10229,6 +10231,7 @@ async function render() {
       window.dispatchEvent(new CustomEvent('swift-order-submitted',{detail:{id,snapshot}}));
       return id;
     } catch(error) {
+      if(error?.swiftDistrictBlocked){if(orderStatus)orderStatus.textContent=error.message+' Your cart is saved.';return null;}
       if(/insufficient|not enough.*(?:balance|funds|credit)/i.test(error?.message||'')){
         let balanceFresh=false;
         try{await window.SwiftPay?.refresh();balanceFresh=true;}catch{}
@@ -14166,9 +14169,10 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 .add-check-exclusive{animation-duration:.4s!important}
 #customerRidePanel .cr-ride-option{min-width:0;white-space:normal}
 </style>
-<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=shared20261227"><script src="store-onboarding.js?v=categories20261212"></script><script src="store-data.js?v=areas20261226"></script><script src="customer-regions.js?v=shared20261227"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
+<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=shared20261227"><script src="store-onboarding.js?v=categories20261212"></script><script src="store-data.js?v=areas20261226"></script><script src="customer-regions.js?v=districtgate20261227"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
-<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=gold20261223"><script src="customer-shopping.js?v=20261222"></script><link rel="stylesheet" href="customer-permissions.css?v=20261223"><script src="customer-permissions.js?v=20261223"></script><link rel="stylesheet" href="credit-purchase.css?v=20261223"><script src="credit-purchase.js?v=20261223"></script><script src="store-favourites.js?v=heart20261227"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=labels20261227"></script></body>
+<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=gold20261223"><script src="customer-shopping.js?v=20261222"></script><link rel="stylesheet" href="customer-permissions.css?v=20261223"><script src="customer-permissions.js?v=20261223"></script><link rel="stylesheet" href="credit-purchase.css?v=20261223"><script src="credit-purchase.js?v=20261223"></script><script src="store-favourites.js?v=districtgate20261227"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=labels20261227"></script>
+</body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
 
 <link rel="stylesheet" href="home-offer-cards.css?v=20261009">
@@ -14257,13 +14261,13 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <script src="image-banners.js?v=priority20261222"></script>
 
 <link rel="stylesheet" href="storefront-layout.css?v=cart-info20261106b">
-<script src="storefront-layout.js?v=heart20261227"></script>
+<script src="storefront-layout.js?v=districtgate20261227"></script>
 
 <link rel="stylesheet" href="home-store-cards.css?v=portal-ui20261031">
 <script src="home-store-cards.js?v=mouse20261201"></script>
 <link rel="stylesheet" href="commerce-ui.css?v=gallery20261101">
 
-<script src="store-entrance.js?v=heart20261227"></script>
+<script src="store-entrance.js?v=districtgate20261227"></script>
 
 <link rel="stylesheet" href="customer-commerce-polish.css?v=notifications20261101">
 
@@ -14343,6 +14347,8 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="customer-home-refresh.css?v=shared20261227"><script src="customer-home-refresh.js?v=shared20261227" defer></script>
 
-<link rel="stylesheet" href="customer-search-page.css?v=heart20261227"><script src="customer-search-page.js?v=heart20261227" defer></script>
+<link rel="stylesheet" href="customer-search-page.css?v=districtgate20261227"><script src="customer-search-page.js?v=districtgate20261227" defer></script>
 
-<link rel="stylesheet" href="customer-store-polish.css?v=heart20261227">
+<link rel="stylesheet" href="customer-store-polish.css?v=districtgate20261227">
+
+<script src="checkout-district.js?v=districtgate20261227" defer></script>
