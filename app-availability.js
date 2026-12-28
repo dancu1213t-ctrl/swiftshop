@@ -40,6 +40,7 @@
   const request={zone:current,controller,promise:null};active=request;
   request.promise=(async()=>{
    const deadline=setTimeout(()=>controller.abort(),10000);
+   const browseDeadline=setTimeout(()=>{if(id===sequence&&current===zone()&&blocking&&entry()?.phase==='checking'){browsingZone=current;entry()?.settle('open');areaNotice();}},1500);
    try{
     const client=typeof customerDataClient!=='undefined'?customerDataClient:window.supabaseClient;
     if(!client?.rpc)throw new Error('Availability client is not ready');
@@ -51,8 +52,8 @@
     state={is_open:data.is_open,message:typeof data.message==='string'&&data.message.trim()?data.message.slice(0,300):'We are closed right now. Please check back soon.'};
     verifiedZone=current;saveStatus(current);browsingZone='';if(notice)notice.hidden=true;paint();
    }catch(error){
-    if(id===sequence&&current===zone()){if(blocking)entry()?.unavailable();else if(browsing)areaNotice(true);}
-   }finally{clearTimeout(deadline);if(id===sequence)active=null;}
+    if(id===sequence&&current===zone()){if(browsingZone===current||browsing)areaNotice(true);else if(blocking)entry()?.unavailable();}
+   }finally{clearTimeout(deadline);clearTimeout(browseDeadline);if(id===sequence)active=null;}
   })();
   return request.promise;
  }

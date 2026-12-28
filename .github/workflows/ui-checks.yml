@@ -22,7 +22,7 @@ jobs:
       - name: Service area switching and storefront cache
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
-        run: node test-district-reopen.cjs && node test-service-area-switch.cjs && node test-store-data-cache.cjs && node test-delivery-area-pin.cjs && node test-area-catalogue-race.cjs
+        run: node test-cold-start.cjs && node test-district-reopen.cjs && node test-service-area-switch.cjs && node test-store-data-cache.cjs && node test-delivery-area-pin.cjs && node test-area-catalogue-race.cjs
       - name: Customer lifecycle and critical overlay regressions
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom

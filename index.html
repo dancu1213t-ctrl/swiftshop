@@ -15,9 +15,9 @@ html.swift-entry-loading #authScreen{animation:none!important;transition:none!im
 <link rel="preload" href="customer-auth.js?v=age20261211" as="script">
 <link rel="preload" href="app-design.js?v=smooth20261111" as="script">
 <link rel="preload" href="app-quality.js?v=readiness20261220" as="script">
-<script src="customer-usability.js?v=districtgate20261227" defer></script>
+<script src="customer-usability.js?v=coldstart20261227" defer></script>
 <link rel="stylesheet" href="pull-refresh.css?v=20261221">
-<script src="pull-refresh.js?v=districtgate20261227" defer></script>
+<script src="pull-refresh.js?v=coldstart20261227" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
 <link rel="stylesheet" href="swiftpay.css?v=funds20261112">
 <script src="product-filters.js?v=store-scope20261027"></script><script src="customer-search.js?v=20261222"></script><script src="customer-vitals.js?v=20261222"></script>
@@ -6744,11 +6744,12 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=districtgate20261227"></script>
+<script defer src="release-health.js?v=coldstart20261227"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
 <style id="customer-only-mode">#adminMenuButton,#adminScreen,#adminLoginBox,.po-admin-entry,[onclick="openAdminPortal()"],[onclick="openAdminLogin()"]{display:none!important}</style><style>.swift-runner-rating{display:inline-flex;vertical-align:middle;margin-left:10px;font:700 12px Manrope,system-ui,sans-serif;line-height:1.6;color:#9a4e18;background:#fff1e4;border:1px solid #f1dcc8;border-radius:20px;padding:3px 9px;white-space:nowrap}</style><link rel="stylesheet" href="map-landmarks.css?v=customer-dark20261213"><link rel="stylesheet" href="customer-live-maps.css?v=customer-dark20261213"><script src="map-landmarks-data.js?v=customer-dark20261213"></script><script src="map-landmarks.js?v=storepins20261213"></script><script src="customer-live-maps.js?v=customer-dark20261213"></script><script src="shared-map-features.js?v=storepins20261213"></script>
+<script src="catalogue-snapshot.js?v=coldstart20261227"></script>
 </head>
 
 <body><script src="swift-launch.js?v=clean20261227"></script>
@@ -8714,7 +8715,7 @@ window.switchToggle=function(button){
   window.addEventListener('swift-store-publication-changed',()=>{catalogueScopes.clear();catalogueRead=null;catalogueReadUntil=0;});
   function readActiveCatalogue(){
     if(catalogueRead&&Date.now()<catalogueReadUntil)return catalogueRead;catalogueReadUntil=Date.now()+5000;
-    const task=(async()=>{await window.SwiftRegions?.ready;const regions=window.SwiftRegions,general=['Snack','Drink','Household','Hygiene','Vegetables','Treats'];
+    const task=(async()=>{if(document.readyState==='loading')await new Promise(resolve=>document.addEventListener('DOMContentLoaded',resolve,{once:true}));await window.SwiftRegions?.ready;const regions=window.SwiftRegions,general=['Snack','Drink','Household','Hygiene','Vegetables','Treats'];
       const selectedGeneral=general.filter(category=>!regions||regions.allowed(category));const common=selectedGeneral.length?scopedCatalogue('general',()=>customerDataClient.from('products').select('id,name,category,price,was,subcategory,description,tags,catalog_details').ilike('active','yes').in('category',selectedGeneral)):Promise.resolve({data:[]});
       const categories=regions?.stores.filter(r=>regions.allowed(r.category)&&!general.includes(r.category)).map(r=>r.category)||[];
       const zone=regions?.zone||'orange-walk',key=zone+':'+categories.join(',');
@@ -8722,11 +8723,19 @@ window.switchToggle=function(button){
       const results=await Promise.all([common,local]);const error=results.find(r=>r.error)?.error;if(error)return{data:[],error,zone};const data=results.flatMap(r=>r.data||[]).map(r=>({...r,image:window.SwiftProductImages?.reference(r.id)||''}));const allowed=new Set([...selectedGeneral,...categories]);return{data:regions?data.filter(p=>allowed.has(p.category)||zone==='orange-walk'&&regions.allowed(p.category)):data,error:null,zone};})();
     catalogueRead=task;task.then(result=>{if(catalogueRead===task){if(result.error){catalogueRead=null;catalogueReadUntil=0;}else catalogueReadUntil=Date.now()+5000;}},()=>{if(catalogueRead===task){catalogueRead=null;catalogueReadUntil=0;}});return task;
   }
-  async function getProducts() {
-    window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='loading'}}));
+  const catalogueBackground=new Map();
+  async function getProducts({fresh=false,background=false}={}) {
+    const previewArea=window.SwiftRegions?.zone||window.SwiftCatalogueSnapshots?.area()||'orange-walk',preview=window.SwiftCatalogueSnapshots?.read(previewArea);
+    if(!fresh&&preview?.length){
+      window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='ready',cached:true,zone:previewArea}}));
+      if(!catalogueBackground.has(previewArea)){const refresh=getProducts({fresh:true,background:true}).then(products=>{if(previewArea!==(window.SwiftRegions?.zone||'orange-walk')||!products?.length)return;allProducts=products;if(!document.documentElement.classList.contains('shop-page-open')){const q=document.getElementById('searchInput')?.value;if(q)window.handleSearchInput?.(q);else window.render?.();}window.updateCategoryStatusDots?.();}).catch(()=>{}).finally(()=>catalogueBackground.delete(previewArea));catalogueBackground.set(previewArea,refresh);}
+      return preview;
+    }
+    if(!background)window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='loading'}}));
     let data,error,scope;const requestedArea=window.SwiftRegions?.zone||'orange-walk';
     try {({data,error,zone:scope}=await readActiveCatalogue());if(scope&&scope!==(window.SwiftRegions?.zone||'orange-walk'))return getProducts();}
     catch(e){if(requestedArea!==(window.SwiftRegions?.zone||'orange-walk'))return getProducts();error=e;}
+    if(error&&preview?.length){window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='ready',cached:true,zone:previewArea}}));return preview;}
     if(error){console.warn('Catalogue load failed:',error.message||String(error));window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='error'}}));return [];}
     window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState=data?.length?'ready':'empty'}}));
     const products=(data||[]).filter(window.swiftMobileItemAllowed).map(r => ({
@@ -8738,7 +8747,7 @@ window.switchToggle=function(button){
       was: r.was ? Number(r.was) : null,
       subcategory: r.subcategory || "Items",
       description:r.description||"",tags:r.tags||[],catalog_details:r.catalog_details||{},active:'yes'
-    }));window.SwiftStoreData?.primeProducts(products,window.SwiftRegions?.stores.filter(r=>window.SwiftRegions.allowed(r.category)).map(r=>r.category)||[]);return products;
+    }));window.SwiftCatalogueSnapshots?.remember(previewArea,products);window.SwiftStoreData?.primeProducts(products,window.SwiftRegions?.stores.filter(r=>window.SwiftRegions.allowed(r.category)).map(r=>r.category)||[]);return products;
   }
 
   async function checkUser(phone) {
@@ -14169,9 +14178,9 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 .add-check-exclusive{animation-duration:.4s!important}
 #customerRidePanel .cr-ride-option{min-width:0;white-space:normal}
 </style>
-<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=shared20261227"><script src="store-onboarding.js?v=categories20261212"></script><script src="store-data.js?v=areas20261226"></script><script src="customer-regions.js?v=districtgate20261227"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
+<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=shared20261227"><script src="store-onboarding.js?v=categories20261212"></script><script src="store-data.js?v=areas20261226"></script><script src="customer-regions.js?v=coldstart20261227"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
-<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=gold20261223"><script src="customer-shopping.js?v=20261222"></script><link rel="stylesheet" href="customer-permissions.css?v=20261223"><script src="customer-permissions.js?v=20261223"></script><link rel="stylesheet" href="credit-purchase.css?v=20261223"><script src="credit-purchase.js?v=20261223"></script><script src="store-favourites.js?v=districtgate20261227"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=labels20261227"></script>
+<link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=gold20261223"><script src="customer-shopping.js?v=20261222"></script><link rel="stylesheet" href="customer-permissions.css?v=20261223"><script src="customer-permissions.js?v=20261223"></script><link rel="stylesheet" href="credit-purchase.css?v=20261223"><script src="credit-purchase.js?v=20261223"></script><script src="store-favourites.js?v=coldstart20261227"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=labels20261227"></script>
 </body>
 </html><link rel="stylesheet" href="completion-codes.css?v=paymentqr20261010"><script src="completion-libs.js?v=qr1"></script><script src="completion-codes.js?v=pricing20261105"></script><script src="swiftpay.js?v=wallet20261129b"></script><script src="swiftpay-admin.js?v=admin-recovery20261026"></script>
 
@@ -14261,13 +14270,13 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 <script src="image-banners.js?v=priority20261222"></script>
 
 <link rel="stylesheet" href="storefront-layout.css?v=cart-info20261106b">
-<script src="storefront-layout.js?v=districtgate20261227"></script>
+<script src="storefront-layout.js?v=coldstart20261227"></script>
 
 <link rel="stylesheet" href="home-store-cards.css?v=portal-ui20261031">
 <script src="home-store-cards.js?v=mouse20261201"></script>
 <link rel="stylesheet" href="commerce-ui.css?v=gallery20261101">
 
-<script src="store-entrance.js?v=districtgate20261227"></script>
+<script src="store-entrance.js?v=coldstart20261227"></script>
 
 <link rel="stylesheet" href="customer-commerce-polish.css?v=notifications20261101">
 
@@ -14325,7 +14334,7 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="desktop-responsive.css?v=wide20261201b">
 
-<link rel="stylesheet" href="app-availability.css?v=shared20261227"><script src="app-availability.js?v=shared20261227"></script>
+<link rel="stylesheet" href="app-availability.css?v=shared20261227"><script src="app-availability.js?v=coldstart20261227"></script>
 
 <link rel="stylesheet" href="category-image-buttons.css?v=locked20261212b">
 
@@ -14347,8 +14356,8 @@ html.swift-design body #appScreen #merchantBannerSlider .banner-copy button{font
 
 <link rel="stylesheet" href="customer-home-refresh.css?v=shared20261227"><script src="customer-home-refresh.js?v=shared20261227" defer></script>
 
-<link rel="stylesheet" href="customer-search-page.css?v=districtgate20261227"><script src="customer-search-page.js?v=districtgate20261227" defer></script>
+<link rel="stylesheet" href="customer-search-page.css?v=coldstart20261227"><script src="customer-search-page.js?v=coldstart20261227" defer></script>
 
-<link rel="stylesheet" href="customer-store-polish.css?v=districtgate20261227">
+<link rel="stylesheet" href="customer-store-polish.css?v=coldstart20261227">
 
-<script src="checkout-district.js?v=districtgate20261227" defer></script>
+<script src="checkout-district.js?v=coldstart20261227" defer></script>
