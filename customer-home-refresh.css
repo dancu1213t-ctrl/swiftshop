@@ -30,7 +30,7 @@ html.swift-design body #appScreen .header .sd-header-balance{grid-column:1!impor
 html.swift-design body #appScreen .header .sd-header-group{grid-column:2!important;grid-row:3!important}
 
 /* Address and search sit below the device status area. */
-html.swift-design body #appScreen .header{background:#ffd099!important;margin-inline:calc(-1 * var(--sd-gutter,22px))!important;margin-bottom:18px!important;padding:calc(env(safe-area-inset-top,0px) + 26px) var(--sd-gutter,22px) 16px!important;gap:12px 10px!important;border-radius:0 0 24px 24px!important;box-shadow:0 -100px 0 #ffd099!important}
+html.swift-design body #appScreen .header{background:#ff7900!important;margin-inline:calc(-1 * var(--sd-gutter,22px))!important;margin-bottom:18px!important;padding:calc(env(safe-area-inset-top,0px) + 26px) var(--sd-gutter,22px) 16px!important;gap:12px 10px!important;border-radius:0 0 24px 24px!important;box-shadow:0 -100px 0 #ff7900!important}
 html.swift-design body #appScreen .header .swift-home-intro{display:none!important}
 html.swift-design body #appScreen .header .swift-location-group{grid-column:1!important;grid-row:1!important;gap:2px!important}
 html.swift-design body #appScreen .header .header-saved-location{grid-template-columns:38px minmax(0,1fr)!important;column-gap:10px!important;min-height:40px!important}
@@ -55,3 +55,7 @@ html.swift-design body #appScreen .header[data-compact-home]~.hero-section{displ
 
 html.swift-design body #appScreen #panel-general#panel-general .categories[hidden],html.swift-design body #appScreen #panel-general#panel-general .cat-btn[hidden]{display:none!important}
 html.swift-design body #appScreen .store-navigation-wrapper:has(#panel-general .categories[hidden]){display:none!important}
+
+/* Strong SwiftShop orange with dark, readable header labels. */
+html.swift-design:not(.swift-search-page) body #appScreen .header .header-saved-location span{color:#3b240f!important}
+html.swift-design:not(.swift-search-page) body #appScreen .header .area-status{color:#3b240f!important}
