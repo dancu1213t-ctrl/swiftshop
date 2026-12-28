@@ -1,0 +1,24 @@
+{
+  "environment": "Node v24.13.0; JSDOM synthetic workloads, not physical-device profiling",
+  "images": {
+    "entries": 96,
+    "encodedCharacters": 17282112,
+    "requests": 96
+  },
+  "motion": {
+    "detachedCardsRetained": 200
+  },
+  "maps": {
+    "markersCreatedFor32FeaturesAnd30IdleEvents": 992
+  },
+  "wallet": {
+    "rpcReadsFor12ConcurrentRefreshes": 12
+  },
+  "scanner": {
+    "decoderPassesAt60HzForOneSecond": 61
+  },
+  "viewport": {
+    "styleWritesFor240UnchangedViewportEvents": 241
+  },
+  "harnessElapsedMs": 171.3
+}

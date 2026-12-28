@@ -1,8 +1,10 @@
 (() => {
  'use strict';
  const topDialog=()=>document.activeElement?.closest?.('dialog[open]')||[...document.querySelectorAll('dialog[open]')].at(-1);
- const update=()=>{const v=window.visualViewport;if(!v)return;document.documentElement.style.setProperty('--swift-viewport-height',v.height+'px');/* location-search-viewport.js owns keyboard layout and its root class. */};
- window.visualViewport?.addEventListener('resize',update);window.visualViewport?.addEventListener('scroll',update);window.addEventListener('resize',update);document.addEventListener('focusout',()=>requestAnimationFrame(update));
+ let viewportQueued=false,lastViewportHeight='';
+ const update=()=>{const v=window.visualViewport;if(!v)return;const height=v.height+'px';if(height===lastViewportHeight)return;lastViewportHeight=height;document.documentElement.style.setProperty('--swift-viewport-height',height);/* location-search-viewport.js owns keyboard layout and its root class. */};
+ const scheduleViewport=()=>{if(viewportQueued)return;viewportQueued=true;requestAnimationFrame(()=>{viewportQueued=false;update();});};
+ window.visualViewport?.addEventListener('resize',scheduleViewport,{passive:true});window.visualViewport?.addEventListener('scroll',scheduleViewport,{passive:true});window.addEventListener('resize',scheduleViewport,{passive:true});document.addEventListener('focusout',scheduleViewport);
  document.addEventListener('focusin',event=>{update();if(event.target.id==='searchInput'||!event.target.matches('input,textarea,select')||event.target.closest('#creditPurchaseScreen,#creditConfirmScreen'))return;setTimeout(()=>{if(document.activeElement===event.target)event.target.scrollIntoView({block:'nearest',behavior:window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches?'instant':'smooth'});},180);});update();
  document.addEventListener('DOMContentLoaded',()=>{
   const navigation=window.SwiftNavigation;if(!navigation)return;const original=navigation.back;
