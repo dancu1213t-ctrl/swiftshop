@@ -6750,7 +6750,7 @@ html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-
 <script defer src="operations-report.js?v=20261028"></script>
 <style id="customer-only-mode">#adminMenuButton,#adminScreen,#adminLoginBox,.po-admin-entry,[onclick="openAdminPortal()"],[onclick="openAdminLogin()"]{display:none!important}</style><style>.swift-runner-rating{display:inline-flex;vertical-align:middle;margin-left:10px;font:700 12px Manrope,system-ui,sans-serif;line-height:1.6;color:#9a4e18;background:#fff1e4;border:1px solid #f1dcc8;border-radius:20px;padding:3px 9px;white-space:nowrap}</style><link rel="stylesheet" href="map-landmarks.css?v=customer-dark20261213"><link rel="stylesheet" href="customer-live-maps.css?v=customer-dark20261213"><script src="map-landmarks-data.js?v=customer-dark20261213"></script><script src="map-landmarks.js?v=storepins20261213"></script><script src="customer-live-maps.js?v=customer-dark20261213"></script><script src="shared-map-features.js?v=fluidity20261227"></script>
 <script src="catalogue-snapshot.js?v=fluidity20261227"></script>
-<style id="ride-passenger-capacity">#customerRidePanel .cr-passenger-capacity{display:inline-flex;align-items:center;gap:3px;margin-left:10px;vertical-align:middle;font-size:13px;font-weight:500;color:#555;white-space:nowrap}#customerRidePanel .cr-passenger-capacity svg{flex:none}</style></head>
+<style id="ride-passenger-capacity">#customerRidePanel .cr-passenger-capacity{display:inline-flex;align-items:center;gap:3px;margin-left:10px;vertical-align:middle;font-size:13px;font-weight:500;color:#555;white-space:nowrap}#customerRidePanel .cr-passenger-capacity svg{flex:none}</style><style id="ride-pickup-progress-style">#customerRidePanel .cr-pickup-progress{padding:14px 16px;margin:14px 0;background:#fff4e8;border:1px solid #f2d9bb;border-radius:14px;color:#202020}#customerRidePanel .cr-pickup-progress[hidden]{display:none}#customerRidePanel .cr-pickup-progress strong{display:block;font-size:18px;line-height:1.3}#customerRidePanel .cr-pickup-progress p{font-size:13px;line-height:1.5;margin:6px 0 0}</style></head>
 
 <body><script src="swift-launch.js?v=clean20261227"></script>
 
@@ -8019,7 +8019,7 @@ if(current.remote?.phase==='cancelled'){node('cloTitle').textContent='Order canc
 
  <p class="cr-fare-payment">No payment at booking.</p>
  </section><button type="submit" id="crRequest" hidden>Request ride</button><p id="crBookingNotice" role="alert" aria-live="assertive"></p></form>
- <section id="crTracking" hidden aria-label="Live ride progress"><div id="crTrackingFare" class="cr-fee-receipt"></div><div class="cr-status-top"><h2 id="crStatus"></h2><span id="crRideId"></span></div><div id="crConfirmation"></div><ol id="crSteps"></ol><div class="cr-driver-card"><div class="cr-driver-person"><img id="crDriverPhoto" alt="Your driver" hidden><span id="crDriverAvatar" aria-hidden="true">D</span><div class="cr-driver-info"><p id="crDriver"></p><span id="crLicensePlate" class="cr-license-plate" hidden></span></div></div><img id="crVehicleArt" class="cr-vehicle-cutout" alt="Driver’s vehicle" hidden onerror="this.hidden=true"></div><div class="cr-track-actions"><a id="crCall" hidden>Call driver</a><button type="button" id="crRefresh">Refresh</button><button type="button" id="crCancel">Cancel ride</button><button type="button" id="crNew" hidden>Request another ride</button></div><p id="crUpdated" role="status"></p></section></div>`;
+ <section id="crTracking" hidden aria-label="Live ride progress"><div id="crTrackingFare" class="cr-fee-receipt"></div><div class="cr-status-top"><h2 id="crStatus"></h2><span id="crRideId"></span></div><div id="crConfirmation"></div><section id="crPickupProgress" class="cr-pickup-progress" role="status" aria-live="polite" hidden><strong id="crPickupEstimate"></strong><p id="crPickupMessage"></p></section><ol id="crSteps"></ol><div class="cr-driver-card"><div class="cr-driver-person"><img id="crDriverPhoto" alt="Your driver" hidden><span id="crDriverAvatar" aria-hidden="true">D</span><div class="cr-driver-info"><p id="crDriver"></p><span id="crLicensePlate" class="cr-license-plate" hidden></span></div></div><img id="crVehicleArt" class="cr-vehicle-cutout" alt="Driver’s vehicle" hidden onerror="this.hidden=true"></div><div class="cr-track-actions"><a id="crCall" hidden>Call driver</a><button type="button" id="crRefresh">Refresh</button><button type="button" id="crCancel">Cancel ride</button><button type="button" id="crNew" hidden>Request another ride</button></div><p id="crUpdated" role="status"></p></section></div>`;
  document.body.append(panel);
  const chip=document.createElement('button');chip.type='button';chip.id='customerRideChip';chip.hidden=true;chip.textContent='View your ride';button.closest('.hero-toggle-row').after(chip);
  const $=id=>document.getElementById(id),terminal=s=>['completed','cancelled'].includes(s);let pinsConfirmed={pickup:false,dropoff:false};
@@ -8162,6 +8162,16 @@ window.addEventListener('swift-region-change',()=>{if(ride||pending)return;geoVe
 
  }
  $('crRating').addEventListener('click',async event=>{const star=event.target.closest('[data-stars]');if(!star||ratingSaving||ride?.status!=='completed')return;const id=ride.id,owner=account;ratingSaving=true;$('crRatingContinue').disabled=true;const stars=Number(star.dataset.stars);const buttons=[...$('crRating').querySelectorAll('[data-stars]')];buttons.forEach(b=>b.disabled=true);$('crRatingNotice').textContent='Saving your rating…';try{await rpc('swiftride_rate',{p_ride_id:id,p_stars:stars});if(account!==owner||ride?.id!==id)return;buttons.forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.stars)<=stars)));$('crRatingNotice').textContent='Thanks! Your rating was saved.';$('crRatingContinue').textContent='Back to home';}catch(e){if(account===owner&&ride?.id===id){buttons.forEach(b=>b.disabled=false);$('crRatingNotice').textContent='Could not save: '+e.message;}}finally{ratingSaving=false;$('crRatingContinue').disabled=false;}});
+ function paintPickupProgress(r){
+  const box=$('crPickupProgress');box.hidden=true;if(!r||r.driver_busy)return;
+  if(r.status==='arrived'){box.hidden=false;$('crPickupEstimate').textContent='Your driver has arrived';$('crPickupMessage').textContent='Please meet your driver at Point A when safe.';return;}
+  if(!['accepted','en_route'].includes(r.status))return;
+  const at=Date.parse(r.pickup_eta_updated_at),seconds=Number(r.pickup_eta_seconds),fresh=Number.isFinite(at)&&Date.now()-at>=-5000&&Date.now()-at<75000;
+  box.hidden=false;
+  if(!fresh||!Number.isFinite(seconds)||seconds<=0){$('crPickupEstimate').textContent='Your driver is on the way';$('crPickupMessage').textContent='Waiting for a fresh arrival estimate.';return;}
+  $('crPickupEstimate').textContent=(r.pickup_near?'Your driver is nearby · ':'Driver arriving in about ')+Math.max(1,Math.ceil(seconds/60))+' min';
+  $('crPickupMessage').textContent=r.pickup_near?'Please wait outside at your pickup point when safe.':'Keep an eye on your pickup point. The estimate updates as your driver approaches.';
+ }
  function paint(){
   queueMicrotask(syncBookingUI);if(ride?.pricing){const f=ride.pricing;$('crTrackingFare').innerHTML=feeReceipt(f);$('crFareDetails').textContent='';}
   if(ride?.status==='completed'){finishRide();return;}
@@ -8172,6 +8182,7 @@ window.addEventListener('swift-region-change',()=>{if(ride||pending)return;geoVe
   ['crPickup','crDropoff','crName','crPhone'].forEach(id=>$(id).disabled=tracking);
   ['crGPS','crPin'].forEach(id=>$(id).hidden=tracking);$('crRequest').hidden=tracking||(!rideOptionSelected&&!pending);$('crFareBox').hidden=tracking||!rideOptionSelected;
   syncFleetVisibility();chip.hidden=!tracking;chip.textContent=tracking?labels[ride.status]+' · View ride':'View ride';
+  paintPickupProgress(tracking?ride:null);
   if(!tracking){$('crTitle').textContent='Where are you going?';pin('driver',null);return;}
   clearNearby();$('crTitle').textContent='Your ride';$('crStatus').textContent=labels[ride.status]||ride.status;$('crRideId').textContent='#'+ride.id.slice(0,8).toUpperCase();
   $('crSteps').replaceChildren();for(const [i,s] of stages.entries()){const li=document.createElement('li');li.textContent=['Requested','Driver assigned','Arrived','On ride','Complete'][i];if(i<=stages.indexOf(ride.status))li.className='cr-step-done';$('crSteps').append(li);}
