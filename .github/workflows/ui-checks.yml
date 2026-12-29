@@ -36,3 +36,8 @@ jobs:
       - run: node test-courier-chat.cjs
 
       - run: node tools/test-promo-email.cjs && node tools/test-promo-builder.cjs
+
+      - name: Gift page and recipient map recovery
+        env:
+          SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
+        run: node test-gift-page.cjs
