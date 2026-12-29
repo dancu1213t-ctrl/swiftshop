@@ -8,6 +8,13 @@ function gps(){return new Promise((resolve,reject)=>{
   resolve({latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy,recorded_at:new Date(p.timestamp).toISOString()});
  },e=>reject(Error(e.code===1?'Allow location access to order for yourself. For a friend, select Ordering for someone else and pin their address.':'Could not check your device location. Enable precise location and try again.')),{enableHighAccuracy:true,maximumAge:0,timeout:15000});
 });}
+async function confirmRecipient(point){
+ if(!point||!Number.isFinite(Number(point.lat))||!Number.isFinite(Number(point.lng))||Math.abs(Number(point.lat))>90||Math.abs(Number(point.lng))>180)throw Error('Choose a valid recipient pin.');
+ const {data,error}=await client().rpc('swift_zone_at',{p_lat:Number(point.lat),p_lng:Number(point.lng)}).abortSignal(AbortSignal.timeout(15000));if(error)throw error;
+ if(data!==window.SwiftRegions?.zone)throw Error('Choose the recipient’s shopping area before saving this pin.');
+ recipientPoint=Number(point.lat)+','+Number(point.lng);const status=$('giftPinStatus');if(status)status.textContent='Recipient pin saved for dispatch.';if($('giftAreaConfirmed'))$('giftAreaConfirmed').checked=true;
+ return recipientPoint;
+}
 async function validate(snapshot){
  if(snapshot.courier_service||snapshot.pickup_service||!snapshot.items?.length)return;
  const status=$('orderSubmitStatus');if(status)status.textContent=snapshot.gift?'Checking the recipient’s delivery district…':'Checking your current location and delivery district…';
@@ -35,6 +42,6 @@ function boot(){const fields=$('giftFields'),toggle=$('giftEnabled');if(!fields|
  toggle.addEventListener('change',()=>{reset();window.SwiftRegions?.quote(null,true).then(()=>window.refreshCartTotals?.()).catch(()=>{});});
  $('giftAddress')?.addEventListener('input',reset);$('giftPhone')?.addEventListener('input',reset);window.addEventListener('swift-region-change',reset);window.addEventListener('swift-customer-session-ready',reset);
 }
-window.SwiftDistrictCheckout={validate,recipientCoordinates:()=>recipientPoint};
+window.SwiftDistrictCheckout={validate,confirmRecipient,recipientCoordinates:()=>recipientPoint};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();

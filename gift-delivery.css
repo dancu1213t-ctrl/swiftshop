@@ -1,0 +1,37 @@
+/* Three equal home actions; preserve existing wallet and group controls. */
+html.swift-design body #appScreen .header .swift-home-actions[role=group]{grid-column:1/-1!important;grid-row:3!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;align-items:stretch!important;width:100%!important;margin:0!important}
+html.swift-design body #appScreen .header .swift-home-actions[role=group]>:is(.sd-header-balance,.sd-header-group,.swift-home-gift){position:static!important;grid-column:auto!important;grid-row:auto!important;justify-self:stretch!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;min-width:0!important;width:100%!important;height:44px!important;min-height:44px!important;margin:0!important;padding:7px 8px!important;box-sizing:border-box!important;background:#fff!important;border:0!important;border-radius:16px!important;color:#171717!important;font:650 12px/1.2 system-ui,-apple-system,sans-serif!important;box-shadow:none!important;text-decoration:none!important}
+html.swift-design body #appScreen .header .swift-home-actions[role=group]>.sd-header-balance{position:relative!important;flex-wrap:wrap!important;align-content:center!important;column-gap:4px!important;row-gap:2px!important;padding-right:15px!important}
+.swift-home-actions .sd-balance-label,.swift-home-actions .sd-balance-amount{font:inherit!important;line-height:1.1!important;white-space:nowrap}
+.swift-home-actions .sd-balance-label{flex-basis:100%;text-align:center}
+.swift-home-actions .sd-balance-amount{font-size:11px!important}
+.swift-home-actions .swiftpay-balance-tag{position:absolute;right:7px;top:50%;transform:translateY(-50%);font:500 21px/1 system-ui!important;color:#333!important}
+.swift-home-actions svg{width:16px!important;height:16px!important;flex:none}
+.swift-home-actions .swift-home-gift[aria-pressed=true]{box-shadow:inset 0 0 0 2px #171717!important}
+.swift-home-actions>:focus-visible{outline:3px solid #1f4f85!important;outline-offset:3px}
+#giftSetupDialog{width:min(460px,calc(100vw - 24px));max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);margin:auto;padding:0;border:1px solid #e5e5e5;border-radius:20px;background:#fff;color:#171717;overflow:auto;box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+#giftSetupDialog::backdrop{background:#0006}
+#giftSetupDialog *{box-sizing:border-box}
+#giftSetupDialog header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:20px 20px 16px;border-bottom:1px solid #eee}
+#giftSetupDialog h2{font-size:22px;line-height:1.2;letter-spacing:-.4px;margin:0 0 6px}
+#giftSetupDialog header p{font-size:12px;line-height:1.4;color:#656565;margin:0}
+#giftSetupDialog #giftDraftClose{display:grid;place-items:center;flex:none;width:36px;height:36px;min-height:36px;padding:0;background:#f4f4f4;border:0;border-radius:50%;color:#222;font:400 24px/1 system-ui}
+#giftSetupDialog main{display:grid;gap:16px;padding:18px 20px}
+#giftSetupDialog label{display:block;margin:0;font:600 12px/1.4 system-ui;color:#333}
+#giftSetupDialog label small{font-weight:400;color:#777}
+#giftSetupDialog input,#giftSetupDialog textarea{display:block;width:100%;min-height:44px;padding:11px 12px;margin:6px 0 0;background:#fff;border:1px solid #ddd;border-radius:10px;font:400 16px/1.4 system-ui;color:#171717;resize:vertical}
+#giftSetupDialog input:focus,#giftSetupDialog textarea:focus{outline:2px solid #ff7900;outline-offset:1px}
+#giftSetupDialog button{cursor:pointer;font-family:inherit}
+#giftSetupDialog .gift-setup-pin button{width:100%;min-height:44px;background:#fff;border:1px solid #bdbdbd;border-radius:10px;color:#171717;font:650 14px/1.3 system-ui}
+#giftSetupDialog .gift-setup-pin p,#giftSetupDialog .gift-setup-pin a{display:block;font-size:12px;line-height:1.45;margin:7px 0 0;color:#555}
+#giftSetupDialog .gift-setup-pin a[hidden]{display:none}
+#giftSetupDialog .gift-setup-note{font:400 12px/1.5 system-ui;color:#666;margin:0}
+#giftDraftError{font:500 12px/1.5 system-ui;color:#a12b24;margin:0}
+#giftDraftError:empty{display:none}
+#giftSetupDialog footer{display:grid;gap:10px;padding:14px 20px 18px;border-top:1px solid #eee}
+#giftSetupDialog footer button{width:100%;min-height:46px;padding:11px 14px;border-radius:11px;font:650 14px/1.3 system-ui}
+#giftDraftSave{background:#171717;color:#fff;border:1px solid #171717}
+#giftDraftRemove{background:#fff;color:#555;border:1px solid #ddd}
+#giftDraftRemove[hidden]{display:none}
+#giftSetupDialog button:disabled{opacity:.5;cursor:wait}
+@media(max-width:360px){html.swift-design body #appScreen .header .swift-home-actions[role=group]{gap:6px!important}.swift-home-actions svg{width:14px!important;height:14px!important}html.swift-design body #appScreen .header .swift-home-actions[role=group]>:is(.sd-header-balance,.sd-header-group,.swift-home-gift){font-size:11px!important;gap:4px!important}}

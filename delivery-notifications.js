@@ -65,14 +65,18 @@
     panel.querySelector('[data-enable]').textContent=window.SwiftPush?.web?'Enable phone notifications':'Enable notifications';
     panel.querySelector('[data-disable]').hidden = !window.SwiftPush;
   }
-  function record(orderId, phase, announce = true, eventId = null, createdAt = null, kind = 'delivery') {
+  function record(orderId, phase, announce = true, eventId = null, createdAt = null, kind = 'delivery', metadata = null) {
     const catalogue=kind==='ride'?rideMessages:messages;
     if (!catalogue[phase] || !orderId || !active()) return;
     const id = eventId || `${kind==='ride'?'ride:':''}${orderId}:${phase}`; const rows = read();
+    const amount=Number(metadata?.swiftpay_total_cents),giftReceipt=kind==='delivery'&&phase==='delivered'&&Number.isSafeInteger(amount)&&amount>0&&metadata?.swiftpay_transaction_id;
+    const receiptBody=giftReceipt?'BZ$'+(amount/100).toFixed(2)+' deducted from your SwiftPay wallet for gift order #'+String(metadata.swiftpay_order_label||orderId.slice(0,8)).slice(0,40)+', including delivery and service fees.':null;
+    if(receiptBody){const previous=rows.find(row=>row.orderId===orderId&&row.phase===phase&&(row.kind||'delivery')===kind);if(previous){previous.title='Gift delivered · SwiftPay receipt';previous.body=receiptBody;write(rows);render();return;}}
+
     if (rows.some(row => row.id === id || (!eventId && row.orderId === orderId && row.phase === phase && (row.kind||'delivery')===kind))) return;
     const local = eventId && rows.find(row => row.id === `${kind==='ride'?'ride:':''}${orderId}:${phase}`);
     if (local) { local.id = eventId; if (createdAt) local.time = createdAt; write(rows); render(); return; }
-    const [title, body] = catalogue[phase]; rows.unshift({ id, kind, orderId, phase, title, body, time: createdAt || new Date().toISOString(), read: false }); rows.sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)); write(rows); render();
+    const [title, body] = receiptBody?['Gift delivered · SwiftPay receipt',receiptBody]:catalogue[phase]; rows.unshift({ id, kind, orderId, phase, title, body, time: createdAt || new Date().toISOString(), read: false }); rows.sort((a,b)=>Date.parse(b.time)-Date.parse(a.time)); write(rows); render();
   }
   async function sync() {
     if (syncing) { syncAgain=true; return; }
@@ -190,8 +194,8 @@
   window.addEventListener('swift-push-token', async e => { if(scope()!==registeredScope || !active() || localStorage.getItem(preferenceKey())!=='on') { window.SwiftPush.disable().catch(()=>{}); return; } deviceToken=e.detail; await sync(); });
   window.addEventListener('swift-push-error', e => status(e.detail.message));
   function known(data) { if(data.kind==='push_test')return true; if(data.kind==='promotion')return !!data.promotion_id; if(data.kind==='ride')return rides().includes(data.ride_id); try { return JSON.parse(localStorage.getItem('swiftshop.live-orders.v1:' + scope()) || '[]').some(r => r.id === data.order_id); } catch { return false; } }
-  window.addEventListener('swift-delivery-push', e => { const data = e.detail.data || {}; if(data.kind==='push_test'){if(testJob)pollTest();return;} if(data.kind==='promotion'){window.SwiftPromotions?.refresh(true);return;} if (known(data)) { record(data.ride_id||data.order_id, data.phase, true, data.event_id,null,data.kind||'delivery'); sync(); } });
-  window.addEventListener('swift-delivery-push-open', e => { const data = e.detail.data || {}; if(data.kind==='promotion'){if(active())openResource(data);else pendingOrder=data;return;} if (known(data)) { if(active()) { record(data.ride_id||data.order_id, data.phase, false, data.event_id,null,data.kind||'delivery'); openResource(data); } else pendingOrder=data; } });
+  window.addEventListener('swift-delivery-push', e => { const data = e.detail.data || {}; if(data.kind==='push_test'){if(testJob)pollTest();return;} if(data.kind==='promotion'){window.SwiftPromotions?.refresh(true);return;} if (known(data)) { record(data.ride_id||data.order_id, data.phase, true, data.event_id,null,data.kind||'delivery',data); sync(); } });
+  window.addEventListener('swift-delivery-push-open', e => { const data = e.detail.data || {}; if(data.kind==='promotion'){if(active())openResource(data);else pendingOrder=data;return;} if (known(data)) { if(active()) { record(data.ride_id||data.order_id, data.phase, false, data.event_id,null,data.kind||'delivery',data); openResource(data); } else pendingOrder=data; } });
   const screen = document.getElementById('appScreen');
   if (screen) new MutationObserver(() => { render(); if (!active()) { panel.close(); } else { if(pendingOrder && known(pendingOrder)) {openResource(pendingOrder);pendingOrder=null;} resume(); } }).observe(screen, { attributes: true, attributeFilter: ['style','class'] });
   const logout=window.handleLogout;
