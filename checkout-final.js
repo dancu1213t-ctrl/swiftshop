@@ -21,7 +21,7 @@ const box=document.getElementById('orderBox');if(!box)return;
 const make=(tag,text)=>{const e=document.createElement(tag);if(text)e.textContent=text;return e;};
 const choices=make('div');choices.className='checkout-choices';document.getElementById('orderHint').after(choices);
 const buttons=[];
-for(const [id,label] of [['groupEnabled','Group order'],['giftEnabled','Send as a gift']]){
+for(const [id,label] of [['groupEnabled','Group order']]){
  const input=document.getElementById(id),button=make('button');button.type='button';button.className='checkout-choice';button.setAttribute('aria-controls',input.getAttribute('aria-controls'));
  const icon=input.closest('label').querySelector('svg')?.cloneNode(true);if(icon)button.append(icon);button.append(make('span',label));
  const sync=()=>{button.setAttribute('aria-pressed',String(input.checked));button.setAttribute('aria-expanded',String(input.checked));};
@@ -38,12 +38,12 @@ let map,objects=[],fingerprint='',routeBounds,frameRequest;
 function frame(){cancelAnimationFrame(frameRequest);frameRequest=requestAnimationFrame(()=>{if(!map||!routeBounds||!mapNode.clientWidth||!mapNode.clientHeight||box.style.display==='none')return;google.maps.event.trigger(map,'resize');map.fitBounds(routeBounds,{top:64,right:48,bottom:44,left:48});});}
 new ResizeObserver(frame).observe(mapNode);
 function render(){if(box.style.display==='none'||!box.style.display)return;area();document.getElementById('selectedTipAmount').value='0';
- const destination=gift.checked?point(document.getElementById('giftAddress').value):point(window.lastCartCoords);
+ const destination=gift.checked?point(window.SwiftDistrictCheckout?.recipientCoordinates()||''):point(window.lastCartCoords);
  const categories=[...new Set(Object.values(typeof cart==='undefined'?{}:cart).filter(v=>v.q>0).map(v=>String(v.cat||'').toUpperCase()))];
  const stops=window.SwiftOfferPickups?window.SwiftOfferPickups.points(typeof cart==='undefined'?{}:cart,c=>{const p=pickupPoint(c);return p?p.lat+','+p.lng:'';}):categories.map(category=>({category,position:pickupPoint(category)})).filter(v=>v.position);
  const key=JSON.stringify([destination,stops,gift.checked]);if(key===fingerprint&&map){frame();return;}fingerprint=key;
  objects.forEach(v=>v.setMap(null));objects=[];routeBounds=null;
- if(!destination){mapNode.hidden=true;caption.textContent=gift.checked?'Recipient\u2019s address will be confirmed by Dispatch.':'Select your delivery pin in the previous step to preview the route.';return;}
+ if(!destination){mapNode.hidden=true;caption.textContent=gift.checked?'The recipient’s saved delivery pin is required. Edit gift details to confirm it.':'Select your delivery pin in the previous step to preview the route.';return;}
  mapNode.hidden=false;caption.textContent=!stops.length?'Your runner shops nearby. Delivery starts from their GPS location after purchase.':stops.length>1?'A: Store pickups  \u00b7  B: Delivery':'A: Store pickup  \u00b7  B: Delivery';
  if(!window.google?.maps){mapNode.hidden=true;caption.textContent='Map unavailable. Your selected delivery pin is still saved.';return;}
  if(!map)map=new google.maps.Map(mapNode,{center:destination,zoom:14,maxZoom:16,styles:[{featureType:'poi',stylers:[{visibility:'off'}]},{featureType:'transit',stylers:[{visibility:'off'}]}],disableDefaultUI:true,gestureHandling:'none',keyboardShortcuts:false,clickableIcons:false,draggable:false,scrollwheel:false,disableDoubleClickZoom:true,mapTypeControl:false,fullscreenControl:false});

@@ -50,3 +50,14 @@ html.swift-design body #appScreen .header .swift-home-actions[role=group]>.sd-he
 #giftSetupPage .gift-map-zoom button{width:42px;height:42px;border:1px solid #ddd;background:white;border-radius:10px;font-size:24px;color:#171717}
 #giftMapConfirm{background:#171717;color:white;border:0}
 #giftMapStatus{font-size:13px;line-height:1.5;color:#555;margin:0}
+
+#giftSetupPage #giftDraftSave:disabled{background:#e6e6e6;color:#858585;opacity:1;cursor:default;border-color:#e6e6e6}
+#orderBox .gift-checkout-state,#orderBox .district-check-hint{display:none!important}
+.gift-recipient-summary{display:flex;align-items:center;gap:12px;margin:14px 18px;padding:14px;border:1px solid #e5e5e5;border-radius:12px;background:#fffaf4;color:#171717}
+.gift-recipient-summary[hidden]{display:none!important}
+.gift-recipient-summary>div{flex:1;min-width:0}
+.gift-recipient-summary strong{display:block;font:650 14px/1.4 system-ui}
+.gift-recipient-summary p{font:400 12px/1.5 system-ui;margin:4px 0 0;color:#666;overflow-wrap:anywhere}
+.gift-recipient-summary button{flex:none;padding:8px;border:0;border-radius:8px;background:transparent;color:#171717;font:600 12px/1.3 system-ui;min-height:40px}
+#orderBox #giftCheckoutSummary{margin:12px 0 18px}
+body.gift-order-active #orderBox .group-card,body.gift-order-active #orderBox .checkout-choices,body.gift-order-active #cartPanel .shopping-address-tools,body.gift-order-active #cartPanel #savedDeliverySummary{display:none!important}
