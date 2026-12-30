@@ -1,7 +1,7 @@
 /* Reuses the checkout gift fields and its verified recipient pin. No wallet or payment mutations. */
 (()=>{'use strict';const $=id=>document.getElementById(id),key=()=>{let owner='';try{owner=localStorage.getItem('userPhone')||'';}catch{}return owner?'swiftshop.gift-draft.v1:'+owner:null;};
 const icon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 8h18v4H3zM5 12v9h14v-9M12 8v13"/><path d="M12 8H8a3 3 0 1 1 3-3l1 3Zm0 0h4a3 3 0 1 0-3-3l-1 3Z"/></svg>';
-let dialog,point=null,pointZone='',busy=false,restoring=false,entry,account=key(),map,guestDraft=null;
+let dialog,point=null,pointZone='',busy=false,restoring=false,entry,account=key(),map,guestDraft=null,flowVersion=0,pendingStep=null;
 const values=()=>({name:$('giftName')?.value.trim()||'',phone:$('giftPhone')?.value.trim()||'',address:$('giftAddress')?.value.trim()||'',message:$('giftMessage')?.value.trim()||'',coordinates:window.SwiftDistrictCheckout?.recipientCoordinates()||'',zone:window.SwiftRegions?.zone||''});
 function read(){try{const k=key(),v=k?JSON.parse(localStorage.getItem(k)||'null'):guestDraft;return v&&typeof v==='object'&&Date.now()-v.savedAt<7*86400000?v:null;}catch{return null;}}
 function persist(){if(restoring||!$('giftEnabled')?.checked)return;try{const k=key();const saved={...values(),savedAt:Date.now()};if(k)localStorage.setItem(k,JSON.stringify(saved));else guestDraft=saved;}catch{}}
@@ -16,8 +16,15 @@ function sync(){const on=!!$('giftEnabled')?.checked;document.body.classList.tog
 }
 function fill(d){for(const [field,id]of [['name','giftDraftName'],['phone','giftDraftPhone'],['address','giftDraftAddress'],['message','giftDraftMessage']])$(id).value=field==='address'&&d[field]==='Recipient’s saved delivery entrance.'?'':d[field]||'';const p=String(d.coordinates||'').split(',').map(Number);point=p.length===2&&p.every(Number.isFinite)?{lat:p[0],lng:p[1]}:null;pointZone=d.zone||'';pinStatus();}
 function pinStatus(){const text=$('giftDraftPinStatus'),view=$('giftDraftPinLink');text.textContent=point?'Recipient pin selected · '+(window.SwiftRegions?.zones?.find(z=>z.id===pointZone)?.name||'Delivery area confirmed'):'Choose the exact house or delivery entrance.';view.hidden=!point;if(point)view.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(point.lat+','+point.lng);updateBrowse();}
-function close(){if(busy)return;dialog.hidden=true;dialog.inert=false;window.SwiftNavigation?.refresh?.();entry?.focus?.({preventScroll:true});}
-function open(){if(!dialog)return;$('giftMapStep').hidden=true;$('giftSetupForm').hidden=false;fill($('giftEnabled').checked?values():read()||{});$('giftDraftError').textContent='';$('giftDraftRemove').hidden=!$('giftEnabled').checked;dialog.hidden=false;dialog.inert=false;window.SwiftNavigation?.refresh?.();}
+
+function resetControls(){if($('giftMapConfirm'))$('giftMapConfirm').disabled=false;if($('giftMapBack'))$('giftMapBack').disabled=false;updateBrowse();}
+function cancelStep(){flowVersion++;const old=pendingStep;pendingStep=null;busy=false;if(old){clearTimeout(old.timer);old.controller.abort();old.reject(Object.assign(new Error('Gift step cancelled'),{name:'AbortError'}));}resetControls();}
+function beginStep(){cancelStep();const controller=new AbortController(),version=++flowVersion,owner=key();let reject;const cancelled=new Promise((_,fail)=>{reject=fail;});cancelled.catch(()=>{});const step={controller,version,owner,reject,wait:promise=>Promise.race([promise,cancelled])};step.timer=setTimeout(()=>{controller.abort();reject(Error('This check is taking too long. Please retry; you can also go back.'));},15000);pendingStep=step;busy=true;updateBrowse();return step;}
+function current(step){return pendingStep===step&&flowVersion===step.version&&key()===step.owner&&!dialog.hidden;}
+function finishStep(step){if(pendingStep!==step)return;clearTimeout(step.timer);pendingStep=null;busy=false;resetControls();}
+function dismiss(){cancelStep();dialog.hidden=true;dialog.style.removeProperty('display');dialog.inert=false;}
+function close(){dismiss();window.SwiftNavigation?.refresh?.();entry?.focus?.({preventScroll:true});}
+function open(){if(!dialog)return;cancelStep();dialog.style.removeProperty('display');$('giftMapStep').hidden=true;$('giftSetupForm').hidden=false;fill($('giftEnabled').checked?values():read()||{});$('giftDraftError').textContent='';$('giftDraftRemove').hidden=!$('giftEnabled').checked;dialog.hidden=false;dialog.inert=false;window.SwiftNavigation?.refresh?.();}
 async function restore(){const d=read();if(!d||!d.coordinates||!key()||restoring||($('giftEnabled')?.checked&&window.SwiftDistrictCheckout?.recipientCoordinates()))return;await window.SwiftRegions?.ready;if(d.zone!==window.SwiftRegions?.zone)return;restoring=true;try{for(const [field,id]of [['name','giftName'],['phone','giftPhone'],['address','giftAddress'],['message','giftMessage']])$(id).value=d[field]||'';const toggle=$('giftEnabled');toggle.checked=true;toggle.dispatchEvent(new Event('change'));const p=d.coordinates.split(',').map(Number);await window.SwiftDistrictCheckout.confirmRecipient({lat:p[0],lng:p[1]});$('giftFields').dispatchEvent(new Event('input',{bubbles:true}));sync();}catch{$('giftEnabled').checked=false;$('giftEnabled').dispatchEvent(new Event('change'));}finally{restoring=false;}}
 function boot(){const header=document.querySelector('#appScreen .header'),balance=header?.querySelector('.sd-header-balance'),group=header?.querySelector('.sd-header-group')||document.querySelector('.hero-group-order');if(!header||!balance||!group||!$('giftEnabled'))return;
  const row=document.createElement('div');row.className='swift-home-actions';row.setAttribute('role','group');row.setAttribute('aria-label','Wallet, gifts and group ordering');
@@ -30,36 +37,38 @@ function boot(){const header=document.querySelector('#appScreen .header'),balanc
  for(const [id,host]of [['giftCheckoutSummary',$('orderHint')],['giftBrowsingNotice',header]]){if(!host)continue;const n=document.createElement('section');n.id=id;n.className='gift-recipient-summary';n.hidden=true;const copy=document.createElement('div'),title=document.createElement('strong'),text=document.createElement('p'),edit=document.createElement('button');copy.append(title,text);edit.type='button';edit.textContent='Edit';edit.setAttribute('aria-label','Edit gift recipient');edit.onclick=open;n.append(copy,edit);if(id==='giftBrowsingNotice'){const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel gift';cancel.onclick=()=>{$('giftEnabled').checked=false;$('giftEnabled').dispatchEvent(new Event('change'));window.refreshCartTotals?.();};n.append(cancel);}host.after(n);}
  $('giftSetupForm').addEventListener('input',updateBrowse);
  $('giftDraftClose').onclick=close;$('giftDraftRemove').onclick=()=>{clear();$('giftEnabled').checked=false;$('giftEnabled').dispatchEvent(new Event('change'));sync();close();};
- function returnToForm(){if(busy)return;$('giftMapStep').hidden=true;$('giftSetupForm').hidden=false;dialog.scrollTop=0;$('giftDraftPin').focus({preventScroll:true});}
+ function returnToForm(){cancelStep();$('giftMapStep').hidden=true;$('giftSetupForm').hidden=false;dialog.scrollTop=0;$('giftDraftPin').focus({preventScroll:true});}
  $('giftMapBack').onclick=returnToForm;
  $('giftMapZoomIn').onclick=()=>map?.setZoom(Math.min(21,(map.getZoom()||18)+1));
  $('giftMapZoomOut').onclick=()=>map?.setZoom(Math.max(3,(map.getZoom()||18)-1));
- $('giftDraftPin').onclick=async()=>{if(busy)return;$('giftDraftError').textContent='';try{
+ $('giftDraftPin').onclick=async()=>{if(busy)return;const opening=++flowVersion;$('giftDraftError').textContent='';try{
   if(!window.google?.maps?.Map)throw Error('The map is still loading. Please reconnect and try again.');
   $('giftSetupForm').hidden=true;$('giftMapStep').hidden=false;dialog.scrollTop=0;
   const center=point||((window.SwiftRegions?.zone==='corozal')?{lat:18.393004,lng:-88.389}:{lat:18.0777,lng:-88.5667});
   await new Promise(requestAnimationFrame);
-  if(dialog.hidden||$('giftMapStep').hidden)return;
+  if(opening!==flowVersion||dialog.hidden||$('giftMapStep').hidden)return;
   if(!map){map=new google.maps.Map($('giftInlineMap'),{center,zoom:18,mapTypeId:'roadmap',mapTypeControl:false,fullscreenControl:false,streetViewControl:false,zoomControl:false,gestureHandling:'greedy',clickableIcons:false});}
   else {google.maps.event.trigger(map,'resize');map.setCenter(center);map.setZoom(18);}
   $('giftMapStatus').textContent='Place the pin at the correct house, then confirm.';
  }catch(e){$('giftMapStep').hidden=true;$('giftSetupForm').hidden=false;$('giftDraftError').textContent=e.message||'The map could not open. Please try again.';}};
+
  $('giftMapConfirm').onclick=async()=>{if(busy)return;const c=map?.getCenter(),chosen=c?{lat:c.lat(),lng:c.lng()}:null;if(!chosen||!Number.isFinite(chosen.lat)||!Number.isFinite(chosen.lng)){$('giftMapStatus').textContent='Choose a valid point on the map.';return;}
- busy=true;$('giftMapConfirm').disabled=true;$('giftMapBack').disabled=true;$('giftMapStatus').textContent='Checking delivery availability…';try{
- const db=typeof customerDataClient!=='undefined'?customerDataClient:supabaseClient,{data:zone,error}=await db.rpc('swift_zone_at',{p_lat:chosen.lat,p_lng:chosen.lng}).abortSignal(AbortSignal.timeout(15000));if(error)throw error;if(!zone)throw Error('This recipient is outside our current delivery areas.');
+ const step=beginStep();$('giftMapConfirm').disabled=true;$('giftMapStatus').textContent='Checking delivery availability…';try{
+ const db=typeof customerDataClient!=='undefined'?customerDataClient:supabaseClient,{data:zone,error}=await step.wait(db.rpc('swift_zone_at',{p_lat:chosen.lat,p_lng:chosen.lng}).abortSignal(step.controller.signal));if(!current(step))return;if(error)throw error;if(!zone)throw Error('This recipient is outside our current delivery areas.');
  const area=window.SwiftRegions?.zones?.find(z=>z.id===zone);if(area?.active===false)throw Error('Delivery to this area is not available yet.');
- if(zone!==window.SwiftRegions?.zone)await window.SwiftRegions.select(zone,{source:'manual'});
- point=chosen;pointZone=zone;pinStatus();busy=false;updateBrowse();returnToForm();
- }catch(e){$('giftMapStatus').textContent=e.message||'Could not confirm the recipient pin. You can adjust it or go back.';}finally{busy=false;$('giftMapConfirm').disabled=false;$('giftMapBack').disabled=false;}};
- $('giftSetupForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const name=$('giftDraftName').value.trim(),phone=$('giftDraftPhone').value.trim(),address=$('giftDraftAddress').value.trim(),message=$('giftDraftMessage').value.trim();if(!name||phone.replace(/\D/g,'').length<7||phone.replace(/\D/g,'').length>15 ){ $('giftDraftError').textContent='Enter the recipient’s name and a valid phone number.';return;}if(!point){$('giftDraftError').textContent='Please pin the recipient’s exact delivery entrance.';return;}busy=true;$('giftDraftSave').disabled=true;try{
- for(const [id,value]of [['giftName',name],['giftPhone',phone],['giftAddress',address],['giftMessage',message]])$(id).value=value;
- $('giftAddress').value=address.length>=8?address:address?'Delivery details: '+address:'Recipient’s saved delivery entrance.';
- const toggle=$('giftEnabled');if(!toggle.checked){toggle.checked=true;toggle.dispatchEvent(new Event('change'));}
- await window.SwiftDistrictCheckout.confirmRecipient(point);$('giftFields').dispatchEvent(new Event('input',{bubbles:true}));persist();sync();window.SwiftRegions?.quote(null,true).then(()=>window.refreshCartTotals?.()).catch(()=>{});busy=false;close();window.scrollTo({top:0,behavior:'instant'});window.dispatchEvent(new CustomEvent('swift-gift-browsing',{detail:{active:true}}));
- }catch(e){$('giftDraftError').textContent=e.message||'Could not save gift details.';}finally{busy=false;updateBrowse();}};
+ if(zone!==window.SwiftRegions?.zone)await step.wait(window.SwiftRegions.select(zone,{source:'manual'}));if(!current(step))return;
+ point=chosen;pointZone=zone;pinStatus();finishStep(step);returnToForm();
+ }catch(e){if(current(step)&&e.name!=='AbortError')$('giftMapStatus').textContent=e.message||'Could not confirm the recipient pin. You can adjust it or go back.';}finally{finishStep(step);}};
+ $('giftSetupForm').onsubmit=async e=>{e.preventDefault();if(busy)return;const name=$('giftDraftName').value.trim(),phone=$('giftDraftPhone').value.trim(),address=$('giftDraftAddress').value.trim(),message=$('giftDraftMessage').value.trim(),chosen=point?{...point}:null;if(!name||phone.replace(/\D/g,'').length<7||phone.replace(/\D/g,'').length>15){$('giftDraftError').textContent='Enter the recipient’s name and a valid phone number.';return;}if(!chosen){$('giftDraftError').textContent='Please pin the recipient’s exact delivery entrance.';return;}
+ const step=beginStep();try{
+ await step.wait(window.SwiftDistrictCheckout.confirmRecipient(chosen,{signal:step.controller.signal,beforeCommit(){if(!current(step))throw Object.assign(Error('Cancelled'),{name:'AbortError'});for(const [id,value]of [['giftName',name],['giftPhone',phone],['giftAddress',address.length>=8?address:address?'Delivery details: '+address:'Recipient’s saved delivery entrance.'],['giftMessage',message]])$(id).value=value;
+ const toggle=$('giftEnabled');if(!toggle.checked){toggle.checked=true;toggle.dispatchEvent(new Event('change'));}}}));
+ if(!current(step))return;$('giftFields').dispatchEvent(new Event('input',{bubbles:true}));persist();sync();window.SwiftRegions?.quote(null,true).then(()=>window.refreshCartTotals?.()).catch(()=>{});finishStep(step);close();window.scrollTo({top:0,behavior:'instant'});window.dispatchEvent(new CustomEvent('swift-gift-browsing',{detail:{active:true}}));
+ }catch(e){if(current(step)&&e.name!=='AbortError')$('giftDraftError').textContent=e.message||'Could not save gift details.';}finally{finishStep(step);}};
  $('giftFields').addEventListener('input',persist);$('giftEnabled').addEventListener('change',()=>{sync();if(!$('giftEnabled').checked&&!restoring)clear();});
- window.addEventListener('swift-region-change',()=>{updateBrowse();sync();});window.addEventListener('swift-order-submitted',()=>{clear();sync();});window.addEventListener('swift-customer-session-ready',()=>{const next=key(),guest=!account&&next?guestDraft:null;if(account!==next){restoring=true;$('giftEnabled').checked=false;$('giftEnabled').dispatchEvent(new Event('change'));for(const id of ['giftName','giftPhone','giftAddress','giftMessage'])$(id).value='';close();point=null;pointZone='';restoring=false;account=next;if(guest){try{localStorage.setItem(next,JSON.stringify(guest));}catch{}guestDraft=null;}}restore();sync();});restore();sync();
- window.SwiftGiftDelivery={open,close,back(){if(!$('giftMapStep').hidden){returnToForm();return;}close();},saveDraft:persist,clear};
+ window.addEventListener('swift-region-change',()=>{updateBrowse();sync();});window.addEventListener('swift-order-submitted',()=>{clear();sync();});window.addEventListener('swift-customer-session-ready',()=>{cancelStep();const next=key(),guest=!account&&next?guestDraft:null;if(account!==next){restoring=true;$('giftEnabled').checked=false;$('giftEnabled').dispatchEvent(new Event('change'));for(const id of ['giftName','giftPhone','giftAddress','giftMessage'])$(id).value='';close();point=null;pointZone='';restoring=false;account=next;if(guest){try{localStorage.setItem(next,JSON.stringify(guest));}catch{}guestDraft=null;}}restore();sync();});restore();sync();
+ window.SwiftGiftDelivery={open,close,dismiss,back(){if(!$('giftMapStep').hidden){returnToForm();return;}close();},saveDraft:persist,clear};
 }
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelStep();});
 const start=()=>setTimeout(boot,0);if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();

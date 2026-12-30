@@ -1,5 +1,5 @@
 /* One fresh location check per order attempt; recipient pins never replace the customer's saved address. */
-(()=>{'use strict';let recipientPoint='',busy=false;const $=id=>document.getElementById(id);
+(()=>{'use strict';let recipientPoint='',busy=false,recipientVersion=0;const $=id=>document.getElementById(id);
 const client=()=>typeof customerDataClient!=='undefined'?customerDataClient:supabaseClient;
 function gps(){return new Promise((resolve,reject)=>{
  if(!navigator.geolocation){reject(Error('Device location is unavailable. Use a supported phone/browser with location enabled, or order for someone else.'));return;}
@@ -8,10 +8,13 @@ function gps(){return new Promise((resolve,reject)=>{
   resolve({latitude:c.latitude,longitude:c.longitude,accuracy:c.accuracy,recorded_at:new Date(p.timestamp).toISOString()});
  },e=>reject(Error(e.code===1?'Allow location access to order for yourself. For a friend, select Ordering for someone else and pin their address.':'Could not check your device location. Enable precise location and try again.')),{enableHighAccuracy:true,maximumAge:0,timeout:15000});
 });}
-async function confirmRecipient(point){
+async function confirmRecipient(point,options={}){
+ const ticket=++recipientVersion,signal=options.signal||AbortSignal.timeout(15000);
  if(!point||!Number.isFinite(Number(point.lat))||!Number.isFinite(Number(point.lng))||Math.abs(Number(point.lat))>90||Math.abs(Number(point.lng))>180)throw Error('Choose a valid recipient pin.');
- const {data,error}=await client().rpc('swift_zone_at',{p_lat:Number(point.lat),p_lng:Number(point.lng)}).abortSignal(AbortSignal.timeout(15000));if(error)throw error;
+ const {data,error}=await client().rpc('swift_zone_at',{p_lat:Number(point.lat),p_lng:Number(point.lng)}).abortSignal(signal);if(error)throw error;
+ if(signal.aborted||ticket!==recipientVersion)throw Object.assign(new Error('Recipient confirmation cancelled'),{name:'AbortError'});
  if(data!==window.SwiftRegions?.zone)throw Error('Choose the recipient’s shopping area before saving this pin.');
+ options.beforeCommit?.();
  recipientPoint=Number(point.lat)+','+Number(point.lng);const status=$('giftPinStatus');if(status)status.textContent='Recipient pin saved for dispatch.';if($('giftAreaConfirmed'))$('giftAreaConfirmed').checked=true;
  return recipientPoint;
 }
@@ -25,7 +28,7 @@ async function validate(snapshot){
  if(!data?.token)throw Error('Delivery district was not confirmed. Please try again.');
  snapshot.district_check_token=data.token;
 }
-function reset(){recipientPoint='';const n=$('giftPinStatus');if(n)n.textContent='Choose the recipient’s exact delivery entrance.';if($('giftAreaConfirmed'))$('giftAreaConfirmed').checked=false;}
+function reset(){recipientVersion++;recipientPoint='';const n=$('giftPinStatus');if(n)n.textContent='Choose the recipient’s exact delivery entrance.';if($('giftAreaConfirmed'))$('giftAreaConfirmed').checked=false;}
 function boot(){const fields=$('giftFields'),toggle=$('giftEnabled');if(!fields||!toggle)return;
  const hint=document.createElement('p');hint.className='district-check-hint';hint.textContent='For yourself, we check your current device district when you send the order. For someone else, choose their local delivery pin below.';toggle.closest('.gift-card')?.before(hint);
  const section=document.createElement('div');section.className='district-recipient-pin';const button=document.createElement('button');button.type='button';button.textContent='Pin recipient’s delivery address';button.className='group-secondary';

@@ -40,4 +40,4 @@ jobs:
       - name: Gift page and recipient map recovery
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
-        run: node test-gift-page.cjs
+        run: node test-gift-page.cjs && node test-gift-cancellation.cjs
