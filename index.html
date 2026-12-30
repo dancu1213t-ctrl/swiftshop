@@ -20,7 +20,7 @@ html.swift-entry-loading #authScreen{animation:none!important;transition:none!im
 <script src="pull-refresh.js?v=fluidity20261227" defer></script>
 <script src="pickup-discovery.js?v=town20261101" defer></script>
 <link rel="stylesheet" href="swiftpay.css?v=funds20261112">
-<script src="product-filters.js?v=store-scope20261027"></script><script src="customer-search.js?v=20261222"></script><script src="customer-vitals.js?v=20261222"></script>
+<script src="product-filters.js?v=pricing20261230"></script><script src="customer-search.js?v=20261222"></script><script src="customer-vitals.js?v=20261222"></script>
   <meta charset="UTF-8"><link rel="stylesheet" href="guest-browsing.css?v=guest20261111"><link rel="stylesheet" href="customer-interactions.css?v=shimmer20261222"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><meta name="swiftshop-build" content="customer-orders-verified-20261004">
 <script src="app-config.js?v=orders20261004"></script><script src="native.js?v=back20261105"></script><link rel="stylesheet" href="mobile.css?v=orders20261004">
 
@@ -6744,13 +6744,13 @@ html.swift-design body #merchantStorePage .store-blue-check{flex-shrink:0}
 html.swift-design body #cartPanel #cartGrandTotal{flex-wrap:wrap}.checkout-taco-note{grid-column:1/-1;flex-basis:100%;display:block;width:100%;font-size:12px;color:#687269;margin-top:12px;line-height:1.5}.customer-cart-item-actions button{min-height:44px;border:1px solid #dce2dd;border-radius:10px;background:#fff;color:#263b32;padding:8px 12px}.customer-cart-savings{color:#167448;font-size:14px;margin-bottom:8px}
 @media(max-width:400px){html.swift-design body #merchantStorePage .store-header-actions :is(button,a){flex:1 1 110px!important}.customer-cart-item{flex-wrap:wrap}.customer-cart-item-actions{width:100%;justify-content:space-between}}
 </style><link rel="stylesheet" href="release-health.css?v=20261028">
-<script defer src="release-health.js?v=gifttaps20261230"></script>
+<script defer src="release-health.js?v=pricing20261230"></script>
 <link rel="stylesheet" href="support-requests.css?v=20261028">
 <script defer src="support-requests.js?v=support20261129"></script>
 <script defer src="operations-report.js?v=20261028"></script>
 <style id="customer-only-mode">#adminMenuButton,#adminScreen,#adminLoginBox,.po-admin-entry,[onclick="openAdminPortal()"],[onclick="openAdminLogin()"]{display:none!important}</style><style>.swift-runner-rating{display:inline-flex;vertical-align:middle;margin-left:10px;font:700 12px Manrope,system-ui,sans-serif;line-height:1.6;color:#9a4e18;background:#fff1e4;border:1px solid #f1dcc8;border-radius:20px;padding:3px 9px;white-space:nowrap}</style><link rel="stylesheet" href="map-landmarks.css?v=customer-dark20261213"><link rel="stylesheet" href="customer-live-maps.css?v=customer-dark20261213"><script src="map-landmarks-data.js?v=customer-dark20261213"></script><script src="map-landmarks.js?v=storepins20261213"></script><script src="customer-live-maps.js?v=customer-dark20261213"></script><script src="shared-map-features.js?v=fluidity20261227"></script>
 <script src="catalogue-snapshot.js?v=fluidity20261227"></script>
-<style id="ride-passenger-capacity">#customerRidePanel .cr-passenger-capacity{display:inline-flex;align-items:center;gap:3px;margin-left:10px;vertical-align:middle;font-size:13px;font-weight:500;color:#555;white-space:nowrap}#customerRidePanel .cr-passenger-capacity svg{flex:none}</style><style id="ride-pickup-progress-style">#customerRidePanel .cr-pickup-progress{padding:14px 16px;margin:14px 0;background:#fff4e8;border:1px solid #f2d9bb;border-radius:14px;color:#202020}#customerRidePanel .cr-pickup-progress[hidden]{display:none}#customerRidePanel .cr-pickup-progress strong{display:block;font-size:18px;line-height:1.3}#customerRidePanel .cr-pickup-progress p{font-size:13px;line-height:1.5;margin:6px 0 0}</style></head>
+<style id="ride-passenger-capacity">#customerRidePanel .cr-passenger-capacity{display:inline-flex;align-items:center;gap:3px;margin-left:10px;vertical-align:middle;font-size:13px;font-weight:500;color:#555;white-space:nowrap}#customerRidePanel .cr-passenger-capacity svg{flex:none}</style><style id="ride-pickup-progress-style">#customerRidePanel .cr-pickup-progress{padding:14px 16px;margin:14px 0;background:#fff4e8;border:1px solid #f2d9bb;border-radius:14px;color:#202020}#customerRidePanel .cr-pickup-progress[hidden]{display:none}#customerRidePanel .cr-pickup-progress strong{display:block;font-size:18px;line-height:1.3}#customerRidePanel .cr-pickup-progress p{font-size:13px;line-height:1.5;margin:6px 0 0}</style><script src="discounts.js?v=pricing20261230"></script><style>.store-discount-notice{padding:14px 16px;margin:14px 0;border:1px solid #e7e7e7;border-radius:12px;background:#fffaf4;color:#171717}.store-discount-notice strong{font:650 14px/1.4 system-ui}.store-discount-notice p{font:400 12px/1.5 system-ui;margin:5px 0;color:#666}</style></head>
 
 <body><script src="swift-launch.js?v=clean20261227"></script>
 
@@ -8747,15 +8747,16 @@ window.switchToggle=function(button){
     if(!fresh&&preview?.length){
       window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='ready',cached:true,zone:previewArea}}));
       if(!catalogueBackground.has(previewArea)){const refresh=getProducts({fresh:true,background:true}).then(products=>{if(previewArea!==(window.SwiftRegions?.zone||'orange-walk')||!products?.length)return;allProducts=products;if(!document.documentElement.classList.contains('shop-page-open')){const q=document.getElementById('searchInput')?.value;if(q)window.handleSearchInput?.(q);else window.render?.();}window.updateCategoryStatusDots?.();}).catch(()=>{}).finally(()=>catalogueBackground.delete(previewArea));catalogueBackground.set(previewArea,refresh);}
-      return preview;
+      return window.SwiftDiscounts?preview.map(window.SwiftDiscounts.product):preview;
     }
     if(!background)window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='loading'}}));
     let data,error,scope;const requestedArea=window.SwiftRegions?.zone||'orange-walk';
     try {({data,error,zone:scope}=await readActiveCatalogue());if(scope&&scope!==(window.SwiftRegions?.zone||'orange-walk'))return getProducts();}
     catch(e){if(requestedArea!==(window.SwiftRegions?.zone||'orange-walk'))return getProducts();error=e;}
-    if(error&&preview?.length){window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='ready',cached:true,zone:previewArea}}));return preview;}
+    if(error&&preview?.length){window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='ready',cached:true,zone:previewArea}}));return window.SwiftDiscounts?preview.map(window.SwiftDiscounts.product):preview;}
     if(error){console.warn('Catalogue load failed:',error.message||String(error));window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState='error'}}));return [];}
     window.dispatchEvent(new CustomEvent('swift-catalogue-state',{detail:{state:window.swiftCatalogueState=data?.length?'ready':'empty'}}));
+    await window.SwiftDiscounts?.ready;
     const products=(data||[]).filter(window.swiftMobileItemAllowed).map(r => ({
       id: r.id,
       name: r.name,
@@ -8765,7 +8766,7 @@ window.switchToggle=function(button){
       was: r.was ? Number(r.was) : null,
       subcategory: r.subcategory || "Items",
       description:r.description||"",tags:r.tags||[],catalog_details:r.catalog_details||{},active:'yes'
-    }));window.SwiftCatalogueSnapshots?.remember(previewArea,products);window.SwiftStoreData?.primeProducts(products,window.SwiftRegions?.stores.filter(r=>window.SwiftRegions.allowed(r.category)).map(r=>r.category)||[]);return products;
+    })).map(p=>window.SwiftDiscounts?.product(p)||p);window.SwiftCatalogueSnapshots?.remember(previewArea,products);window.SwiftStoreData?.primeProducts(products,window.SwiftRegions?.stores.filter(r=>window.SwiftRegions.allowed(r.category)).map(r=>r.category)||[]);return products;
   }
 
   async function checkUser(phone) {
@@ -9899,7 +9900,7 @@ async function render() {
             general?Promise.resolve({data:{is_open:'yes'}}):supabaseClient.rpc('swift_store_directory').abortSignal(AbortSignal.timeout(10000)).then(r=>({error:r.error,data:(r.data||[]).find(s=>s.category===product.category)}))
           ]);
           if(store.error||store.data?.is_open!=='yes'||window.SwiftStoreInfo?.isOpen(product.category)===false)throw Error('This store is closed or unavailable.');
-          if(current.error||!current.data||String(current.data.active).toLowerCase()!=='yes'||Number(current.data.price)!==Number(product.price)||current.data.category!==product.category||current.data.name!==product.name)throw Error('This item changed or sold out. Reopen the store for current items.');
+          if(current.error||!current.data||String(current.data.active).toLowerCase()!=='yes'||Number((window.SwiftDiscounts?.product(current.data)||current.data).price)!==Number(product.price)||current.data.category!==product.category||current.data.name!==product.name)throw Error('This item changed or sold out. Reopen the store for current items.');
           return current.data;
         })();
         check={started,promise};catalogueAddChecks.set(key,check);
@@ -13898,7 +13899,7 @@ document.addEventListener('DOMContentLoaded',()=>{
   try{
    const status=await supabaseClient.from('stores').select('is_open').eq('category',category).maybeSingle();
    if(!general.has(category)&&(status.error||status.data?.is_open!=='yes'||window.SwiftStoreInfo?.isOpen(category)===false))throw Error('This store is closed or unavailable.');
-   if(p.campaignId){const fresh=await supabaseClient.from('merchant_campaigns').select('*').eq('id',p.campaignId).maybeSingle();if(fresh.error||!fresh.data||!merchantFeed.live(fresh.data)||Number(fresh.data.price)!==Number(p.price))throw Error('This offer changed or ended. Reopen the store for current prices.');}
+   if(p.campaignId){const fresh=await supabaseClient.from('merchant_campaigns').select('*').eq('id',p.campaignId).maybeSingle();if(fresh.error||!fresh.data||!merchantFeed.live(fresh.data)||Number((window.SwiftDiscounts?.product(fresh.data)||fresh.data).price)!==Number(p.price))throw Error('This offer changed or ended. Reopen the store for current prices.');}
    else if(!offers.includes(p)){const fresh=await supabaseClient.from('products').select('*').eq('id',p.id).maybeSingle();if(fresh.error||!fresh.data||String(fresh.data.active).toLowerCase()!=='yes'||Number(fresh.data.price)!==Number(p.price))throw Error('This item changed or sold out. Reopen the store for current items.');}
    if(cart[p.name]&&(cart[p.name].cat!==category||Number(cart[p.name].p)!==Number(p.price)))throw Error('This item is already in your cart from another store or at another price. Remove it first to change it.');
    const previous=cat;cat=category;try{window.add(p.name,Number(p.price),b,p.was);}finally{cat=previous;}
@@ -14135,8 +14136,8 @@ const close=window.closeMerchantStore;window.closeMerchantStore=function(){++req
 <script src="live-deals.js?v=orders20261004"></script><script src="customer-admin-retired.js?v=20261122"></script><div id="swiftLoginReveal" hidden role="status" aria-label="Welcome to SwiftShop"><div class="swift-reveal-half swift-reveal-left" aria-hidden="true"><span>Swift</span></div><div class="swift-reveal-half swift-reveal-right" aria-hidden="true"><span>Shop</span></div></div>
 <script src="login-transition.js?v=commerce20261031"></script>
 <script src="customer-auth.js?v=age20261211"></script><script src="account-requests.js?v=orders20261004"></script>
-<script src="merchant-delivery-fees.js?v=20261009"></script><script src="merchant-admin-requests.js?v=full-access20261024"></script><link rel="stylesheet" href="merchant-management.css?v=20261009"><link rel="stylesheet" href="offer-ordering.css?v=wide20261201"><script src="offer-ordering.js?v=stable20261212"></script>
-<link rel="stylesheet" href="pure-offers.css?v=recommend20261201"><link rel="stylesheet" href="offer-admin-tools.css?v=map-controls20261028b"><script src="offer-admin-tools.js?v=district-flow20261031"></script><script src="offer-pickups.js?v=20261028"></script><script src="pure-offers.js?v=stable20261212"></script>
+<script src="merchant-delivery-fees.js?v=20261009"></script><script src="merchant-admin-requests.js?v=full-access20261024"></script><link rel="stylesheet" href="merchant-management.css?v=20261009"><link rel="stylesheet" href="offer-ordering.css?v=wide20261201"><script src="offer-ordering.js?v=pricing20261230"></script>
+<link rel="stylesheet" href="pure-offers.css?v=recommend20261201"><link rel="stylesheet" href="offer-admin-tools.css?v=map-controls20261028b"><script src="offer-admin-tools.js?v=district-flow20261031"></script><script src="offer-pickups.js?v=20261028"></script><script src="pure-offers.js?v=pricing20261230"></script>
 <script src="product-cutouts.js?v=incremental20261018"></script>
 <!-- Keep home banners out of search and keyboard views. -->
 <style id="customer-search-banner-fix">
@@ -14177,7 +14178,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 .add-check-exclusive{animation-duration:.4s!important}
 #customerRidePanel .cr-ride-option{min-width:0;white-space:normal}
 </style>
-<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=shared20261227"><script src="store-onboarding.js?v=categories20261212"></script><script src="store-data.js?v=areas20261226"></script><script src="customer-regions.js?v=fluidity20261227"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
+<link rel="stylesheet" href="store-onboarding.css?v=20261030setup3"><link rel="stylesheet" href="customer-regions.css?v=shared20261227"><script src="store-onboarding.js?v=categories20261212"></script><script src="store-data.js?v=pricing20261230"></script><script src="customer-regions.js?v=fluidity20261227"></script><link rel="stylesheet" href="customer-login.css?v=20261129b">
 <link rel="stylesheet" href="courier-track-page.css?v=polish20261129"><script src="courier-track-page.js?v=workertiers20261212"></script>
 <link rel="stylesheet" href="customer-finish.css?v=desktop20261222"><script src="customer-finish.js?v=20261222"></script><link rel="stylesheet" href="customer-shopping.css?v=20261222"><link rel="stylesheet" href="customer-profile.css?v=gold20261223"><script src="customer-shopping.js?v=20261222"></script><link rel="stylesheet" href="customer-permissions.css?v=20261223"><script src="customer-permissions.js?v=20261223"></script><link rel="stylesheet" href="credit-purchase.css?v=20261223"><script src="credit-purchase.js?v=20261223"></script><script src="store-favourites.js?v=fluidity20261227"></script><link rel="stylesheet" href="home-local-picks.css?v=cart20261222"><script src="home-local-picks.js?v=labels20261227"></script>
 </body>
@@ -14196,7 +14197,7 @@ html.swift-design body .store-item-share svg{color:#fff!important;stroke:#fff!im
 
 <link rel="stylesheet" href="ride-mobile-safe-layout.css?v=20261018">
 
-<link rel="stylesheet" href="product-details.css?v=description20261115-20261018"><script src="product-details.js?v=fluidity20261227"></script>
+<link rel="stylesheet" href="product-details.css?v=description20261115-20261018"><script src="product-details.js?v=pricing20261230"></script>
 
 <style id="navigation-screen-isolation">
 [data-swift-nav-muted],[data-swift-nav-muted] *{visibility:hidden!important;pointer-events:none!important}

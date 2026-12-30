@@ -41,3 +41,8 @@ jobs:
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
         run: node test-gift-page.cjs && node test-gift-cancellation.cjs
+
+      - name: District fees and selected-item discounts
+        env:
+          SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
+        run: node test-delivery-fees.cjs && node test-admin-discounts.cjs

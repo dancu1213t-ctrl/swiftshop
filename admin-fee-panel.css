@@ -1,0 +1,25 @@
+/* Readable, compact service fees and campaigns, scoped to the admin workspace. */
+body #portalView .delivery-fee-form,body #portalView .discount-panel{max-width:1120px;padding:24px;margin:0 0 22px;font:400 15px/1.55 system-ui,-apple-system,sans-serif;color:#202020}
+body #portalView .delivery-fee-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+body #portalView .delivery-fee-form>h2,body #portalView .delivery-fee-form>p,body #portalView .delivery-fee-form>button,body #portalView .delivery-fee-form>div{grid-column:1/-1}
+body #portalView :is(.delivery-fee-form,.discount-panel) h2{font-size:22px;line-height:1.3;margin:6px 0 14px;letter-spacing:-.4px}
+body #portalView :is(.delivery-fee-form,.discount-panel) h3{font-size:18px;margin:20px 0 12px}
+body #portalView :is(.delivery-fee-form,.discount-panel) p{font-size:14px;line-height:1.55;margin:8px 0;color:#626262}
+body #portalView :is(.delivery-fee-form,.discount-panel) label{display:flex;flex-direction:column;gap:7px;margin:0;font-size:14px;line-height:1.4;font-weight:600}
+body #portalView :is(.delivery-fee-form,.discount-panel) input:not([type=checkbox]),body #portalView :is(.delivery-fee-form,.discount-panel) select,body #portalView :is(.delivery-fee-form,.discount-panel) textarea{width:100%;min-height:44px;padding:10px 12px;border:1px solid #dcdcdc;border-radius:9px;background:white;color:#202020;font:400 16px/1.4 system-ui;box-sizing:border-box}
+body #portalView :is(.delivery-fee-form,.discount-panel) input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#f97000}
+body #portalView :is(.delivery-fee-form,.discount-panel) label:has(>input[type=checkbox]){flex-direction:row;align-items:center;gap:10px}
+body #portalView :is(.delivery-fee-form,.discount-panel) button{font:600 14px/1.3 system-ui;min-height:42px;padding:10px 14px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#202020;cursor:pointer}
+body #portalView :is(.delivery-fee-form,.discount-panel) button.primary{background:#191919;border-color:#191919;color:#fff}
+body #portalView :is(.delivery-fee-form,.discount-panel) button:disabled{opacity:.5;cursor:default}
+.discount-editor{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.discount-editor>section,.discount-editor>p,.discount-editor>div{grid-column:1/-1}
+.discount-editor>div{display:flex;gap:10px;flex-wrap:wrap}
+.discount-selection>div:first-of-type{display:flex;align-items:center;gap:10px;margin:12px 0}
+.discount-item-list{max-height:360px;overflow-y:auto;border:1px solid #e4e4e4;border-radius:10px}
+body #portalView .discount-item-list label{padding:12px 14px;border-bottom:1px solid #eee;display:flex;flex-direction:row;align-items:center}
+.discount-item-list label:last-child{border-bottom:0}.discount-item-list strong,.discount-item-list small{display:block}.discount-item-list small{color:#666;font-size:12px;margin-top:3px}
+.discount-offer-row,.discount-campaign-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:18px 0;border-top:1px solid #eee}
+.discount-offer-row>strong,.discount-campaign-row>strong{flex:1 1 200px}.discount-offer-row>p,.discount-campaign-row>p{flex-basis:100%}
+.discount-offer-row label{max-width:200px}.discount-preview,.delivery-fee-preview{padding:12px;border:1px solid #eee;border-radius:9px;background:#fafafa}
+@media(max-width:650px){body #portalView .delivery-fee-form,.discount-editor{grid-template-columns:1fr}body #portalView .delivery-fee-form,body #portalView .discount-panel{padding:18px}.discount-item-list{max-height:300px}}
