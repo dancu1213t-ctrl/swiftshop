@@ -1,0 +1,22 @@
+/* Small, legible cards with native iOS momentum and no forced snapping. */
+html body #swiftCampaignOffers{box-sizing:border-box;width:100%;max-width:100%;min-width:0;margin:22px 0;padding:0;color:#171717}
+html body #swiftCampaignOffers[hidden]{display:none!important}
+#swiftCampaignOffers header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+html body #swiftCampaignOffers h2{font:700 18px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;letter-spacing:-.3px;margin:0}
+#swiftCampaignOffers .sco-controls{display:flex;gap:6px}
+html body #swiftCampaignOffers .sco-controls button{display:grid;place-items:center;width:32px;height:32px;min-width:32px;min-height:32px;padding:0;border:1px solid #e6e6e6;border-radius:50%;background:#fff;color:#222;font-size:22px;line-height:1}
+#swiftCampaignOffers .sco-row{display:flex;gap:10px;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:1px 1px 6px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;scrollbar-width:none;scroll-snap-type:none;touch-action:pan-x pan-y;contain:layout}
+#swiftCampaignOffers .sco-row::-webkit-scrollbar{display:none}
+html body #swiftCampaignOffers .sco-card{box-sizing:border-box;flex:0 0 178px;width:178px;min-width:178px;min-height:144px;display:flex;flex-direction:column;align-items:flex-start;gap:7px;padding:12px;text-align:left;border:1px solid #e5e5e5;border-radius:13px;background:#fff;color:#181818;box-shadow:none;cursor:pointer;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;white-space:normal}
+#swiftCampaignOffers .sco-store{display:flex;align-items:center;gap:6px;min-width:0;max-width:100%;font-size:11px;font-weight:600}
+#swiftCampaignOffers .sco-store>span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#swiftCampaignOffers .sco-logo{display:grid;place-items:center;overflow:hidden;width:24px;height:24px;flex:0 0 24px;border-radius:50%;background:#f4f4f4;color:#666}
+#swiftCampaignOffers .sco-logo img{width:100%;height:100%;object-fit:contain}
+html body #swiftCampaignOffers .sco-label{display:inline-block;padding:3px 6px;border-radius:4px;background:#be242a;color:#fff;font:600 10px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+#swiftCampaignOffers .sco-card strong{font-size:12px;line-height:1.4;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+#swiftCampaignOffers .sco-card small{font-size:10px;line-height:1.4;color:#686868;margin-top:auto}
+#swiftCampaignOffers .sco-card:disabled{opacity:.6;cursor:progress}
+#swiftCampaignOffers button:focus-visible,#swiftCampaignOffers .sco-row:focus-visible{outline:2px solid #171717;outline-offset:2px}
+#swiftCampaignOffers .sco-status{font-size:12px;color:#9b2025;margin:6px 0 0}#swiftCampaignOffers .sco-status:empty{display:none}
+html.customer-live-search #swiftCampaignOffers{display:none!important}
+@media(max-width:360px){html body #swiftCampaignOffers .sco-card{flex-basis:158px;width:158px;min-width:158px;padding:10px}}
