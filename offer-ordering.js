@@ -38,7 +38,7 @@
  current=offer;window.SwiftCartDraft?.prepare();page.replaceChildren();
  const c=offer.order_config,top=make('div',undefined,'oo-top');const back=button('←',close);back.setAttribute('aria-label','Back to offers');top.append(back,make('span','You may like'));
  const img=make('img');img.src=offer.detail_image_url||offer.image_url;img.alt=offer.title;img.decoding='async';img.onerror=()=>{if(img.src!==offer.image_url){img.onerror=null;img.src=offer.image_url;}};
- const content=make('div',undefined,'oo-content');if(!offer.swift_promo)content.append(make('small',offer.pickup_name||(offer.is_general?'SwiftShop':offer.category)));content.append(make('h1',offer.title));if(offer.discount_title)content.append(make('p',offer.discount_title,'oo-discount-title'));
+ const content=make('div',undefined,'oo-content');if(!offer.swift_promo)content.append(make('small',offer.pickup_name||(offer.is_general?'SwiftShop':offer.category)));content.append(make('h1',offer.title));if(offer.discount_title)content.append(make('p',offer.discount_title,'oo-discount-title swift-admin-offer-label'));
  if(offer.swift_promo)content.append(make('p','From SwiftShop · Prepared by '+(window.SwiftRegions?.stores.find(r=>r.category===offer.category)?.name||offer.category),'oo-promo-attribution'));
 
  if(offer.swift_promo&&Number.isSafeInteger(offer.delivery_fee_cents)&&offer.delivery_fee_cents>=0){const feeNote=make('p',(offer.delivery_fee_cents===0?'Free delivery':'Promo delivery · '+money(offer.delivery_fee_cents))+' · single-store orders','oo-promo-delivery');feeNote.style.cssText='font-size:14px;font-weight:600;color:#c62828;margin:12px 0';content.append(feeNote);}
