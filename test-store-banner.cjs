@@ -27,6 +27,13 @@ const data={cover_image:'https://example.com/poster.jpg',cover_media_type:'video
  for(const opts of [{saveData:true},{reduced:true}]){t=setup(opts);t.w.SwiftStoreBanner.mount(t.host,data);t.show();assert.equal(t.host.querySelector('video'),null,'Data saver / reduced motion do not auto-download');t.host.querySelector('button').click();assert.equal(t.counts().plays,1,'Explicit play remains available');t.w.dispatchEvent(new t.w.Event('pagehide'));assert.equal(t.host.querySelector('video'),null);t.dom.window.close();}
  t=setup();t.reject();t.w.SwiftStoreBanner.mount(t.host,data);t.show();await tick();assert.equal(t.host.querySelector('button').textContent,'Play video');assert.ok(!t.host.classList.contains('is-video-playing'));t.dom.window.close();
  t=setup();t.w.SwiftStoreBanner.mount(t.host,{cover_image:data.cover_image});assert.equal(t.host.querySelector('video'),null);assert.equal(t.host.querySelector('button'),null);t.dom.window.close();
- console.log('PASS store video: lazy start, one decoder, muted inline, manual pause, close/reopen, stale callbacks, errors, stall timeout, size limits, data saver and reduced motion');
+ t=setup();const hero=t.w.document.createElement('div');hero.className='store-hero';hero.innerHTML='<div class="store-identity"><div class="store-avatar">Logo</div><div class="store-identity-copy"><h1>Brew & Browse</h1></div><div class="store-header-actions"><a>WhatsApp</a></div></div>';t.host.after(hero);const identity=hero.firstChild;let taps=0;hero.querySelector('a').onclick=()=>taps++;
+ t.w.SwiftStoreBanner.mount(t.host,data);assert.equal(t.host.parentElement.className,'store-video-header');assert.equal(hero.parentElement,t.host.parentElement);assert.equal(hero.firstChild,identity,'Existing store controls are preserved');hero.querySelector('a').click();assert.equal(taps,1);
+ const next=t.w.document.createElement('div');t.host.remove();hero.before(next);await tick();assert.equal(t.w.document.querySelector('.store-video-header'),null,'Store switch unwraps header');assert.equal(hero.parentElement.id,'merchantStorePage');assert.equal(next.nextElementSibling,hero,'Next store cover remains correctly placed');
+ t.w.SwiftStoreBanner.mount(next,{cover_image:data.cover_image});assert.equal(t.w.document.querySelector('.store-video-header'),null,'Image stores retain normal header');assert.equal(hero.firstChild,identity);t.dom.window.close();
+ t=setup();const h=t.w.document.createElement('div');h.className='store-hero';t.host.after(h);t.w.SwiftStoreBanner.mount(t.host,data);t.w.SwiftStoreBanner.clear();assert.equal(t.host.parentElement.id,'merchantStorePage');assert.equal(h.previousElementSibling,t.host);assert.equal(t.w.document.querySelector('.store-video-header'),null);t.dom.window.close();
+ console.log('PASS store video: lifecycle, playback, frame cleanup, video/image switching and original contact controls preserved');
 })().catch(e=>{console.error(e);process.exitCode=1;});
+
+
 
