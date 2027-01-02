@@ -21,10 +21,10 @@ html.swift-design body #merchantStorePage .store-video-header .store-header-prep
 html.swift-design body #merchantStorePage .store-video-header .store-header-actions{justify-content:flex-start!important;padding:0!important;margin:0!important}
 html.swift-design body #merchantStorePage .store-video-header .store-header-actions a,
 html.swift-design body #merchantStorePage .store-video-header .store-header-actions button{pointer-events:auto}
-html.swift-design body #merchantStorePage .store-video-header .store-header-actions .store-header-save,
-html.swift-design body #merchantStorePage .store-video-header .store-header-actions .store-profile-share{top:12px!important}
-html.swift-design body #merchantStorePage .store-video-header .store-header-actions .store-header-save{right:64px!important}
-html.swift-design body #merchantStorePage .store-video-header .store-header-actions .store-profile-share{right:12px!important}
+html.swift-design body #merchantStorePage.shop-active-page .store-video-header .store-header-actions .store-header-save,
+html.swift-design body #merchantStorePage.shop-active-page .store-video-header .store-header-actions .store-profile-share{top:12px!important}
+html.swift-design body #merchantStorePage.shop-active-page .store-video-header .store-header-actions .store-header-save{right:64px!important}
+html.swift-design body #merchantStorePage.shop-active-page .store-video-header .store-header-actions .store-profile-share{right:12px!important}
 html.swift-design body #merchantStorePage .store-video-header .store-profile-cover>.store-banner-control{top:66px;bottom:auto;right:12px;z-index:3}
 @media(max-width:600px){
  html.swift-design body #merchantStorePage .store-video-header{border-radius:14px}
