@@ -7,7 +7,7 @@
 /* Video headers share one responsive frame with the real store identity. */
 html.swift-design body #merchantStorePage .store-video-header{display:grid;grid-template-columns:minmax(0,1fr);position:relative;overflow:hidden;isolation:isolate;border-radius:18px;margin:0 0 18px;background:#171918}
 html.swift-design body #merchantStorePage .store-video-header>.store-profile-cover{grid-area:1/1;align-self:stretch;height:100%!important;min-height:clamp(320px,32vw,420px);width:100%!important;margin:0!important;border-radius:0!important;background:#171918!important}
-html.swift-design body #merchantStorePage .store-video-header>.store-profile-cover>video{object-fit:contain;object-position:center;background:#171918}
+html.swift-design body #merchantStorePage .store-video-header>.store-profile-cover>video{object-fit:cover;object-position:center;background:#171918}
 html.swift-design body #merchantStorePage .store-video-header>.store-hero{grid-area:1/1;align-self:end;position:static!important;z-index:2;margin:0!important;padding:76px 18px 18px!important;border-radius:0!important;background:linear-gradient(180deg,transparent 0%,rgba(10,14,12,.7) 45%,rgba(10,14,12,.94) 100%)!important;pointer-events:none}
 html.swift-design body #merchantStorePage .store-video-header .store-identity{grid-template-columns:64px minmax(0,1fr)!important;gap:12px 14px!important;padding:0!important;align-items:center}
 html.swift-design body #merchantStorePage .store-video-header .store-avatar{width:64px!important;height:64px!important;margin:0!important;border:3px solid #fff!important;box-shadow:0 2px 12px #0003!important;align-self:center}
