@@ -25,7 +25,11 @@ async function open(store,api){
   const description=field(grid,'About this store','description','textarea',row.description);description.maxLength=4000;description.parentElement.className='full';
   const lat=field(grid,'Pickup latitude','latitude','number',row.latitude),lng=field(grid,'Pickup longitude','longitude','number',row.longitude);lat.step=lng.step='any';lat.min='-90';lat.max='90';lng.min='-180';lng.max='180';
   const tags=field(grid,'Store labels · separate with commas','tags','text',(row.tags||[]).join(', '));tags.parentElement.className='full';
-  const art=section(form,'Profile & cover images');let images={},imagePending=0;
+  const art=section(form,'Profile image & store banner');let images={},imagePending=0;
+  const bannerType=field(art,'Banner shows','cover_media_type','select');bannerType.add(new Option('Image','image'));bannerType.add(new Option('Video link','video'));bannerType.value=row.cover_media_type||'image';
+  const bannerVideo=field(art,'Direct video link','cover_video','url',row.cover_video);bannerVideo.maxLength=2048;bannerVideo.placeholder='https://your-host.com/banner.mp4';
+  const videoHelp=el('p','Use a public HTTPS MP4 (H.264 recommended) or WebM link, not a YouTube or Instagram page. Keep it under 8 MB, 30 seconds and 1080p. Keep a cover image as the fallback.','muted');videoHelp.className+=' full';art.append(videoHelp);
+  const bannerFields=()=>{bannerVideo.parentElement.hidden=bannerType.value!=='video';videoHelp.hidden=bannerType.value!=='video';bannerVideo.required=bannerType.value==='video';};bannerType.onchange=bannerFields;bannerFields();
   for(const [key,label,max,size]of [['logo','Profile image',200000,360],['cover_image','Cover image',1300000,1600]]){
    const wrap=el('div',null,'store-editor-art'),preview=el('img');preview.alt=label;preview.hidden=!row[key];if(row[key])preview.src=row[key];wrap.append(preview);art.append(wrap);
    const file=field(wrap,label,key,'file');file.accept='image/png,image/jpeg,image/webp';let seq=0;
@@ -41,10 +45,13 @@ async function open(store,api){
   const isOpen=field(hours,'Current availability','is_open','select');isOpen.add(new Option('Open','yes'));isOpen.add(new Option('Closed','no'));isOpen.value=row.is_open||'no';
   const message=el('p',null,'store-editor-message');message.setAttribute('role','status');const foot=el('div',null,'store-editor-actions'),save=el('button','Save store','primary');save.type='submit';foot.append(save);form.append(message,foot);
   form.onsubmit=async e=>{e.preventDefault();if(busy||imagePending)return;if(!!lat.value!==!!lng.value){message.textContent='Enter both pickup coordinates or leave both empty.';return;}
+   let videoLink=bannerVideo.value.trim();if(videoLink){try{const u=new URL(videoLink);if(u.protocol!=='https:'||u.username||u.password||!/^https:\/\/[a-z0-9][a-z0-9.-]+(?::443)?\//i.test(u.href)||!/\.(mp4|webm)$/i.test(u.pathname)||u.hash)throw Error();videoLink=u.href;}catch{message.textContent='Paste a direct, public HTTPS .mp4 or .webm video link.';return;}}
+   if(bannerType.value==='video'&&(!videoLink||!(Object.hasOwn(images,'cover_image')?images.cover_image:row.cover_image))){message.textContent='Add a video link and a fallback cover image before saving.';return;}
    const h={};for(let i=0;i<7;i++){const v=weekly[i];if(mode.value==='weekly'&&!v.closed.checked&&(!v.o.value||!v.c.value||v.o.value===v.c.value)){message.textContent='Check the opening and closing time for each day.';return;}h[i+1]={closed:v.closed.checked,open:v.o.value,close:v.c.value};}
    if(mode.value==='daily'&&(!!opens.value!==!!closes.value||opens.value&&opens.value===closes.value)){message.textContent='Set different opening and closing times, or clear both.';return;}
    busy=true;close.disabled=true;lock(form,true);message.textContent='Saving store…';
    try{const payload={version:row.updated_at,name:name.value.trim(),business_type:type.value,phone:phone.value.trim()||null,address:address.value.trim()||null,description:description.value.trim()||null,latitude:lat.value?Number(lat.value):null,longitude:lng.value?Number(lng.value):null,tags:tags.value.split(',').map(s=>s.trim()).filter(Boolean),auto_close:auto.checked,weekly_hours:mode.value==='weekly'?h:null,opens_at:mode.value==='daily'?opens.value||null:null,closes_at:mode.value==='daily'?closes.value||null:null,...images};if(area.value!==row.zone_id)payload.zone_id=area.value;if(status.value!==row.status)payload.status=status.value;if(isOpen.value!==row.is_open)payload.is_open=isOpen.value;
+    payload.cover_media_type=bannerType.value;payload.cover_video=videoLink||null;
     const result=await api.rpc('swift_admin_store_editor',{p_category:store.category,p_data:payload});if(!d.open)return;Object.assign(row,result);isOpen.value=row.is_open||'no';status.value=row.status;images={};title.textContent=row.display_name||row.name;window.SwiftAdminNative?.clear();await api.refresh(true);message.textContent='Store saved.';
    }catch(e){if(d.open)message.textContent=e.message||'Could not save this store.';}finally{busy=false;if(d.open){close.disabled=false;lock(form,false);area.disabled=api.access.role!=='owner';for(const v of weekly)v.closed.onchange();}}
   };
@@ -62,3 +69,5 @@ async function open(store,api){
 }
 window.SwiftAdminStoreEditor={open,clear(){generation++;current?.close();}};
 })();
+
+

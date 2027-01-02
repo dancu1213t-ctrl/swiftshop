@@ -15,6 +15,10 @@ jobs:
       - run: node tools/test-release-health.cjs
       - run: node tools/test-customer-performance.cjs
       - run: npm install --prefix ../district-onboarding/qa-deps --no-save --ignore-scripts jsdom@26.1.0
+      - name: Store banner video lifecycle
+        env:
+          SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
+        run: node test-store-banner.cjs
       - name: Admin store editor and login security
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
@@ -46,3 +50,5 @@ jobs:
         env:
           SWIFT_JSDOM: ${{ github.workspace }}/../district-onboarding/qa-deps/node_modules/jsdom
         run: node test-delivery-fees.cjs && node test-admin-discounts.cjs && node test-offer-labels.cjs && node test-home-campaign-offers.cjs
+
+
